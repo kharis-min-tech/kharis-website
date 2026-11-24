@@ -1,0 +1,458 @@
+import type { WorkspaceId } from "@/lib/workspaces";
+
+/** Website workspaces that own site-contents config. */
+export type SiteContentsWorkspace = Extract<WorkspaceId, "kharis" | "kp2">;
+
+export function isSiteContentsWorkspace(
+  value: string | null | undefined,
+): value is SiteContentsWorkspace {
+  return value === "kharis" || value === "kp2";
+}
+
+export type MediaKind = "image" | "video";
+
+export type MediaItem = {
+  kind: MediaKind;
+  url: string;
+  posterUrl: string;
+  alt: string;
+};
+
+export type SingleSlot = {
+  url: string;
+  alt: string;
+};
+
+export type ListSlot = {
+  items: MediaItem[];
+};
+
+export type SectionKind = "single" | "fixedList" | "orderedList" | "deferred";
+
+export type SectionDef = {
+  id: string;
+  label: string;
+  hint: string;
+  kind: SectionKind;
+  /** fixedList / orderedList */
+  itemCount?: number;
+  /** orderedList: editors can add/remove */
+  minItems?: number;
+  maxItems?: number;
+  /** Allow video (+ poster) in list/single slots */
+  allowVideo?: boolean;
+};
+
+export type PageDef = {
+  id: string;
+  label: string;
+  hint: string;
+  sections: SectionDef[];
+};
+
+export const KHARIS_PAGES: PageDef[] = [
+  {
+    id: "home",
+    label: "Home",
+    hint: "Hero band, Know Us cards, building, testimonies and app screens.",
+    sections: [
+      {
+        id: "hero",
+        label: "Hero",
+        hint: "Ordered panorama slides. Images or videos with posters.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 16,
+        allowVideo: true,
+      },
+      {
+        id: "knowUs",
+        label: "Know Us",
+        hint: "Four cards under Get to Know Kharis.",
+        kind: "fixedList",
+        itemCount: 4,
+      },
+      {
+        id: "buildHouse",
+        label: "Build the House",
+        hint: "Spurgeon / building fund photograph.",
+        kind: "single",
+      },
+      {
+        id: "testimonyPhotos",
+        label: "Testimony photos",
+        hint: "Decorative photos beside testimonies.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 8,
+      },
+      {
+        id: "appScreens",
+        label: "App screens",
+        hint: "Phone mock screenshots in the Messages on the go band.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 6,
+      },
+    ],
+  },
+  {
+    id: "about",
+    label: "About",
+    /* The scrolling About page was removed; the book is the only telling
+       now, so these are its plates and insets rather than chapter heroes. */
+    hint: "The plates and insets of the About book, in reading order.",
+    sections: [
+      {
+        id: "cover",
+        label: "Cover",
+        hint: "Full-bleed cover photograph. A page is a PORTRAIT crop of a landscape frame — keep the subject in the middle half or it will be cut off.",
+        kind: "single",
+      },
+      {
+        id: "grace",
+        label: "Grace plate",
+        hint: "Full-bleed plate facing What Kharis means. Portrait crop: subject in the middle half.",
+        kind: "single",
+      },
+      {
+        id: "bible",
+        label: "Belief inset",
+        hint: "Band across the measure on the second Statement of Faith page.",
+        kind: "single",
+      },
+      {
+        id: "mission",
+        label: "Mission inset",
+        hint: "Band across the measure on the mission page.",
+        kind: "single",
+      },
+      {
+        id: "visionFamily",
+        label: "Vision inset (first page)",
+        hint: "Band across the measure on the first vision page.",
+        kind: "single",
+      },
+      {
+        id: "vision",
+        label: "Vision inset (second page)",
+        hint: "Band across the measure on the second vision page.",
+        kind: "single",
+      },
+      {
+        id: "together",
+        label: "Leadership plate",
+        hint: "Full-bleed plate of the pastors. Portrait crop: both of them need to be in the middle half of the frame.",
+        kind: "single",
+      },
+      {
+        id: "pastorPortraits",
+        label: "Pastor portraits",
+        hint: "One per pastor, in the order they appear in the book.",
+        kind: "fixedList",
+        itemCount: 2,
+      },
+    ],
+  },
+  {
+    id: "life",
+    label: "Life",
+    hint: "Departments band and category cards.",
+    sections: [
+      {
+        id: "departmentsBand",
+        label: "Departments band",
+        hint: "Team photograph on the departments strip.",
+        kind: "single",
+      },
+      {
+        id: "categoryCards",
+        label: "Category cards",
+        hint: "Images for life category tiles.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 12,
+      },
+      {
+        id: "tunnel",
+        label: "Life tunnel",
+        hint: "Coming soon. WebGL tunnel media stays in code for now.",
+        kind: "deferred",
+      },
+      {
+        id: "activityGalleries",
+        label: "Activity galleries",
+        hint: "Coming soon. Large curated galleries stay in code for now.",
+        kind: "deferred",
+      },
+    ],
+  },
+  {
+    id: "messages",
+    label: "Messages",
+    hint: "Device posters for the listen band. YouTube stays live from the API.",
+    sections: [
+      {
+        id: "listenPosters",
+        label: "Listen posters",
+        hint: "Curated device / listen posters.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 8,
+      },
+    ],
+  },
+  {
+    id: "give",
+    label: "Give",
+    hint: "Hero photo stack and building photograph.",
+    sections: [
+      {
+        id: "heroStack",
+        label: "Hero stack",
+        hint: "Three stacked thanksgiving photographs.",
+        kind: "fixedList",
+        itemCount: 3,
+      },
+      {
+        id: "buildingPhoto",
+        label: "Building photo",
+        hint: "Spurgeon / building fund image.",
+        kind: "single",
+      },
+    ],
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    hint: "Hero spotlight photos and letter side photo.",
+    sections: [
+      {
+        id: "heroSpotlight",
+        label: "Hero spotlight",
+        hint: "Four contact hero photographs.",
+        kind: "fixedList",
+        itemCount: 4,
+      },
+      {
+        id: "letterPhoto",
+        label: "Letter photo",
+        hint: "Side photograph on the contact letter.",
+        kind: "single",
+      },
+    ],
+  },
+  {
+    id: "events",
+    label: "Events",
+    hint: "Events page hero.",
+    sections: [
+      {
+        id: "hero",
+        label: "Hero",
+        hint: "Events page hero photograph.",
+        kind: "single",
+      },
+    ],
+  },
+];
+
+export const KP2_PAGES: PageDef[] = [
+  {
+    id: "home",
+    label: "Home",
+    hint: "Hero mosaic, intro, pastor, testimonies and app screens.",
+    sections: [
+      {
+        id: "heroMosaic",
+        label: "Hero mosaic",
+        hint: "Four panels. Prefer video with poster, or a still image.",
+        kind: "fixedList",
+        itemCount: 4,
+        allowVideo: true,
+      },
+      {
+        id: "introPhoto",
+        label: "Intro photo",
+        hint: "Photograph beside the intro copy.",
+        kind: "single",
+      },
+      {
+        id: "pastorPhoto",
+        label: "Pastor photo",
+        hint: "Pastor block photograph.",
+        kind: "single",
+      },
+      {
+        id: "testimonyPhotos",
+        label: "Testimony photos",
+        hint: "Decorative photos in the testimonies band.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 8,
+      },
+      {
+        id: "appScreens",
+        label: "App screens",
+        hint: "App listen step screenshots.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: 6,
+      },
+    ],
+  },
+  {
+    /* The /mission route was renamed /about; the page component is still
+       `pages/mission`, but the slots follow the URL an editor sees. */
+    id: "about",
+    label: "About",
+    hint: "About / vision heroes, founders banner and leadership portraits.",
+    sections: [
+      {
+        id: "aboutHero",
+        label: "About hero",
+        hint: "Parallax photograph at the top of the page.",
+        kind: "single",
+      },
+      {
+        id: "visionHero",
+        label: "Vision hero",
+        hint: "Photograph behind the Our Vision banner.",
+        kind: "single",
+      },
+      {
+        id: "foundersBanner",
+        label: "Founders banner",
+        hint: "Wide photograph across the Our Leadership banner.",
+        kind: "single",
+      },
+      {
+        id: "leadershipPortraits",
+        label: "Leadership portraits",
+        hint: "One per pastor, in the order they appear on the page.",
+        kind: "fixedList",
+        itemCount: 2,
+      },
+    ],
+  },
+  {
+    id: "life",
+    label: "Life",
+    /* The print hero this page used to open with was replaced by the Life
+       book, whose leaves are curated multi-photograph spreads laid out
+       against their own copy. Nothing here is a single swappable slot yet. */
+    hint: "The Life book. Its spreads stay in code for now.",
+    sections: [
+      {
+        id: "lifeBook",
+        label: "Life book spreads",
+        hint: "Coming soon. The book's curated spreads stay in code for now.",
+        kind: "deferred",
+      },
+    ],
+  },
+  {
+    id: "messages",
+    label: "Messages",
+    hint: "Messages page background. YouTube stays live from the API.",
+    sections: [
+      {
+        id: "heroBackground",
+        label: "Hero background",
+        hint: "Background photograph behind the messages hero.",
+        kind: "single",
+      },
+    ],
+  },
+  {
+    id: "giving",
+    label: "Giving",
+    hint: "Giving page hero stack.",
+    sections: [
+      {
+        id: "heroStack",
+        label: "Hero stack",
+        hint: "Three stacked photographs.",
+        kind: "fixedList",
+        itemCount: 3,
+      },
+    ],
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    hint: "Contact letter photograph.",
+    sections: [
+      {
+        id: "letterPhoto",
+        label: "Letter photo",
+        hint: "Side photograph on the contact letter.",
+        kind: "single",
+      },
+    ],
+  },
+  {
+    id: "events",
+    label: "Events",
+    hint: "Events hero. Comic variants coming later.",
+    sections: [
+      {
+        id: "hero",
+        label: "Hero",
+        hint: "Events page hero photograph.",
+        kind: "single",
+      },
+      {
+        id: "comicPanels",
+        label: "Comic panels",
+        hint: "Coming soon.",
+        kind: "deferred",
+      },
+    ],
+  },
+  {
+    id: "media",
+    label: "Media",
+    hint: "Media page hero. Gallery coming later.",
+    sections: [
+      {
+        id: "hero",
+        label: "Hero",
+        hint: "Media page parallax photograph.",
+        kind: "single",
+      },
+      {
+        id: "lotGallery",
+        label: "Lot gallery",
+        hint: "Coming soon. Mixed clip gallery stays in code for now.",
+        kind: "deferred",
+      },
+    ],
+  },
+];
+
+export function pagesForWorkspace(workspace: SiteContentsWorkspace): PageDef[] {
+  return workspace === "kp2" ? KP2_PAGES : KHARIS_PAGES;
+}
+
+export function pageDef(workspace: SiteContentsWorkspace, pageId: string) {
+  return pagesForWorkspace(workspace).find((page) => page.id === pageId) ?? null;
+}
+
+export function siteContentsConfigKey(workspace: SiteContentsWorkspace) {
+  return workspace === "kp2" ? "site_contents_kp2" : "site_contents_kharis";
+}
+
+export function emptyMediaItem(kind: MediaKind = "image"): MediaItem {
+  return { kind, url: "", posterUrl: "", alt: "" };
+}
+
+export function emptySingleSlot(): SingleSlot {
+  return { url: "", alt: "" };
+}
+
+export function emptyListSlot(count = 0, allowVideo = false): ListSlot {
+  return {
+    items: Array.from({ length: count }, () => emptyMediaItem(allowVideo ? "image" : "image")),
+  };
+}

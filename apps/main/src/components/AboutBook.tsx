@@ -73,7 +73,7 @@ import "./about-book.css";
  * Photographs, by the job they do on the page rather than by what is in them.
  * URLs are the published ones from lib/site-image-urls.json.
  */
-const PHOTO = {
+export const DEFAULT_PHOTO = {
   /* The cover is the church, not its pastors. A centred composition, because
    * a cover is a portrait crop of a landscape frame and a group spread across
    * the width would lose its ends. */
@@ -92,7 +92,15 @@ const PHOTO = {
    * a page about a life together. */
   together:
     "https://images.kharis.org/site-images/main/939d8adec4ef06d9/leadership/pastors-david-awo-1.jpg",
+  /* The inset on the first vision page. It used to be read straight off
+     site-image-urls.json at its one use; it is named here with the rest so
+     that every photograph in the book has a slot an editor can fill. */
+  visionFamily: siteImageUrls["/images/vision-church-family.jpg"],
 } as const;
+
+/** The photographs of the book, by the job each does. All optional: a missing
+ *  one keeps the curated default. */
+export type BookPhotos = Partial<Record<keyof typeof DEFAULT_PHOTO, string>>;
 
 type Face = {
   /** Printed page number. The cover, the plates and the endpaper carry none. */
@@ -181,13 +189,24 @@ function Pastor({ pastor }: { pastor: (typeof ABOUT.leadership.pastors)[number] 
   );
 }
 
-/** Reading order, cover first. Dealt into leaves two at a time. */
-const FACES: Face[] = [
+/**
+ * Reading order, cover first. Dealt into leaves two at a time.
+ *
+ * Built from a photograph map rather than reading one off the module, so the
+ * route can hand down whatever Content Studio has saved. Called with the
+ * defaults at module scope for the face count the contents is indexed
+ * against; called again per render when an editor has overridden anything.
+ */
+function buildFaces(
+  photo: Record<keyof typeof DEFAULT_PHOTO, string>,
+  pastors: typeof ABOUT.leadership.pastors,
+): Face[] {
+  return [
   {
     render: () => (
       <div className="about-book__cover">
         <Image
-          src={PHOTO.cover}
+          src={photo.cover}
           alt=""
           aria-hidden="true"
           fill
@@ -208,7 +227,7 @@ const FACES: Face[] = [
   {
     render: () => (
       <Plate
-        src={PHOTO.grace}
+        src={photo.grace}
         alt="A row of people standing in prayer during a service, hands open"
       />
     ),
@@ -248,7 +267,7 @@ const FACES: Face[] = [
     render: () => (
       <>
         <Statement items={BELIEFS_RIGHT} from={BELIEFS_LEFT.length + 1} />
-        <Inset src={PHOTO.bible} alt="An open Bible held up in both hands during a service" />
+        <Inset src={photo.bible} alt="An open Bible held up in both hands during a service" />
       </>
     ),
   },
@@ -262,7 +281,7 @@ const FACES: Face[] = [
         <p className="about-book__lead about-book__lead--drop">{ABOUT.mission.lead}</p>
         <p className="about-book__body">{ABOUT.mission.deepen}</p>
         <Inset
-          src={PHOTO.mission}
+          src={photo.mission}
           alt="A Kharis member greeting two people sitting on a bench during a community outreach"
         />
       </>
@@ -307,7 +326,7 @@ const FACES: Face[] = [
           ))}
         </ol>
         <Inset
-          src={siteImageUrls["/images/vision-church-family.jpg"]}
+          src={photo.visionFamily}
           alt="The Kharis church family gathered outside after a Sunday service"
         />
       </>
@@ -338,7 +357,7 @@ const FACES: Face[] = [
     render: () => (
       <>
         <h3 className="about-book__title">Our leadership</h3>
-        <Pastor pastor={ABOUT.leadership.pastors[0]} />
+        <Pastor pastor={pastors[0]} />
       </>
     ),
   },
@@ -349,7 +368,7 @@ const FACES: Face[] = [
         <h3 className="about-book__title" aria-hidden>
           &nbsp;
         </h3>
-        <Pastor pastor={ABOUT.leadership.pastors[1]} />
+        <Pastor pastor={pastors[1]} />
       </>
     ),
   },
@@ -358,7 +377,7 @@ const FACES: Face[] = [
   {
     render: () => (
       <Plate
-        src={PHOTO.together}
+        src={photo.together}
         alt="Pastors David and Awo Antwi sitting together, turned towards each other, laughing"
         /* Off centre to the left, which is what brings Pastor Awo inside the
          * half of the frame a page keeps. */
@@ -383,20 +402,23 @@ const FACES: Face[] = [
     ),
   },
 
-  {
-    render: () => (
-      <div className="about-book__endpaper">
-        <p className="about-book__cover-word">{ABOUT.brandWord}</p>
-      </div>
-    ),
-  },
-];
+    {
+      render: () => (
+        <div className="about-book__endpaper">
+          <p className="about-book__cover-word">{ABOUT.brandWord}</p>
+        </div>
+      ),
+    },
+  ];
+}
 
 /** Leaves, each one a front and a back. */
-const LEAVES = Array.from({ length: Math.ceil(FACES.length / 2) }, (_, i) => ({
-  front: FACES[i * 2],
-  back: FACES[i * 2 + 1],
-}));
+function toLeaves(faces: Face[]) {
+  return Array.from({ length: Math.ceil(faces.length / 2) }, (_, i) => ({
+    front: faces[i * 2],
+    back: faces[i * 2 + 1],
+  }));
+}
 
 /**
  * One page per leaf, for a screen too narrow to carry a spread.
@@ -408,7 +430,9 @@ const LEAVES = Array.from({ length: Math.ceil(FACES.length / 2) }, (_, i) => ({
  * changes - so everything downstream, the contents included, still works off
  * `turned`.
  */
-const SINGLE_LEAVES = FACES.map((face) => ({ front: face, back: undefined }));
+function toSingleLeaves(faces: Face[]) {
+  return faces.map((face) => ({ front: face, back: undefined }));
+}
 
 /** What the contents jumps to, as a number of leaves turned in each mode. */
 /**
@@ -435,10 +459,40 @@ const PAGE_TURN_MS = 950;
 /** How far a drag has to travel before it counts as a page turn. */
 const SWIPE_PX = 45;
 
-export function AboutBook({ single = false }: { single?: boolean }) {
+/** Blank overrides are dropped, so an emptied Studio field keeps its default. */
+function stripEmpty(photos: BookPhotos | undefined): BookPhotos {
+  if (!photos) return {};
+  return Object.fromEntries(
+    Object.entries(photos).filter(([, value]) => Boolean(value?.trim())),
+  ) as BookPhotos;
+}
+
+export function AboutBook({
+  single = false,
+  photos,
+  portraits,
+}: {
+  single?: boolean;
+  /** Content Studio overrides, by the job each photograph does. */
+  photos?: BookPhotos;
+  /** One URL per pastor, in the order of `ABOUT.leadership.pastors`. */
+  portraits?: Array<string | undefined>;
+}) {
+  const faces = useMemo(() => {
+    const photo = { ...DEFAULT_PHOTO, ...stripEmpty(photos) };
+    const pastors = ABOUT.leadership.pastors.map((pastor, i) => {
+      const image = portraits?.[i]?.trim();
+      return image ? { ...pastor, image } : pastor;
+    }) as typeof ABOUT.leadership.pastors;
+    return buildFaces(photo, pastors);
+  }, [photos, portraits]);
+
   /* Everything below works off these three, so the two modes differ in one
      place rather than in every branch that touches a page. */
-  const leaves = single ? SINGLE_LEAVES : LEAVES;
+  const leaves = useMemo(
+    () => (single ? toSingleLeaves(faces) : toLeaves(faces)),
+    [single, faces],
+  );
   /* Both stop one short of the endpaper, which is a blank nobody needs. */
   const maxTurn = leaves.length - (single ? 2 : 1);
   const contents = useMemo(

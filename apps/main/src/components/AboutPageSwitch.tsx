@@ -18,7 +18,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AboutBook } from "@/components/AboutBook";
+import { AboutBook, type BookPhotos } from "@/components/AboutBook";
 import { SiteHeader } from "@/components/SiteHeader";
 
 /**
@@ -31,7 +31,15 @@ import { SiteHeader } from "@/components/SiteHeader";
  */
 const SPREAD_WIDTH = 1024;
 
-export function AboutPageSwitch() {
+export function AboutPageSwitch({
+  photos,
+  portraits,
+}: {
+  /** Content Studio plates for the book, by the job each photograph does. */
+  photos?: BookPhotos;
+  /** Content Studio pastor portraits, in leadership order. */
+  portraits?: Array<string | undefined>;
+}) {
   /* False on the server and on the first client render, so the spread is what
    * gets rendered and indexed; a narrow client switches to single pages once
    * the media query has been read. */
@@ -52,7 +60,7 @@ export function AboutPageSwitch() {
   return (
     <>
       <SiteHeader tone="light" />
-      <AboutBook single={single} />
+      <AboutBook single={single} photos={photos} portraits={portraits} />
     </>
   );
 }
