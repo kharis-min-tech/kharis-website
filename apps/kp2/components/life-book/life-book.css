@@ -1021,41 +1021,93 @@
   transform: rotateY(180deg);
   border-right-width: 1px;
 }
-.lb-leaf__shade {
+/* While a leaf turns, its flat faces hide and the bendable strip copy shows (EventBook Leaf). */
+.lb-leaf[data-bend] > .lb-leaf__face {
+  visibility: hidden;
+}
+.lb-bend {
   position: absolute;
-  z-index: 20;
   inset: 0;
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.3)
-  );
+  transform-style: preserve-3d;
   pointer-events: none;
 }
-.lb-leaf__shade--back {
-  background: linear-gradient(
-    to left,
-    rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.3)
-  );
+.lb-leaf:not([data-bend]) > .lb-bend {
+  visibility: hidden;
 }
-.lb-leaf__curl {
+/* Strips: each one hinges on its left edge off the strip before it. */
+.lb-strip {
   position: absolute;
-  z-index: 21;
   top: 0;
   bottom: 0;
-  width: 22%;
-  translate: -100% 0;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(255, 255, 255, 0.5) 60%,
-    rgba(0, 0, 0, 0.25) 80%,
-    transparent
-  );
+  left: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.lb-bend > .lb-strip {
+  left: 0;
+  width: calc(100% / var(--n));
+}
+/* Faces overlap the next strip by 1px so no hairline gaps open along the curve. */
+.lb-strip__face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 1px);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lb-strip__back {
+  transform: rotateY(180deg);
+}
+/* A full-size copy of the page, slid along so each strip shows its own slice. */
+.lb-strip__page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--n) * (100% - 1px));
+  border: 3px solid var(--lb-ink);
+  container-type: size;
+}
+.lb-strip__page--front {
+  left: calc(var(--i) * (1px - 100%));
+  border-left-width: 1px;
+}
+.lb-strip__page--back {
+  left: calc((var(--n) - 1 - var(--i)) * (1px - 100%));
+  border-right-width: 1px;
+}
+.lb-strip__shade,
+.lb-strip__gloss {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  opacity: 0;
   pointer-events: none;
+}
+.lb-strip__shade {
+  background: #0b0710;
+}
+.lb-strip__gloss {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* The turning page's shadow, cast just past its outer edge onto the page beneath. */
+.lb-book__cast {
+  position: absolute;
+  z-index: 150;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  opacity: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.34), transparent);
+  pointer-events: none;
+}
+.lb-book__cast[data-side="left"] {
+  translate: -100% 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.34), transparent);
 }
 
 /* Page gutter shadow down the spine. */
@@ -2055,4 +2107,68 @@
 }
 .dark .lb-caption {
   box-shadow: 4px 4px 0 #000;
+}
+
+/* More adventures: the ring can be dragged round. Vertical swipes still scroll the page. */
+.lb-more__stage {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lb-more__stage[data-dragging] {
+  cursor: grabbing;
+}
+.lb-more__stage[data-dragging] .lb-issue {
+  pointer-events: none;
+}
+.lb-issue img {
+  -webkit-user-drag: none;
+}
+
+/* Pages can be grabbed and dragged on every screen size. Vertical swipes still scroll. */
+.lb-book {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lb-book[data-grabbing] {
+  cursor: grabbing;
+}
+.lb-book[data-grabbing] .lb-leaf {
+  pointer-events: none;
+}
+.lb-book img {
+  -webkit-user-drag: none;
+}
+
+/* Phones: More adventures is a normal section. Scrolling moves past it; swiping spins it. */
+.lb-more[data-swipe] {
+  height: auto;
+}
+.lb-more[data-swipe] .lb-more__pin {
+  position: relative;
+  top: 0;
+  height: auto;
+  min-height: 0;
+  padding: 3.5rem 0 4.5rem;
+}
+
+/* Retro dithered backdrop behind the Events book (RetroDither). Drawn one canvas pixel per
+   dither cell and scaled up crisply. Once it is running, the CSS dot pattern steps aside. */
+.lb-dither {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.lb-dither[data-ready] {
+  opacity: 1;
+}
+.lb-events:has(.lb-dither[data-ready])::before {
+  display: none;
 }

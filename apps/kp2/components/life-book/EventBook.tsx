@@ -2,7 +2,6 @@
 
 import {
   animate,
-  motion,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -11,9 +10,18 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ComicGallery } from "@/components/ComicGallery";
 import { EVENT_CHAPTERS, type EventChapter } from "./data";
+import { RetroDither, hex, sameOrigin } from "./RetroDither";
 import {
   SCRUB_SPRING,
   announceEventPage,
@@ -21,6 +29,7 @@ import {
   cdnSet,
   glidePageTo,
   pinScrollY,
+  stopGlide,
   useCompact,
   useSectionSnap,
   type JourneyGoto,
@@ -53,6 +62,7 @@ function Picture({
   return (
     <img
       className={className}
+      draggable={false}
       src={cdn(photo.src, width)}
       srcSet={cdnSet(photo.src, [Math.round(width / 2), width, Math.round(width * 1.6)])}
       sizes={`${Math.round(width / 2)}px`}
@@ -113,7 +123,7 @@ function TitlePage({ goToEvent }: PageCtx) {
           swipe_left
         </span>
         <span className="lb-only-compact">Swipe to turn the page</span>
-        <span className="lb-only-wide">Scroll, click the corner or use ← → to turn</span>
+        <span className="lb-only-wide">Drag a page, scroll or use ← → to turn</span>
       </p>
     </div>
   );
@@ -220,71 +230,251 @@ function buildPages(): PageDef[] {
 /* Leaves                                                                                      */
 /* ------------------------------------------------------------------------------------------ */
 
+/* Paper bend ----------------------------------------------------------------------------- */
+
+/** How far (as a fraction of a turn) the outer edge runs ahead of the spine mid-turn. */
+const BEND_LEAD = 0.18;
+/** The bent page is drawn as this many hinged strips. More is smoother and costs more DOM. */
+const STRIPS_WIDE = 12;
+const STRIPS_COMPACT = 10;
+/** Leaves this close to the reader keep their strips mounted, ready to turn. */
+const ARM_RANGE = 0.9;
+/** A turn this close to 0 or 1 is treated as landed. */
+const LANDED = 0.01;
+const PERSPECTIVE = "perspective(2400px)";
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
 /**
- * One sheet of the book, hinged on its left edge. Flat leaves stack by z-index (the next unread
- * leaf on top of the right pile, the last read on top of the left pile); the leaf mid-turn always
- * rides above both. Each leaf carries its own perspective, so there is no shared 3D context to
- * depth-sort and nothing z-fights.
+ * The angle (deg, 0 flat on the right, -180 flat on the left) of the paper at distance `s` from
+ * the spine (0) to the outer edge (1), at turn progress `t`.
+ *
+ * The outer edge leads and the spine trails by up to BEND_LEAD of a turn, most at mid-turn and
+ * none at either end, so the page lies flat when it lands. The difference is spread along the
+ * page by s², so the inner margin stays anchored to the gutter and the bow gathers towards the
+ * outer edge, which rises, passes vertical and shows the reverse while the spine side follows.
+ */
+function paperAngle(t: number, s: number) {
+  const lead = BEND_LEAD * Math.sin(Math.PI * t);
+  const spine = -180 * clamp01(t - lead);
+  const edge = -180 * clamp01(t + lead);
+  return spine + (edge - spine) * s * s;
+}
+
+/** Light falls off as a face turns away from the reader. */
+const frontShade = (phi: number) => (1 - Math.cos(rad(phi))) * 0.42;
+const backShade = (phi: number) => (1 + Math.cos(rad(phi))) * 0.42;
+/** A narrow sheen where the curve catches the light: front faces at -35°, backs at -145°. */
+const gloss = (phi: number, peak: number) => {
+  const c = Math.cos(rad(phi - peak));
+  return c > 0 ? Math.pow(c, 16) * 0.5 : 0;
+};
+
+/** Horizontal reach of the turning page's outer edge, in page widths (negative = over the left). */
+function edgeReach(t: number, strips: number) {
+  let x = 0;
+  for (let i = 0; i < strips; i++) x += Math.cos(rad(paperAngle(t, (i + 0.5) / strips)));
+  return x / strips;
+}
+
+/** Horizontal position of the point `grip` (0 spine, 1 edge) along the turning page, in page widths. */
+function pointReach(t: number, grip: number, strips: number) {
+  let x = 0;
+  for (let i = 0; i < strips; i++) {
+    const share = Math.min(1, Math.max(0, grip * strips - i));
+    if (share <= 0) break;
+    x += Math.cos(rad(paperAngle(t, (i + 0.5) / strips))) * share;
+  }
+  return x / strips;
+}
+
+/** The turn progress that puts the point `grip` at `reach`: what a drag holding it there means. */
+function tForPoint(reach: number, grip: number, strips: number) {
+  if (reach >= pointReach(0, grip, strips)) return 0;
+  if (reach <= pointReach(1, grip, strips)) return 1;
+  let lo = 0;
+  let hi = 1;
+  for (let k = 0; k < 20; k++) {
+    const mid = (lo + hi) / 2;
+    if (pointReach(mid, grip, strips) > reach) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+type StripRefs = {
+  strip: HTMLDivElement | null;
+  frontShade: HTMLSpanElement | null;
+  frontGloss: HTMLSpanElement | null;
+  backShade: HTMLSpanElement | null;
+  backGloss: HTMLSpanElement | null;
+};
+
+/**
+ * One vertical slice of the bending page, hinged on its left edge to the slice before it. Each
+ * slice shows its own part of the page on the front and the mirrored part of the reverse on the
+ * back, and carries the next slice, so turning each one a little further bends the whole page.
+ */
+function Strip({
+  i,
+  n,
+  front,
+  back,
+  refs,
+}: {
+  i: number;
+  n: number;
+  front: ReactNode;
+  back: ReactNode;
+  refs: StripRefs[];
+}) {
+  const slot = (refs[i] ??= {
+    strip: null,
+    frontShade: null,
+    frontGloss: null,
+    backShade: null,
+    backGloss: null,
+  });
+  return (
+    <div
+      className="lb-strip"
+      ref={(el) => {
+        slot.strip = el;
+      }}
+      style={{ "--i": i, "--n": n } as React.CSSProperties}
+    >
+      <div className="lb-strip__face lb-strip__front">
+        <div className="lb-strip__page lb-strip__page--front lb-paper">{front}</div>
+        <span className="lb-strip__shade" ref={(el) => void (slot.frontShade = el)} />
+        <span className="lb-strip__gloss" ref={(el) => void (slot.frontGloss = el)} />
+      </div>
+      <div className="lb-strip__face lb-strip__back">
+        <div className="lb-strip__page lb-strip__page--back lb-paper">{back}</div>
+        <span className="lb-strip__shade" ref={(el) => void (slot.backShade = el)} />
+        <span className="lb-strip__gloss" ref={(el) => void (slot.backGloss = el)} />
+      </div>
+      {i + 1 < n ? <Strip i={i + 1} n={n} front={front} back={back} refs={refs} /> : null}
+    </div>
+  );
+}
+
+/**
+ * One sheet of the book, hinged on its left edge at the spine.
+ *
+ * At rest it is a flat, two-sided card: the live page on the front, the next left-hand page on
+ * the back (pre-rotated 180°, so it reads correctly once turned). While it turns it swaps to a
+ * bendable copy made of hinged strips (see Strip and paperAngle), shaded per strip so light rolls
+ * across the curve. Angles are written straight to the DOM each frame, without React renders.
+ *
+ * Flat leaves stack by z-index (the next unread leaf on top of the right pile, the last read on
+ * top of the left pile) and the turning leaf rides above both. Each leaf carries its own
+ * perspective, so there is no shared 3D context to depth-sort and nothing z-fights.
  */
 function Leaf({
   index,
-  count,
   turn,
+  strips,
   front,
   back,
-  frontNo,
-  backNo,
+  frontStill,
+  backStill,
 }: {
   index: number;
-  count: number;
   turn: MotionValue<number>;
+  strips: number;
   front: ReactNode;
   back: ReactNode;
-  frontNo?: number;
-  backNo?: number;
+  /** Copies for the strips: no playing video, no focusable controls. */
+  frontStill: ReactNode;
+  backStill: ReactNode;
 }) {
-  const t = useTransform(turn, (v) => Math.min(1, Math.max(0, v - index)));
-  const rotateY = useTransform(t, [0, 1], [0, -180]);
-  const zIndex = useTransform(t, (v) => (v > 0 && v < 1 ? 200 : v >= 1 ? 10 + index : 100 - index));
-  // Light falls off the page as it lifts, and the curl throws a soft highlight across it.
-  const frontShade = useTransform(t, [0, 0.5, 1], [0, 0.5, 0.5]);
-  const backShade = useTransform(t, [0, 0.5, 1], [0.5, 0.5, 0]);
-  const curl = useTransform(t, (v) => `${(1 - v) * 100}%`);
-  const curlOpacity = useTransform(t, (v) => Math.sin(v * Math.PI) * 0.9);
-  const hidden = useTransform(t, (v) => (v >= 1 ? "hidden" : "visible"));
-  const backHidden = useTransform(t, (v) => (v <= 0 ? "hidden" : "visible"));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const refs = useRef<StripRefs[]>([]);
+  const isArmed = (v: number) => v > index - ARM_RANGE && v < index + 1 + ARM_RANGE;
+  const [armed, setArmed] = useState(() => isArmed(turn.get()));
+  const armedRef = useRef(armed);
+  armedRef.current = armed;
+
+  const paint = useCallback(
+    (v: number) => {
+      const root = rootRef.current;
+      if (!root) return;
+      // Springs settle a hair short of a whole page; within 1% of flat counts as flat, so the
+      // resting page is always the live one (its video plays and its buttons work).
+      const raw = clamp01(v - index);
+      const t = raw < LANDED ? 0 : raw > 1 - LANDED ? 1 : raw;
+      const turning = t > 0 && t < 1;
+      const bend = turning && armedRef.current && refs.current.length === strips;
+      root.style.zIndex = String(turning ? 200 : t >= 1 ? 10 + index : 100 - index);
+      root.dataset.side = t >= 0.5 ? "left" : "right";
+      root.toggleAttribute("data-bend", bend);
+      if (!bend) {
+        // Flat card (or a turn that outran its strips): one rigid rotation.
+        root.style.transform = `${PERSPECTIVE} rotateY(${-180 * t}deg)`;
+        return;
+      }
+      root.style.transform = PERSPECTIVE;
+      let previous = 0;
+      for (let i = 0; i < strips; i++) {
+        const r = refs.current[i]!;
+        const phi = paperAngle(t, (i + 0.5) / strips);
+        if (r.strip) r.strip.style.transform = `rotateY(${phi - previous}deg)`;
+        previous = phi;
+        if (r.frontShade) r.frontShade.style.opacity = frontShade(phi).toFixed(3);
+        if (r.backShade) r.backShade.style.opacity = backShade(phi).toFixed(3);
+        if (r.frontGloss) r.frontGloss.style.opacity = gloss(phi, -35).toFixed(3);
+        if (r.backGloss) r.backGloss.style.opacity = gloss(phi, -145).toFixed(3);
+      }
+    },
+    [index, strips],
+  );
+
+  useMotionValueEvent(turn, "change", (v) => {
+    const next = isArmed(v);
+    if (next !== armedRef.current) setArmed(next);
+    paint(v);
+  });
+  // Paint on mount, and again once the strips exist (or are gone).
+  useLayoutEffect(() => {
+    if (!armed) refs.current = [];
+    paint(turn.get());
+  }, [armed, paint, turn]);
 
   return (
-    <motion.div
-      className="lb-leaf"
-      style={{ transformPerspective: 2400, rotateY, zIndex }}
-      data-leaf={index}
-      data-count={count}
-    >
-      <motion.div className="lb-leaf__face lb-leaf__front lb-paper" style={{ visibility: hidden }}>
-        {front}
-        {frontNo !== undefined ? <span className="lb-folio lb-folio--right">{frontNo}</span> : null}
-        <motion.span className="lb-leaf__shade" style={{ opacity: frontShade }} />
-        <motion.span className="lb-leaf__curl" style={{ left: curl, opacity: curlOpacity }} />
-      </motion.div>
-      <motion.div
-        className="lb-leaf__face lb-leaf__back lb-paper"
-        style={{ visibility: backHidden }}
-      >
-        {back}
-        {backNo !== undefined ? <span className="lb-folio lb-folio--left">{backNo}</span> : null}
-        <motion.span
-          className="lb-leaf__shade lb-leaf__shade--back"
-          style={{ opacity: backShade }}
-        />
-      </motion.div>
-    </motion.div>
+    <div ref={rootRef} className="lb-leaf" data-leaf={index}>
+      <div className="lb-leaf__face lb-leaf__front lb-paper">{front}</div>
+      <div className="lb-leaf__face lb-leaf__back lb-paper">{back}</div>
+      {armed ? (
+        <div className="lb-bend" aria-hidden="true" inert>
+          <Strip i={0} n={strips} front={frontStill} back={backStill} refs={refs.current} />
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------------------------------ */
 /* The book                                                                                    */
 /* ------------------------------------------------------------------------------------------ */
+
+/** The photograph under the dithered backdrop: a Praise Night crowd with hands raised. */
+const DITHER_SRC = sameOrigin(
+  "https://images.kharis.org/site-images/kp2/2bf8a23f06e5bb67/praise-night.jpg",
+);
+
+/** A quiet dither: close tones, a faint photo, a soft gold lens. Raise these for more punch. */
+const DITHER_LOOK = {
+  darkColor: hex("#170932"),
+  lightColor: hex("#3b1f78"),
+  lensColor: hex("#c99a2e"),
+  photo: 0.35,
+  contrast: 0.85,
+  brightness: -0.04,
+  lensBoost: 0.55,
+  trail: 0.3,
+  scanlines: 0.05,
+};
 
 /** Each page turn gets this much scroll on wide screens. */
 const TURN_SCREENS = 0.75;
@@ -424,81 +614,167 @@ export function EventBook() {
     return () => window.removeEventListener("keydown", onKey);
   }, [goToState, turn]);
 
-  // Phones: drag the page like paper. Horizontal drags turn; vertical ones scroll the page.
+  // Drag a page like paper, on every screen size. The spot you grab stays under your pointer
+  // and the page bends between it and the spine. Drag left to turn forward, right to bring the
+  // last page back. Let go past halfway (or flick) and the turn completes; otherwise the page
+  // falls back. Wide screens are driven by scroll, so the drag moves the scroll position in
+  // step and holds the scrub spring to it; phones drive their own value. Vertical drags are
+  // left alone so the page still scrolls.
   const drag = useRef<{
+    id: number;
     x: number;
     y: number;
-    from: number;
-    t: number;
     axis: "x" | "y" | null;
-    id: number;
+    leaf: number;
+    forward: boolean;
+    /** Where on the page (0 spine, 1 outer edge) the pointer holds the paper. */
+    grip: number;
+    /** Pointer reach and paper position when the turn began, and finger-to-paper gain. */
+    from: number;
+    start: number;
+    gain: number;
+    t: number;
+    time: number;
+    velocity: number;
   } | null>(null);
+  const [grabbing, setGrabbing] = useState(false);
+  const stripCount = compact ? STRIPS_COMPACT : STRIPS_WIDE;
+
+  /** Pointer x in page widths from the spine (wide) or the page's left edge (phones). */
+  const reachAt = (clientX: number) => {
+    const rect = bookRef.current!.getBoundingClientRect();
+    return compact
+      ? (clientX - rect.left) / rect.width
+      : (clientX - rect.left - rect.width / 2) / (rect.width / 2);
+  };
+  const pinned = () => {
+    const rect = sectionRef.current?.getBoundingClientRect();
+    return Boolean(rect && rect.top <= 76 && rect.bottom >= window.innerHeight - 2);
+  };
+  const setTurn = (value: number) => {
+    const section = sectionRef.current;
+    if (compact) swipeTurn.set(value);
+    else if (section) {
+      smooth.jump(value / states);
+      window.scrollTo({ top: pinScrollY(section, value / states), behavior: "instant" });
+    }
+  };
+  const settleTo = (target: number, velocity: number) => {
+    const section = sectionRef.current;
+    if (compact) {
+      animate(swipeTurn, target, {
+        type: "spring",
+        stiffness: 120,
+        damping: 20,
+        velocity,
+        restDelta: 0.001,
+      });
+    } else if (section) {
+      // Move the scroll there at once; the scrub spring carries the page the rest of the way.
+      window.scrollTo({ top: pinScrollY(section, target / states), behavior: "instant" });
+    }
+  };
+
   const onPointerDown = (event: React.PointerEvent) => {
-    if (!compact || reduce) return;
-    if ((event.target as HTMLElement).closest("button, a, video")) return;
+    if (reduce || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if ((event.target as HTMLElement).closest("button, a, video, input")) return;
     drag.current = {
+      id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      from: swipeTurn.get(),
-      t: performance.now(),
       axis: null,
-      id: event.pointerId,
+      leaf: -1,
+      forward: true,
+      grip: 1,
+      from: 0,
+      start: 0,
+      gain: 1,
+      t: 0,
+      time: performance.now(),
+      velocity: 0,
     };
   };
   const onPointerMove = (event: React.PointerEvent) => {
     const d = drag.current;
-    const book = bookRef.current;
-    if (!d || !book || d.id !== event.pointerId) return;
+    if (!d || d.id !== event.pointerId || !bookRef.current) return;
     const dx = event.clientX - d.x;
     const dy = event.clientY - d.y;
-    if (!d.axis && Math.hypot(dx, dy) > 8) {
+    if (!d.axis) {
+      if (Math.hypot(dx, dy) < 6) return;
       d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (d.axis === "x") {
-        try {
-          (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-        } catch {
-          /* the pointer is already gone; the drag still follows move events */
-        }
+      if (d.axis === "y") return;
+      // Wide screens only turn while the book fills the screen.
+      if (!compact && !pinned()) {
+        d.axis = "y";
+        return;
+      }
+      swipeTurn.stop();
+      stopGlide();
+      const state = Math.round(turn.get());
+      d.forward = dx < 0;
+      d.leaf = d.forward ? state : state - 1;
+      if (d.leaf < 0 || d.leaf >= states) d.leaf = -1;
+      const startT = d.forward ? 0 : 1;
+      const at = reachAt(d.x);
+      // Hold the paper where it was grabbed, if the pointer is on the page that turns
+      // (the right page going forward, the left page coming back). Otherwise hold its edge.
+      const onLeaf = d.forward ? at > 0 : !compact && at < 0;
+      d.grip = onLeaf ? Math.min(1, Math.max(0.2, Math.abs(at))) : 1;
+      d.from = at;
+      d.start = pointReach(startT, d.grip, stripCount);
+      // On phones the previous page waits off the left edge with nothing to hold, and its
+      // edge has two page widths to travel: pull it in at double speed so a normal swipe
+      // brings it all the way back.
+      d.gain = compact && !d.forward ? 2 : 1;
+      d.t = startT;
+      setGrabbing(true);
+      try {
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      } catch {
+        /* the pointer is already gone; move events still arrive */
       }
     }
-    if (d.axis !== "x") return;
-    const w = book.offsetWidth;
-    const next = d.from - dx / (w * 0.9);
-    // A little resistance past the first and last page.
-    const max = states;
-    const soft = next < 0 ? next * 0.25 : next > max ? max + (next - max) * 0.25 : next;
-    swipeTurn.set(soft);
+    if (d.axis !== "x" || d.leaf < 0) return;
+    const target = d.start + (reachAt(event.clientX) - d.from) * d.gain;
+    const t = tForPoint(target, d.grip, stripCount);
+    const now = performance.now();
+    const dt = now - d.time;
+    if (dt > 0) d.velocity = d.velocity * 0.4 + ((t - d.t) / dt) * 0.6;
+    d.t = t;
+    d.time = now;
+    setTurn(d.leaf + t);
   };
   const onPointerUp = (event: React.PointerEvent) => {
     const d = drag.current;
     drag.current = null;
     const book = bookRef.current;
     if (!d || !book) return;
-    if (d.axis !== "x") {
-      // A tap: right side goes forward, left side goes back.
-      if (d.axis === null) {
-        const rect = book.getBoundingClientRect();
-        const at = (event.clientX - rect.left) / rect.width;
-        if (at > 0.72) goToState(Math.round(swipeTurn.get()) + 1);
-        else if (at < 0.28) goToState(Math.round(swipeTurn.get()) - 1);
-      }
+    if (d.axis === "x") {
+      setGrabbing(false);
+      if (d.leaf < 0) return;
+      // Progress towards finishing this turn, and how fast it was heading there (per ms).
+      const progress = d.forward ? d.t : 1 - d.t;
+      const stale = performance.now() - d.time > 90;
+      const flick = stale ? 0 : d.forward ? d.velocity : -d.velocity;
+      const commit = flick > 0.0012 ? true : flick < -0.0012 ? false : progress > 0.5;
+      const t = d.forward === commit ? 1 : 0;
+      settleTo(d.leaf + t, stale ? 0 : d.velocity * 1000);
       return;
     }
-    const dt = Math.max(16, performance.now() - d.t);
-    const velocity = -(event.clientX - d.x) / dt; // px per ms, positive = forward
-    const now = swipeTurn.get();
-    let target = Math.round(now);
-    if (Math.abs(velocity) > 0.35) target = velocity > 0 ? Math.floor(now) + 1 : Math.ceil(now) - 1;
-    else if (now - d.from > 0.2) target = Math.ceil(now);
-    else if (d.from - now > 0.2) target = Math.floor(now);
-    target = Math.max(0, Math.min(states, target));
-    animate(swipeTurn, target, {
-      type: "spring",
-      stiffness: 70,
-      damping: 16,
-      velocity: velocity * 2,
-      restDelta: 0.001,
-    });
+    // A tap on a phone: right side goes forward, left side goes back.
+    if (d.axis === null && compact) {
+      const rect = book.getBoundingClientRect();
+      const at = (event.clientX - rect.left) / rect.width;
+      if (at > 0.72) goToState(Math.round(swipeTurn.get()) + 1);
+      else if (at < 0.28) goToState(Math.round(swipeTurn.get()) - 1);
+    }
+  };
+  const onPointerCancel = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d?.axis !== "x") return;
+    setGrabbing(false);
+    if (d.leaf >= 0) settleTo(d.leaf + (d.forward ? 0 : 1), 0);
   };
 
   const [galleryId, setGalleryId] = useState<string | null>(null);
@@ -512,33 +788,69 @@ export function EventBook() {
     goToEvent,
   });
 
-  const renderPage = (pageIndex: number) => {
+  const renderPage = (pageIndex: number, still = false) => {
     const page = pages[pageIndex];
-    if (!page) return <div className="lb-blank" />;
-    return page.render(ctxFor(pageIndex));
+    if (!page) return <div className="lb-blank lb-blank--endpaper" />;
+    const ctx = ctxFor(pageIndex);
+    return page.render(still ? { ...ctx, live: false } : ctx);
   };
+  const folio = (pageIndex: number, side: "left" | "right") =>
+    pageIndex >= 0 && pageIndex < pages.length ? (
+      <span className={`lb-folio lb-folio--${side}`}>{pageIndex + 4}</span>
+    ) : null;
+  const strips = compact ? STRIPS_COMPACT : STRIPS_WIDE;
 
   const leafNodes = Array.from({ length: leaves }, (_, j) => {
     const frontIndex = compact ? j : j * 2;
     const backIndex = compact ? -1 : j * 2 + 1;
+    const back = (still: boolean) =>
+      backIndex >= 0 ? (
+        <>
+          {renderPage(backIndex, still)}
+          {folio(backIndex, "left")}
+        </>
+      ) : (
+        <div className="lb-blank" />
+      );
     return (
       <Leaf
         key={`${compact ? "c" : "w"}-${j}`}
         index={j}
-        count={leaves}
         turn={turn}
-        front={renderPage(frontIndex)}
-        back={
-          backIndex >= 0 && backIndex < pages.length ? (
-            renderPage(backIndex)
-          ) : (
-            <div className="lb-blank lb-blank--endpaper" />
-          )
+        strips={strips}
+        front={
+          <>
+            {renderPage(frontIndex)}
+            {folio(frontIndex, "right")}
+          </>
         }
-        frontNo={frontIndex + 4}
-        backNo={backIndex >= 0 && backIndex < pages.length ? backIndex + 4 : undefined}
+        back={back(false)}
+        frontStill={
+          <>
+            {renderPage(frontIndex, true)}
+            {folio(frontIndex, "right")}
+          </>
+        }
+        backStill={back(true)}
       />
     );
+  });
+
+  // The turning page casts a soft shadow just past its outer edge onto the page beneath.
+  const castRef = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(turn, "change", (v) => {
+    const cast = castRef.current;
+    if (!cast) return;
+    const t = v - Math.floor(v);
+    if (reduce || t < LANDED || t > 1 - LANDED) {
+      cast.style.opacity = "0";
+      return;
+    }
+    const reach = edgeReach(t, strips);
+    const over = reach >= 0 ? "right" : "left";
+    cast.dataset.side = over;
+    cast.style.left = `${reach * 100}%`;
+    cast.style.opacity = (Math.sin(Math.PI * t) * (compact && over === "left" ? 0 : 1)).toFixed(3);
   });
 
   const atStart = current <= 0;
@@ -584,6 +896,13 @@ export function EventBook() {
         </div>
       ) : (
         <div className="lb-events__pin">
+          {/* Retro dithered backdrop: a lens follows the pointer, and drifts by itself on phones. */}
+          <RetroDither
+            src={DITHER_SRC}
+            {...DITHER_LOOK}
+            pixelSize={compact ? 2 : 3}
+            radius={compact ? 100 : 150}
+          />
           <nav className="lb-tabs" aria-label="Event chapters">
             {EVENT_CHAPTERS.map((event, i) => {
               const active = compact
@@ -609,10 +928,11 @@ export function EventBook() {
             className="lb-book"
             data-at-start={atStart || undefined}
             data-at-end={atEnd || undefined}
+            data-grabbing={grabbing || undefined}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerCancel={() => (drag.current = null)}
+            onPointerCancel={onPointerCancel}
           >
             <div className="lb-book__board lb-book__board--left" aria-hidden="true">
               <span className="lb-book__plate">
@@ -624,7 +944,10 @@ export function EventBook() {
             <div className="lb-book__board lb-book__board--right" aria-hidden="true">
               <span>KP2</span>
             </div>
-            <div className="lb-book__leaves">{leafNodes}</div>
+            <div className="lb-book__leaves">
+              {leafNodes}
+              <span ref={castRef} className="lb-book__cast" aria-hidden="true" />
+            </div>
             <span className="lb-book__gutter" aria-hidden="true" />
             {!compact ? (
               <>

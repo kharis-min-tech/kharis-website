@@ -92,6 +92,11 @@ export function isGliding() {
   return glide !== null;
 }
 
+/** Stops a glide in progress, e.g. when the reader grabs a page. */
+export function stopGlide() {
+  glide?.cancel();
+}
+
 /**
  * Scrolls the page to `target` over `ms`. Per-frame scrolls use `behavior: "instant"` because the
  * site sets smooth scrolling globally, which would otherwise start a new smooth scroll every frame.
