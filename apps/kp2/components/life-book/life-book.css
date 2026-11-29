@@ -464,19 +464,6 @@
   background: #2a1250;
   box-shadow: 14px 16px 0 rgba(0, 0, 0, 0.45);
 }
-.lb-cover__open {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.lb-cover__open:focus-visible {
-  outline: 4px solid var(--lb-gold);
-  outline-offset: -8px;
-}
 /* The spine: a darker strip with a crease. */
 .lb-cover__front::before {
   content: "";
@@ -550,24 +537,6 @@
   top: 13%;
   left: 10%;
   width: 82% !important;
-}
-.lb-unified-cover .lb-cover__cloth {
-  top: 7%;
-  left: 51%;
-  width: 42% !important;
-}
-.lb-cover__title {
-  aspect-ratio: 1.9;
-}
-.lb-cover__title .lb-cloth__flat {
-  background: #fffdf5;
-  color: #151218;
-  font-size: clamp(1rem, 7cqw, 2.2rem);
-}
-.lb-cover__title .lb-cloth__flat span:last-child {
-  color: #f7be1d;
-  -webkit-text-stroke: 0.04em #151218;
-  paint-order: stroke fill;
 }
 .lb-cover__burst {
   z-index: 3;
@@ -877,7 +846,8 @@
   pointer-events: none;
 }
 .lb-events__pin {
-  position: relative;
+  position: sticky;
+  top: 74px;
   height: var(--lb-pin-h);
   min-height: 34rem;
   display: flex;
@@ -929,21 +899,9 @@
 .lb-tabs__tab:hover {
   transform: translateY(-2px);
 }
-.lb-tabs__skip {
-  position: sticky;
-  left: -1rem;
-  z-index: 3;
-  background: var(--lb-gold);
-  color: var(--lb-ink);
-}
-.lb-events__skip {
-  display: flex;
-  width: fit-content;
-  margin: 0 auto 1rem;
-}
 .lb-tabs__tab[aria-current] {
-  background: var(--lb-gold);
-  color: var(--lb-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   transform: translateY(-3px);
 }
 
@@ -958,7 +916,7 @@
 }
 .lb-events[data-mode="swipe"] .lb-book {
   --pw: min(88vw, calc((var(--lb-pin-h) - 8rem) * 0.64), 440px);
-  --ph: calc(var(--pw) / 0.56);
+  --ph: calc(var(--pw) / 0.64);
   width: var(--pw);
   touch-action: pan-y;
 }
@@ -979,18 +937,6 @@
   background:
     radial-gradient(rgba(247, 190, 29, 0.22) 1.5px, transparent 1.7px) 0 0 / 12px 12px,
     #2a1250;
-}
-.lb-book[data-at-start] .lb-book__board--left {
-  visibility: hidden;
-}
-@media (min-width: 900px) {
-  .lb-book[data-at-start] {
-    transform: translateX(-25%);
-  }
-}
-.lb-unified-cover {
-  position: absolute;
-  inset: 0;
 }
 /* An ex-libris bookplate on the inside front cover. */
 .lb-book__plate {
@@ -1075,41 +1021,93 @@
   transform: rotateY(180deg);
   border-right-width: 1px;
 }
-.lb-leaf__shade {
+/* While a leaf turns, its flat faces hide and the bendable strip copy shows (EventBook Leaf). */
+.lb-leaf[data-bend] > .lb-leaf__face {
+  visibility: hidden;
+}
+.lb-bend {
   position: absolute;
-  z-index: 20;
   inset: 0;
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.3)
-  );
+  transform-style: preserve-3d;
   pointer-events: none;
 }
-.lb-leaf__shade--back {
-  background: linear-gradient(
-    to left,
-    rgba(0, 0, 0, 0.55),
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.3)
-  );
+.lb-leaf:not([data-bend]) > .lb-bend {
+  visibility: hidden;
 }
-.lb-leaf__curl {
+/* Strips: each one hinges on its left edge off the strip before it. */
+.lb-strip {
   position: absolute;
-  z-index: 21;
   top: 0;
   bottom: 0;
-  width: 22%;
-  translate: -100% 0;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(255, 255, 255, 0.5) 60%,
-    rgba(0, 0, 0, 0.25) 80%,
-    transparent
-  );
+  left: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.lb-bend > .lb-strip {
+  left: 0;
+  width: calc(100% / var(--n));
+}
+/* Faces overlap the next strip by 1px so no hairline gaps open along the curve. */
+.lb-strip__face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 1px);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lb-strip__back {
+  transform: rotateY(180deg);
+}
+/* A full-size copy of the page, slid along so each strip shows its own slice. */
+.lb-strip__page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--n) * (100% - 1px));
+  border: 3px solid var(--lb-ink);
+  container-type: size;
+}
+.lb-strip__page--front {
+  left: calc(var(--i) * (1px - 100%));
+  border-left-width: 1px;
+}
+.lb-strip__page--back {
+  left: calc((var(--n) - 1 - var(--i)) * (1px - 100%));
+  border-right-width: 1px;
+}
+.lb-strip__shade,
+.lb-strip__gloss {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  opacity: 0;
   pointer-events: none;
+}
+.lb-strip__shade {
+  background: #0b0710;
+}
+.lb-strip__gloss {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* The turning page's shadow, cast just past its outer edge onto the page beneath. */
+.lb-book__cast {
+  position: absolute;
+  z-index: 150;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  opacity: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.34), transparent);
+  pointer-events: none;
+}
+.lb-book__cast[data-side="left"] {
+  translate: -100% 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.34), transparent);
 }
 
 /* Page gutter shadow down the spine. */
@@ -1255,7 +1253,7 @@
 .lb-titlepage {
   display: flex;
   flex-direction: column;
-  gap: 1.5cqh;
+  gap: 3cqh;
   height: 100%;
   padding: 9cqw 8cqw;
 }
@@ -1265,7 +1263,7 @@
 .lb-titlepage__title {
   margin: 0;
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(2rem, 14cqw, 3.9rem);
+  font-size: 17cqw;
   line-height: 0.9;
   text-transform: uppercase;
   color: var(--lb-ink) !important;
@@ -1286,9 +1284,7 @@
 }
 .lb-titlepage__list {
   display: grid;
-  gap: 0.6cqh;
-  min-height: 0;
-  overflow-y: auto;
+  gap: 1.4cqh;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1303,7 +1299,7 @@
   border: 0;
   color: var(--lb-ink);
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(0.85rem, 4.1cqw, 1.1rem);
+  font-size: max(0.9rem, 5.4cqw);
   text-align: left;
   text-transform: uppercase !important;
   cursor: pointer;
@@ -1662,7 +1658,7 @@
 .lb-more__title {
   margin: 0;
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(2.1rem, 5vw, 3.9rem);
+  font-size: clamp(2.6rem, 7vw, 6rem);
   line-height: 0.92;
   text-transform: uppercase;
   color: #fff !important;
@@ -1675,8 +1671,8 @@
 }
 .lb-more__lede {
   margin: 0;
-  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
-  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-family: var(--font-space), "Space Mono", monospace;
+  font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.75);
 }
 .lb-more__stage {
@@ -1808,17 +1804,8 @@
   overflow: clip;
 }
 .lb-you__banner {
-  width: min(1200px, 100%);
+  width: min(920px, 92%);
   margin: 0 auto clamp(3rem, 6vw, 5rem);
-}
-.lb-you__title {
-  margin: 0;
-  font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(2.1rem, 5vw, 3.9rem);
-  line-height: 1.05;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--lb-sheet-text);
 }
 .lb-you__grid {
   display: grid;
@@ -1858,7 +1845,7 @@
 .lb-you__lede {
   margin: 0 0 1.5rem;
   font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
-  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -2077,13 +2064,13 @@
     padding: 8cqw 7cqw;
   }
   .lb-titlepage__title {
-    font-size: clamp(2rem, 14cqw, 3.9rem);
+    font-size: 14cqw;
   }
   .lb-titlepage__list {
-    gap: 0.6cqh;
+    gap: 1cqh;
   }
   .lb-titlepage__list button {
-    font-size: clamp(0.85rem, 4.1cqw, 1.1rem);
+    font-size: max(0.85rem, 5cqw);
   }
 }
 
@@ -2120,4 +2107,68 @@
 }
 .dark .lb-caption {
   box-shadow: 4px 4px 0 #000;
+}
+
+/* More adventures: the ring can be dragged round. Vertical swipes still scroll the page. */
+.lb-more__stage {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lb-more__stage[data-dragging] {
+  cursor: grabbing;
+}
+.lb-more__stage[data-dragging] .lb-issue {
+  pointer-events: none;
+}
+.lb-issue img {
+  -webkit-user-drag: none;
+}
+
+/* Pages can be grabbed and dragged on every screen size. Vertical swipes still scroll. */
+.lb-book {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lb-book[data-grabbing] {
+  cursor: grabbing;
+}
+.lb-book[data-grabbing] .lb-leaf {
+  pointer-events: none;
+}
+.lb-book img {
+  -webkit-user-drag: none;
+}
+
+/* Phones: More adventures is a normal section. Scrolling moves past it; swiping spins it. */
+.lb-more[data-swipe] {
+  height: auto;
+}
+.lb-more[data-swipe] .lb-more__pin {
+  position: relative;
+  top: 0;
+  height: auto;
+  min-height: 0;
+  padding: 3.5rem 0 4.5rem;
+}
+
+/* Retro dithered backdrop behind the Events book (RetroDither). Drawn one canvas pixel per
+   dither cell and scaled up crisply. Once it is running, the CSS dot pattern steps aside. */
+.lb-dither {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.lb-dither[data-ready] {
+  opacity: 1;
+}
+.lb-events:has(.lb-dither[data-ready])::before {
+  display: none;
 }
