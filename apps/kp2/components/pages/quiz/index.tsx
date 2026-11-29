@@ -14,7 +14,6 @@ import { WhyWeServe } from "@/components/WhyWeServe";
 import {
   QUIZ_BRANCHES,
   QUIZ_LANGUAGES,
-  QUIZ_PRIVACY_CONTENT,
   QUIZ_HERO_IMAGES,
   QUIZ_TRANSLATIONS,
   UPCOMING_LANGUAGES,
@@ -163,8 +162,6 @@ export default function DepartmentQuizPage() {
   const [expandedExploreDept, setExpandedExploreDept] = useState<string | null>(null);
   const [exploreFilter, setExploreFilter] = useState("");
 
-  // Privacy modal state
-  const [showPrivacy, setShowPrivacy] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
 
   const quizCardRef = useRef<HTMLDivElement | null>(null);
@@ -192,7 +189,6 @@ export default function DepartmentQuizPage() {
   }, []);
 
   const t = useMemo(() => QUIZ_TRANSLATIONS[lang] ?? QUIZ_TRANSLATIONS.en, [lang]);
-  const privacyData = useMemo(() => QUIZ_PRIVACY_CONTENT[lang] ?? QUIZ_PRIVACY_CONTENT.en, [lang]);
 
   // Select option
   const handleSelectOption = (option: QuizOption) => {
@@ -323,17 +319,6 @@ export default function DepartmentQuizPage() {
       );
     });
   }, [t.departments, exploreFilter]);
-
-  // Close modal on Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && showPrivacy) {
-        setShowPrivacy(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showPrivacy]);
 
   return (
     <div className="min-h-screen bg-background font-body-md text-on-background selection:bg-secondary-container">
@@ -831,143 +816,8 @@ export default function DepartmentQuizPage() {
             </AnimatedHeight>
           </div>
         </section>
-        <div className="bg-surface px-margin-mobile pb-stack-md md:px-margin-desktop">
-          <p className="mx-auto max-w-3xl text-center text-xs font-medium text-on-surface-variant">
-            {t.privacyAgreement.includes("{policy}") ? (
-              <>
-                {t.privacyAgreement.split("{policy}")[0]}
-                <button
-                  type="button"
-                  onClick={() => setShowPrivacy(true)}
-                  className="font-bold text-primary underline underline-offset-2 hover:text-on-background"
-                >
-                  {t.privacyPolicyLink}
-                </button>
-                {t.privacyAgreement.split("{policy}")[1]}
-              </>
-            ) : (
-              <>
-                {t.privacyAgreement}{" "}
-                <button
-                  type="button"
-                  onClick={() => setShowPrivacy(true)}
-                  className="font-bold text-primary underline underline-offset-2 hover:text-on-background"
-                >
-                  {t.privacyPolicyLink}
-                </button>
-                .
-              </>
-            )}
-          </p>
-        </div>
         <WhyWeServe />
       </main>
-
-      {/* Privacy Policy Modal */}
-      {showPrivacy && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="privacy-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => setShowPrivacy(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-none border-4 border-black bg-surface text-on-surface brutalist-shadow-lg overflow-hidden animate-in zoom-in-95 duration-200"
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b-2 border-black bg-primary px-6 py-4 text-on-primary">
-              <div>
-                <h3
-                  id="privacy-modal-title"
-                  className="font-display-lg text-2xl uppercase leading-none"
-                >
-                  {privacyData.title}
-                </h3>
-                <p className="mt-1 text-xs text-on-primary/80 font-mono">{privacyData.subtitle}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPrivacy(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-none border-2 border-black bg-surface text-on-surface shadow-[2px_2px_0_0_#000] hover:bg-surface-variant active:translate-x-0.5 active:translate-y-0.5"
-                aria-label={privacyData.backButton || "Close"}
-              >
-                <span className="material-symbols-outlined font-black">close</span>
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="overflow-y-auto p-6 space-y-6 text-sm text-on-surface-variant font-body-md">
-              {privacyData.sections.map((section, idx) => (
-                <div key={idx} className="space-y-3">
-                  <h4 className="flex items-center gap-2 font-headline-md text-base uppercase text-on-surface border-b border-black/20 pb-1">
-                    <span className="material-symbols-outlined text-primary text-lg">
-                      {section.icon}
-                    </span>
-                    {section.heading}
-                  </h4>
-
-                  {section.paragraphs?.map((p, pIdx) => (
-                    <p key={pIdx} className="leading-relaxed">
-                      {p}
-                    </p>
-                  ))}
-
-                  {section.subsections?.map((sub, sIdx) => (
-                    <div key={sIdx} className="pl-2 space-y-1">
-                      <p className="font-bold text-on-surface">{sub.title}</p>
-                      <ul className="list-disc pl-5 space-y-1">
-                        {sub.items.map((item, iIdx) => (
-                          <li key={iIdx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-
-                  {section.items && (
-                    <ul className="list-disc pl-5 space-y-1">
-                      {section.items.map((item, iIdx) => (
-                        <li key={iIdx}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {section.contact && (
-                    <div className="border-l-4 border-primary bg-surface-container-low p-3 font-medium space-y-1">
-                      <p className="font-bold text-on-surface">{section.contact.officer}</p>
-                      <p>
-                        Email:{" "}
-                        <a
-                          href={`mailto:${section.contact.email}`}
-                          className="text-primary underline hover:text-primary-deep"
-                        >
-                          {section.contact.email}
-                        </a>
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              <p className="text-center font-label-md text-xs text-on-surface-variant/70 pt-4 border-t border-black/20">
-                {privacyData.lastUpdated}
-              </p>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="border-t-2 border-black bg-surface-container-high p-4 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowPrivacy(false)}
-                className="rounded-none border-2 border-black bg-primary px-6 py-2.5 font-headline-md text-xs uppercase tracking-wider text-on-primary shadow-[2px_2px_0_0_#000] hover:shadow-[1px_1px_0_0_#000] active:translate-x-0.5 active:translate-y-0.5"
-              >
-                {privacyData.backButton}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <SiteFooter />
       <ThemeToggle />

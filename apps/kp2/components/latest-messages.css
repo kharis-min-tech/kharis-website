@@ -280,6 +280,10 @@
   cursor: pointer;
 }
 
+.kp-browse__more {
+  margin: 1rem 0 0;
+}
+
 .kp-browse__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

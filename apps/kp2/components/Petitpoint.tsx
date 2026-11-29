@@ -1218,8 +1218,8 @@ export function Petitpoint(props: PetitpointProps) {
 
   const palette: PetitpointPalette = hm?.palette || (isKp2Theme ? "kp2" : "thermal");
   const inks = useMemo(() => buildInks(solid, palette), [solid, palette]);
-  // Yellow marks both branches and hot spots on the dark map.
-  const darkRouteColor = isKp2Theme && dark ? "#67e8f9" : null;
+  // Keep the animated routes purple in KP2 dark mode.
+  const darkRouteColor = isKp2Theme && dark ? "#c4a0ff" : null;
   const gradient = useMemo(() => rampCss(inks.stops, inks.landRGBA), [inks]);
   const colorBy = mk?.colorBy || "theme";
   const pinInks = useMemo(

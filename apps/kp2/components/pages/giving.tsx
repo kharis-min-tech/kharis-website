@@ -65,9 +65,6 @@ function GivingPage({ branches }: { branches: GivingLocation[] }) {
                 decoding="async"
                 className="relative block w-full aspect-[4/3] object-cover border-4 border-black"
               />
-              <span className="absolute -top-4 left-4 bg-primary text-white border-2 border-black font-label-sm uppercase px-3 py-1 -rotate-2">
-                Spurgeon&apos;s Centre
-              </span>
             </figure>
             <div>
               <h2 className="font-display-lg text-headline-lg-mobile md:text-display-lg uppercase leading-none tracking-tight mb-6">
