@@ -3767,9 +3767,9 @@ html[data-theme="dark"] .testimony-card__read {
    afterwards rather than as part of the group. */
 .msg-devices__phone {
   position: absolute;
-  right: 3%;
+  right: 9%;
   bottom: 0;
-  width: min(22%, 11rem);
+  width: min(14%, 7rem);
   z-index: 5;
   transform: rotate(3deg);
   filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.55));
@@ -3795,8 +3795,8 @@ html[data-theme="dark"] .testimony-card__read {
   }
 
   .msg-devices__phone {
-    width: 24%;
-    right: 1%;
+    width: 14%;
+    right: 9%;
   }
 
   .msg-devices__lap-nav span:nth-child(n + 3) {
