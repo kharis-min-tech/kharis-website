@@ -1,0 +1,1264 @@
+/*
+ * Kharis Life, the gallery. Scoped to .life-gallery and .life-detail.
+ *
+ * THE GALLERY IS THE SAME WHITE THE REST OF THE SITE IS
+ * ------------------------------------------------------
+ * Light mode starts at `--surface-0`, which is #fff, because that is the
+ * colour of every other page on this site and the gallery is a page on it,
+ * not a separate place. Walking from a white page into a cream one is a
+ * seam, and the eye reads a seam as a mistake. The rail's far end fades out
+ * by opacity, so the vanishing point dissolves into exactly the colour of
+ * the page round it. Dark mode does the same thing from the other end,
+ * starting at #0c0814, which is `--surface-0` in the dark theme.
+ *
+ * It is deliberately almost colourless either way. The photographs are the
+ * only saturated thing here and every surface round them is there to let
+ * them carry; a tinted field competes with its own pictures and makes them
+ * look dirty. The photographs themselves are never tinted.
+ */
+
+.life-gallery {
+  /* The surface the rail recedes into, and the one the haze over the
+     invitation is mixed from. */
+  --gal-fog: #ffffff;
+  /* The mount board behind a photograph in the DOM cards and the detail
+     sheet. */
+  --gal-mount: #ffffff;
+
+  /* The interface over the gallery, which has to stay legible on it. */
+  --gal-ink: #1c1c1f;
+  --gal-ink-soft: #4a4a52;
+  --gal-chrome: rgba(255, 255, 255, 0.86);
+  --gal-chrome-strong: rgba(255, 255, 255, 0.92);
+  --gal-chrome-line: rgba(99, 14, 212, 0.18);
+
+  position: relative;
+  background: var(--surface-0);
+  color: var(--fg);
+  /* Air before the footer. In gallery view there is no footer and no page
+     below the gallery, so this comes off - see below. */
+  padding-bottom: var(--pad-lg);
+}
+
+/* The gallery is the page, to the pixel.
+ *
+ * With the footer hidden, this one piece of padding was the last thing left
+ * to scroll to: 4.5rem of empty surface under a gallery that is already
+ * exactly one viewport tall, which is just enough travel to push it off the
+ * top of the screen and show a blank strip. Nothing below the gallery means
+ * nothing below the gallery. */
+.life-gallery[data-view="gallery"] {
+  padding-bottom: 0;
+}
+
+html[data-theme="dark"] .life-gallery {
+  /* `--surface-0` in the dark theme, for the same reason white is in light. */
+  --gal-fog: #0c0814;
+  --gal-mount: #1e1730;
+
+  --gal-ink: #f3f0f7;
+  --gal-ink-soft: #cbc1dc;
+  --gal-chrome: rgba(12, 8, 20, 0.8);
+  --gal-chrome-strong: rgba(12, 8, 20, 0.88);
+  --gal-chrome-line: rgba(255, 255, 255, 0.16);
+}
+
+/* —— The shell ——————————————————————————————————————————————
+ * In gallery view the masthead floats over the rail; in list view it is an
+ * ordinary block of type at the top of the page. One container, two jobs.
+ */
+.life-gallery__shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.life-gallery[data-view="gallery"] .life-gallery__shell {
+  /* The whole viewport, edge to edge, running under the fixed header. This
+     is the page rather than a panel on it. Capped at 58rem it was a wide
+     letterbox sitting in a column of white - which is exactly how it read:
+     a picture of a gallery, printed on a page. */
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+
+.life-gallery__stage,
+.life-gallery__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--gal-fog);
+}
+
+/* The rail's own box.
+ *
+ * This used to be `.life-gallery__stage > *`, which was a bug: the dock is
+ * a direct child of the stage too, so it was handed height: 100% as well.
+ * The dock is a grid, a stretched grid row makes its one child fill it, and
+ * the hint inside has a background and a backdrop blur - so a one-line
+ * caption became a frosted white column a whole viewport tall down the
+ * right-hand side, washing out every photograph that passed behind it. In
+ * dark mode the chrome colour is near the background and it was invisible;
+ * in light mode it was the first thing you saw.
+ *
+ * Named rather than inferred, so the next thing added to the stage does not
+ * silently inherit a full-height box. */
+.life-gallery__rail {
+  position: absolute;
+  inset: 0;
+}
+
+/* THE TWO PROPERTIES THE RAIL MUST NOT ANIMATE
+ *
+ * The component writes four things on every card on every frame:
+ * transform, opacity, filter and box-shadow. The first two are free -
+ * the compositor does them without repainting anything. The other two
+ * are not, and together they were costing three frames in four.
+ *
+ * Measured on this page at 2285x1224, eighteen cards:
+ *
+ *   as shipped ............. 20fps, 236 of 239 frames over 33ms
+ *   static box-shadow ...... 60fps median, but a 50ms 90th percentile
+ *   static filter as well .. 60fps, 17ms 90th percentile
+ *
+ * box-shadow is the worse of the two: two shadows, one a large inset
+ * highlight, with blur radius and alpha both tracking depth, repainted
+ * per card per frame. filter is a blur and a brightness ramp, and a
+ * filter that changes forces a repaint however small it is - 0.34px of
+ * blur costs the same frame as 3px.
+ *
+ * Neither is load-bearing. Depth is carried by scale, by the opacity
+ * ramp from farOpacity, and by the tunnel fade at the far end, all of
+ * which are free. What is lost is a blur too slight to see at this size
+ * and a brightness ramp that farOpacity was already saying; it is given
+ * back by taking farOpacity down a little. The cards are on their own
+ * compositor layers, so a shadow that does not change costs nothing
+ * after the first paint.
+ *
+ * The selector picks exactly the cards - a div holding a picture. The
+ * scene and camera wrappers around them must not take a shadow, and
+ * they hold no picture of their own. An author !important is the only
+ * thing that outranks the inline style the component writes. */
+.life-gallery__stage div:has(> img) {
+  box-shadow: 0 1.1rem 2.4rem rgba(0, 0, 0, 0.17) !important;
+  filter: none !important;
+}
+
+html[data-theme="dark"] .life-gallery__stage div:has(> img) {
+  box-shadow: 0 1.1rem 2.4rem rgba(0, 0, 0, 0.5) !important;
+}
+
+/* The rail has no idea it can be clicked - no cursor, no hover, no
+   affordance of any kind. Opening a photograph is most of what this page
+   does, so the cards are at least given the manners of something you can
+   press. See PerspectiveStage for how the click is caught. */
+.life-gallery__stage img {
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.life-gallery__stage img:hover {
+  filter: brightness(1.06);
+}
+
+/* —— The invitation ——————————————————————————————————————————
+ * Dead centre, over the rail, which is where it has always been on this
+ * page: the headline is the thing you step through to get in, not a banner
+ * bolted above a picture of a gallery. It leaves the moment you are inside.
+ */
+
+.life-gallery__masthead {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  /* The site header is fixed and 4.5rem tall, so the first line of this has
+     to start below it rather than underneath it. */
+  padding: calc(4.5rem + 1.5rem) var(--gutter) var(--pad-md);
+  width: min(var(--page-max), 100%);
+  margin-inline: auto;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.7s linear,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.life-gallery[data-view="gallery"] .life-gallery__masthead {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: calc(4.5rem + 1rem) var(--gutter) clamp(4rem, 12vh, 7rem);
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* The photographs are washed back behind the invitation, and handed
+   straight back the moment you step inside.
+
+   This is not decoration. Dark type over a receding rail of photographs is
+   the thing that looks fine in a mock-up and cannot be read on a phone, and
+   no drop shadow fixes it - the background is a different brightness every
+   few pixels. Washing them out for the few seconds the type is on screen
+   costs nothing, because they are not what is being looked at yet. */
+.life-gallery[data-view="gallery"] .life-gallery__shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Light enough that the gallery is a gallery before you are in it. It
+     used to run to 93%, which is not a wash, it is a lid: the rail behind
+     the words was a pale suggestion of itself, and the first thing anybody
+     saw of this page was its weakest version. Enough to carry type over a
+     photograph is all this needs to be. */
+  background: radial-gradient(
+    ellipse 88% 62% at 50% 46%,
+    color-mix(in srgb, var(--gal-fog) 74%, transparent) 0%,
+    color-mix(in srgb, var(--gal-fog) 50%, transparent) 55%,
+    transparent 100%
+  );
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+
+.life-gallery[data-entered="true"] .life-gallery__shell::before {
+  opacity: 0;
+}
+
+.life-gallery[data-view="gallery"] .life-gallery__masthead > * {
+  pointer-events: auto;
+}
+
+/* Inside now, so the photographs get the screen. Hidden rather than merely
+   transparent, so a keyboard cannot tab into type nobody can see; the
+   element carries `inert` for the same reason. */
+.life-gallery[data-entered="true"] .life-gallery__masthead {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.75rem);
+}
+
+.life-gallery__title {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: clamp(2.3rem, 7.2vw, 4.9rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: var(--gal-ink);
+  animation: life-gallery-arrive 1.2s 0.1s ease both;
+}
+
+/* The invitation arrives the same way the rail does, and at the same time.
+ *
+ * It used to rise: three elements translating up 1.1rem on a stagger, which
+ * reads as a bounce, and reads like it twice over next to photographs that
+ * are fading in. One property, one duration, one delay, no movement - so the
+ * words and the pictures behind them resolve together out of the same blank
+ * page. */
+@keyframes life-gallery-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.life-gallery__title span {
+  color: var(--purple);
+}
+
+html[data-theme="dark"] .life-gallery__title span {
+  color: var(--yellow);
+}
+
+.life-gallery__lede {
+  margin: 1rem 0 0;
+  max-width: 34ch;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--gal-ink-soft);
+  animation: life-gallery-arrive 1.2s 0.1s ease both;
+}
+
+/* The way in. */
+.life-gallery__start {
+  margin-top: 2rem;
+  padding: 1rem 2.25rem;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border: 0;
+  background: var(--purple-fill);
+  color: #fff;
+  cursor: pointer;
+  animation: life-gallery-arrive 1.2s 0.1s ease both;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.life-gallery__start:hover {
+  background: var(--purple-deep);
+  transform: translateY(-2px);
+}
+
+.life-gallery__start:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* —— GALLERY / LIST ———————————————————————————————————————————
+ * One switch, in two places: over the gallery and at the head of the list. The
+ * two views are the same activities, so this is a way of looking rather than
+ * a place to go - which is why it never moves and never navigates.
+ */
+
+.life-gallery__switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  background: var(--gal-chrome-strong);
+  border: 1px solid var(--gal-chrome-line);
+  backdrop-filter: blur(10px);
+}
+
+/* Over the gallery: bottom centre, because both bottom corners of every
+   page on this site are already taken - the floating theme toggle sits in
+   one and the chat launcher in the other - and the dock has the top. */
+.life-gallery__switch--stage {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  transition:
+    opacity 0.45s ease,
+    visibility 0.45s ease;
+}
+
+.life-gallery__switch--list {
+  flex: none;
+  background: var(--surface-1);
+  border-color: var(--line);
+  backdrop-filter: none;
+}
+
+.life-gallery__tab {
+  padding: 0.5rem 1.05rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gal-ink-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.life-gallery__switch--list .life-gallery__tab {
+  color: var(--muted);
+}
+
+.life-gallery__tab[aria-pressed="true"] {
+  background: var(--purple-fill);
+  color: #fff;
+}
+
+.life-gallery__tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.life-gallery__tab:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Standing in the gallery, there is nothing below the gallery.
+ *
+ * It is one viewport tall and the site footer sits under it, so a
+ * visitor who scrolled instead of dragging left the gallery without ever
+ * touching it and landed in a column of links. There is nothing down there
+ * worth leaving for, and the way on is the switch in the corner. In the
+ * list it comes back, because the list is a page and a page ends.
+ *
+ * It lives here rather than in the footer's own stylesheet because this is
+ * the only page that does it, and `:has` is the one thing that lets a
+ * component say something about an element above it in the document. Where
+ * `:has` is not supported the footer simply stays - which is what it did
+ * before, so nothing is worse than it was. */
+body:has(.life-gallery[data-view="gallery"]) .site-footer {
+  display: none;
+}
+
+/* And no line under the header while the gallery is up.
+ *
+ * The site header carries a hairline and a one-pixel shadow to separate it
+ * from the page under it. Over the gallery there is nothing to separate it
+ * from - the rail runs to the top of the frame - so the line reads as a
+ * seam across the picture. It only ever showed in the light theme, because
+ * the dark theme's hairline is near-invisible against it anyway; this makes
+ * both of them behave the same. The list brings it back, because the list
+ * is a page and a page wants its header edged. */
+body:has(.life-gallery[data-view="gallery"]) .site-header--solid {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.life-gallery__note {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 0.85rem;
+  color: var(--gal-ink-soft);
+}
+
+/* —— Controls over the gallery ——————————————————————————————— */
+
+/* One stack, so anything added beside the hint pushes it rather than being
+   painted over by it. */
+.life-gallery__dock {
+  position: absolute;
+  /* Top right, not bottom right. The headline has the bottom left, the site
+     keeps a chat launcher pinned to the bottom right on every page, and the
+     rail leaves the top corners clear - so this is the one corner that is
+     both free and legible, and it sets up a diagonal with the headline. */
+  left: auto;
+  right: var(--gutter);
+  top: calc(4.5rem + 1.1rem);
+  bottom: auto;
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 0.8rem;
+  /* The headline owns the other corner; this must not grow across into it. */
+  max-width: min(34rem, 52vw);
+  /* Nothing to drive until the visitor is inside. */
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
+}
+
+.life-gallery[data-entered="true"] .life-gallery__dock {
+  opacity: 1;
+  visibility: visible;
+}
+
+.life-gallery__hint {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.4rem 0.95rem;
+  text-align: right;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--gal-ink-soft);
+  background: var(--gal-chrome);
+  border: 1px solid var(--gal-chrome-line);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+/* —— The list ————————————————————————————————————————————————— */
+
+.life-gallery__list {
+  width: min(var(--page-max), 100%);
+  margin-inline: auto;
+  padding: var(--pad-md) var(--gutter) 0;
+}
+
+/* Only when the gallery is not there. The site header is fixed and 4.5rem
+   tall, and with nothing above it the first line of this starts at the top
+   of the page - which is underneath that header, not below it. */
+.life-gallery[data-view="list"] .life-gallery__list {
+  padding-top: calc(4.5rem + 1.75rem);
+}
+
+.life-gallery__list[hidden] {
+  display: none;
+}
+
+/* The way back to the gallery, level with the top of the name of the thing
+   you left it for. */
+.life-gallery__list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+}
+
+.life-gallery__list-lede {
+  margin: 0.5rem 0 0;
+  max-width: 44ch;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.life-gallery__list-title {
+  scroll-margin-top: 5.5rem;
+  margin: 0;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.life-gallery__list-title:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* —— The list: four collections of panes ———————————————————————
+ * The same four values as the gallery, in the same order, each one a heading
+ * and a grid of the photographs that hang under it.
+ *
+ * This used to be an accordion of text rows: a value, a line, and a
+ * disclosure arrow onto a two-column list of names. It held the same
+ * activities and it told you nothing about any of them - a list of titles
+ * where the whole point of the page is the pictures. Every collection is
+ * open here, because a collection you have to click to see the contents of
+ * is a collection you cannot see is a collection.
+ */
+
+.life-gallery__collections {
+  --programme-accent: var(--purple);
+  display: grid;
+  gap: clamp(2.25rem, 5vw, 3.75rem);
+  margin-top: clamp(2rem, 6vw, 3.5rem);
+}
+
+html[data-theme="dark"] .life-gallery__collections {
+  --programme-accent: var(--yellow);
+}
+
+.life-gallery__collection {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: clamp(1.25rem, 3vw, 1.9rem);
+  border-top: 1px solid var(--line);
+}
+
+/* "The" and "Collection" hold the name without competing with it: same
+   size, so the line reads as one title, but unbolded and in the accent so
+   the eye lands on the value itself. */
+.life-gallery__collection-quiet {
+  font-weight: 500;
+  color: var(--programme-accent);
+}
+
+.life-gallery__collection-title {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(1.3rem, 3.2vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+}
+
+.life-gallery__collection-lede {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+/* Two across on a phone, four at the widest. Counted rather than
+   auto-filled: `auto-fill` with a track small enough to give a 320px screen
+   two panes gives a 1280px one eight, and eight squares in a row is a
+   contact sheet, not a wall. Four is also as far as it is worth going with
+   the collections this page actually has - most of them hold three or four
+   works, and a five-column grid leaves every one of them with a column of
+   empty page on the right. */
+.life-gallery__panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.4vw, 0.9rem);
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .life-gallery__panes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .life-gallery__panes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A pane is a framed print: a hairline frame, a mount, and the photograph
+   inside it with its name printed across the foot.
+ *
+ * The picture is square. The mixed aspect ratios are the rail's job - there,
+ * a wide shot next to a tall one is the hang. On a page the same mix is a
+ * grid that will not hold a row, and a collection you cannot see the shape
+ * of does not read as one. */
+.life-gallery__pane {
+  display: block;
+  width: 100%;
+  /* A percentage, not a length, so the mount keeps its proportion to the
+     picture at every column count instead of swallowing a phone-sized pane
+     and vanishing on a desktop one. */
+  padding: 6.5%;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.life-gallery__pane-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.life-gallery__pane-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The scrim under the name. A name printed straight onto a photograph is
+   legible over the dark parts of it and gone over the bright ones, and
+   these are photographs of real rooms - several of them are mostly
+   window. */
+.life-gallery__pane-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(12 7 22 / 90%) 0%,
+    rgb(12 7 22 / 72%) 22%,
+    rgb(12 7 22 / 34%) 48%,
+    rgb(12 7 22 / 0%) 78%
+  );
+  content: "";
+}
+
+.life-gallery__pane-name {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.7rem 0.75rem;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Two panes across a phone is a narrow column, and the longest name here
+     is four words. It sets smaller there so it stays inside the scrim
+     instead of climbing up the photograph. */
+  font-size: clamp(0.76rem, 2.1vw, 0.88rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-wrap: balance;
+}
+
+/* The frame takes the hover, not the picture: the line round the outside is
+   already the shape of the thing, so colouring it is cheaper to read than
+   anything drawn over the photograph. */
+.life-gallery__pane:hover {
+  background: var(--surface-2);
+  border-color: var(--programme-accent);
+}
+
+.life-gallery__pane:hover .life-gallery__pane-shot {
+  transform: scale(1.045);
+}
+
+.life-gallery__pane:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* —— The activity sheet ——————————————————————————————————————— */
+
+.life-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.5rem, 3vw, 2.5rem);
+}
+
+.life-detail__scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(12, 6, 26, 0.62);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  animation: life-detail-fade 0.3s ease both;
+}
+
+/* The picture opens out of the frame rather than appearing beside it: the
+   gallery dims, the sheet rises, and the artwork unmasks from the middle at the
+   size it was hanging at. */
+@keyframes life-detail-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes life-detail-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes life-detail-art {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+    clip-path: inset(7% 7% 7% 7%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.life-detail__sheet {
+  position: relative;
+  z-index: 1;
+  width: min(72rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  box-shadow: 0 40px 90px rgba(12, 6, 26, 0.35);
+  animation: life-detail-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.life-detail__sheet:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+}
+
+.life-detail__close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.85rem 1.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--fg);
+  background: var(--surface-0);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.life-detail__close:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -2px;
+}
+
+.life-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  /* The photograph is almost always the taller of the two, so the writing
+     sits against the middle of it rather than leaving a column of nothing
+     under a short write-up. */
+  align-items: center;
+}
+
+.life-detail__visual {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--gal-mount);
+  border-right: 1px solid var(--line);
+}
+
+.life-detail__lead {
+  position: relative;
+  margin: 0;
+  /* A fixed shape, because the set behind it is not a fixed shape: without
+     this, stepping from a landscape shot to a portrait one resizes the sheet
+     under the writing beside it and throws the whole page about. */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+/* The picture, whole. Never cropped: on a portrait shot of a group of people
+   what a centred crop takes is the heads. */
+.life-detail__shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: life-detail-art 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* And a blurred copy of itself filling whatever the picture leaves, so the
+   frame is the same size whichever way up the photograph is. 48px wide and
+   blurred past recognition: about 1KB. */
+.life-detail__wash {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(1.75rem) saturate(1.1);
+  transform: scale(1.14);
+  opacity: 0.85;
+}
+
+.life-detail__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gal-ink);
+  background: var(--gal-chrome-strong);
+  border: 1px solid var(--gal-chrome-line);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.life-detail__nav--prev {
+  left: 0.75rem;
+}
+
+.life-detail__nav--next {
+  right: 0.75rem;
+}
+
+.life-detail__nav:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.life-detail__count {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gal-ink);
+  background: var(--gal-chrome-strong);
+  border: 1px solid var(--gal-chrome-line);
+}
+
+.life-detail__text {
+  padding: clamp(1.4rem, 3vw, 2.6rem);
+}
+
+.life-detail__kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--purple);
+}
+
+html[data-theme="dark"] .life-detail__kicker {
+  color: var(--yellow);
+}
+
+.life-detail__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: clamp(1.75rem, 4.2vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+}
+
+.life-detail__blurb {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--fg-soft);
+}
+
+.life-detail__copy {
+  margin: 0 0 1.3rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.life-detail__quote {
+  margin: 0 0 1.4rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--purple);
+}
+
+.life-detail__quote p {
+  margin: 0 0 0.4rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--fg-soft);
+}
+
+.life-detail__quote cite {
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--purple);
+}
+
+html[data-theme="dark"] .life-detail__quote cite {
+  color: var(--label-accent, #b79ae8);
+}
+
+.life-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+/* A link, not a button. There is one of these at most and it is an offer,
+   not the point of the sheet - the point of the sheet is the photographs
+   and what is written under them. A filled button at the foot of every
+   write-up turned all of them into landing pages. */
+.life-detail__link {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--purple);
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+}
+
+html[data-theme="dark"] .life-detail__link {
+  color: var(--yellow);
+}
+
+.life-detail__link:focus-visible,
+.life-detail__downloads a:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.life-detail__downloads {
+  list-style: none;
+  margin: 1.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.life-detail__downloads a {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--purple);
+}
+
+html[data-theme="dark"] .life-detail__downloads a {
+  color: var(--label-accent, #b79ae8);
+}
+
+/* The church's own photographs of the thing, under the write-up. */
+.life-detail__more {
+  padding: clamp(1.2rem, 3vw, 2rem) clamp(1.4rem, 3vw, 2.6rem);
+  border-top: 1px solid var(--line);
+}
+
+.life-detail__more h3 {
+  margin: 0 0 1rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Every picture this activity has, the one on the rail first. Not a second
+   grid of extras under a poster: the big one is slide zero of this. */
+.life-detail__rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.life-detail__thumb {
+  flex: 0 0 auto;
+  display: block;
+  padding: 0;
+  background: none;
+  border: 2px solid transparent;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.life-detail__thumb img {
+  display: block;
+  width: 4.75rem;
+  height: 4.75rem;
+  object-fit: cover;
+  opacity: 0.68;
+  transition: opacity 0.18s ease;
+}
+
+.life-detail__thumb:hover img,
+.life-detail__thumb.is-current img {
+  opacity: 1;
+}
+
+.life-detail__thumb.is-current {
+  border-color: var(--purple);
+}
+
+html[data-theme="dark"] .life-detail__thumb.is-current {
+  border-color: var(--yellow);
+}
+
+.life-detail__thumb:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.life-detail__more ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.life-detail__more button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.6rem;
+  text-align: left;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.life-detail__more button:hover,
+.life-detail__more button:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+}
+
+.life-detail__more button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.life-detail__more img {
+  flex: 0 0 auto;
+  width: 3.75rem;
+  height: 3.75rem;
+  object-fit: cover;
+}
+
+.life-detail__more button > span {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.life-detail__more strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.life-detail__more button > span > span {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.life-detail__more-arrow {
+  margin-left: auto;
+  color: var(--purple);
+}
+
+/* —— Smaller screens ——————————————————————————————————————————
+ * The gallery keeps the top of the screen and the controls come down to where
+ * a thumb reaches. Nothing is allowed to sit on top of anything else.
+ */
+/* The switch comes off the bottom of the gallery long before this is a phone.
+ *
+ * The site pins a chat launcher to the bottom right of every page, and when
+ * its nudge is open that is a fixed 328px panel hard against the right
+ * gutter. Measured against a switch centred on the gallery, the two overlap
+ * from about 760px up to about 880px - the whole tablet range - and the
+ * switch loses, because the panel is drawn over it. The switch is the only
+ * way from the gallery to the list, so that is not a cosmetic problem: it is
+ * the way out being unclickable on an iPad.
+ *
+ * 980 rather than 880, so there is real daylight between them at the
+ * boundary rather than the six pixels the measurement gives. Below here the
+ * switch sits top left, under the header, which is the one corner of this
+ * page nothing else claims. */
+@media (max-width: 980px) {
+  .life-gallery__switch--stage {
+    left: var(--gutter);
+    right: auto;
+    top: calc(4.5rem + 0.7rem);
+    bottom: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .life-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .life-detail__visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 760px) {
+  /* `padding-block` here would quietly throw away the header clearance the
+     base rule sets, and put the first line under the fixed header. */
+  .life-gallery__masthead {
+    gap: 0.55rem;
+    padding-top: calc(4.5rem + 0.7rem);
+    padding-bottom: 1rem;
+  }
+
+  .life-gallery[data-view="gallery"] .life-gallery__masthead {
+    padding-top: calc(4.5rem + 0.7rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .life-gallery__title {
+    font-size: clamp(2.1rem, 11vw, 3.2rem);
+    line-height: 0.98;
+  }
+
+  /* The switch is already top left by here. The dock cannot stay beside it
+     on a screen this narrow, so it goes full width and drops below it.
+
+     The base rule anchors `top` and sets `bottom: auto`, so anything here
+     that sets only `bottom` would leave both ends anchored and stretch the
+     dock down the whole gallery. */
+  .life-gallery__dock {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(4.5rem + 4.45rem);
+    bottom: auto;
+    max-width: none;
+    justify-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .life-gallery__hint {
+    font-size: 0.68rem;
+    text-align: left;
+  }
+}
+
+/* —— Less motion ——————————————————————————————————————————————
+ * The list is already the default under this preference; these are for
+ * anyone who switches to the gallery anyway, and for the chrome around it.
+ */
+@media (prefers-reduced-motion: reduce) {
+  /* The sheet, the artwork and the invitation are simply there. */
+  .life-gallery__title,
+  .life-gallery__lede,
+  .life-gallery__start,
+  .life-detail__scrim,
+  .life-detail__sheet,
+  .life-detail__shot {
+    animation: none;
+  }
+
+  .life-gallery__stage img,
+  .life-gallery__masthead,
+  .life-gallery__pane,
+  .life-gallery__pane-shot,
+  .life-detail__more button {
+    transition: none;
+  }
+
+  .life-gallery__pane:hover .life-gallery__pane-shot,
+  .life-gallery__start:hover,
+  .life-detail__more button:hover,
+  .life-detail__more button:focus-visible {
+    transform: none;
+  }
+}

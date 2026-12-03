@@ -1,6 +1,6 @@
 import type { LifeSlug } from "@/lib/life-content";
 
-export type LifeModalSlug = Extract<LifeSlug, "fasting" | "departments" | "k-group">;
+export type LifeModalSlug = Extract<LifeSlug, "fasting" | "departments">;
 
 export type LifeModalVideo = {
   /** YouTube video ID, or local file path when kind is "file" */
@@ -15,11 +15,6 @@ export type LifeModalVideo = {
  * Learn More modal videos — pinned Pastor David / Kharis YouTube messages.
  */
 export const LIFE_MODAL_VIDEOS: Record<LifeModalSlug, LifeModalVideo> = {
-  "k-group": {
-    videoId: "0Aburds8DqQ",
-    title: "K-Group at Kharis",
-    blurb: "Small home fellowships where we discuss the Word, pray, and care for one another.",
-  },
   fasting: {
     videoId: "AE2AXoQetmc",
     title: "The Mystery of Fasting | David Antwi",

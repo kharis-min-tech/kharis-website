@@ -1,0 +1,161 @@
+/*
+ * Homepage hero. Scoped to .rail-hero, and `RailHero` is the only thing
+ * that renders it.
+ *
+ * The box is inherited from the band hero this replaced: the same top
+ * padding under the fixed header, the same full-height panel on the page's
+ * own surface, the same phone treatment where the hero takes a share of the
+ * screen rather than all of it. It was written that way so the two could be
+ * compared with only the panel's contents differing, and it is kept that
+ * way because the rest of the page was already built around that box.
+ */
+
+.rail-hero {
+  --rail-accent: var(--purple);
+
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 4.5rem 0 1rem;
+  min-height: 100svh;
+  background: var(--surface-0);
+  box-sizing: border-box;
+}
+
+html[data-theme="dark"] .rail-hero {
+  --rail-accent: var(--yellow);
+}
+
+@media (min-width: 768px) {
+  .rail-hero {
+    padding: 5.25rem 0 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .rail-hero {
+    min-height: 0;
+    padding: 4.25rem 0 1.25rem;
+  }
+
+  .rail-hero__panel {
+    min-height: 0;
+    height: min(72svh, 36rem);
+  }
+}
+
+/* Two rows: the headline, then everything left over for the rail. The band
+   hero can hang its copy off the band because the band only crosses the
+   middle of the panel; a rail of tall cards fills it, so the copy is given
+   its own row instead of being laid over the photographs. */
+.rail-hero__panel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  min-height: 30rem;
+  background: var(--surface-0);
+}
+
+.rail-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  max-width: 44rem;
+  padding: clamp(0.5rem, 2.5vh, 2rem) 1.5rem clamp(1rem, 3vh, 2rem);
+  text-align: center;
+}
+
+/* The rail is taken out of the flow, because the component sizes its cards
+   off this box: if it
+   were allowed to contribute its own height the two would chase each other
+   - a taller card making a taller row making a taller card. Out of the flow
+   the row is whatever the panel has left over, full stop, and the card is
+   measured against a number that cannot move. */
+.rail-hero__rail {
+  position: relative;
+  min-height: 0;
+}
+
+/* Doubled up on purpose. The component ships its own <style> element and
+   React puts it in the document AFTER this file, so anything of ours that
+   only matches its specificity loses the tie - it sets `.ds-portraits {
+   position: relative }`, which beat a plain `.rail-hero__rail > *` and
+   quietly put the rail back in the flow. The extra class outranks it. Same
+   trap below with the console. */
+.rail-hero .rail-hero__rail > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rail-hero__loading {
+  background: var(--surface-0);
+}
+
+/* The rail arrives as a finished picture - see the note in RailHero for
+   what is happening behind this while it is still at nothing. A plain fade:
+   it does not rise, slide or scale, because the one thing this is hiding is
+   the component resizing itself and a second movement over the top of that
+   would only draw the eye to it. */
+.rail-hero__rail {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.rail-hero__rail[data-settled="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-hero__rail {
+    transition: none;
+  }
+}
+
+/* The arrows come off.
+ *
+ * This hides the whole console - the two arrows, the brand label and the
+ * counter - which also takes the aria-live region sitting inside it. That
+ * part is deliberate rather than collateral: the rail advances by itself
+ * every few seconds, so a live region would be reading out a fresh line of
+ * alt text every few seconds, and that is not information, it is
+ * interruption. These photographs are decorative; everything the page has
+ * to say it says in words further down. Nothing is lost that was a way in -
+ * the cards are still real buttons with real labels, the root still takes
+ * the arrow keys, and the stage still takes a swipe. */
+.rail-hero .ds-portraits .pr-console {
+  display: none;
+}
+
+/* Without the console the component's content is shorter than the row it
+   was given, so it sits in the middle of it rather than hanging off the
+   top. */
+.rail-hero .ds-portraits {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* HeroHeadline sets its colours inline, for the photo wall where the copy is
+   always white. An author !important is the only thing that outranks an
+   inline declaration. Same rule as .band-hero, same reason: this is the
+   page's own ink on the page's own surface, so it is not being separated
+   from anything and wants no shadow. */
+.rail-hero :is(.hero-lead, .hero-headline),
+.rail-hero .hero-headline :is(.hero-depth, .hero-type, .hero-type__live, .hero-type__sizer) {
+  color: var(--fg) !important;
+  -webkit-text-fill-color: var(--fg) !important;
+  text-shadow: none !important;
+}
+
+.rail-hero .hero-phrases,
+.rail-hero .hero-phrases *,
+.rail-hero .hero-headline .kharis-brand {
+  color: var(--rail-accent) !important;
+  -webkit-text-fill-color: var(--rail-accent) !important;
+  text-shadow: none !important;
+}

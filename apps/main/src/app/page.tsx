@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { BuildHouseSection } from "@/components/BuildHouseSection";
-import { BandHero } from "@/components/BandHero";
+import { RailHero } from "@/components/RailHero";
 import { KnowUsStack } from "@/components/KnowUsStack";
 import { LatestMessages } from "@/components/LatestMessages";
 import { MissionSection } from "@/components/MissionSection";
@@ -31,7 +31,7 @@ export default function Home() {
             dark nav on white; `tone="light"` only applies when the site theme
             is light, so dark mode still gets the white treatment. */}
         <SiteHeader tone="light" />
-        <BandHero />
+        <RailHero />
         <div className="home-below-hero">
           <MissionSection />
           <KnowUsStack />

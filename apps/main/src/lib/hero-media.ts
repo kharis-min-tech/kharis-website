@@ -4,11 +4,13 @@ import siteImageUrls from "@/lib/site-image-urls.json";
  * The homepage hero media.
  *
  * Add, remove or reorder hero media here. The hero deals from the list in
- * order onto its curved band.
+ * order, starting at the slide `RailHero` opens on and wrapping round, and
+ * takes the first twelve it is given.
  *
- * A video tile plays inline, muted and looping, and pauses once the hero has
- * scrolled out of view. A poster is still required on every video: it is what
- * shows until the first frame decodes.
+ * Videos: the hero that played them inline has gone, and the rail that
+ * replaced it takes images only, so a video slide now shows as its poster
+ * and nothing else. A poster is therefore required on every video - it is
+ * the whole of what is seen - and a slide with neither is dropped.
  */
 
 export type HeroSlide = {

@@ -92,3 +92,37 @@ export function cdnSrcSet(
   if (!src.startsWith(TRANSFORM_HOST) || src.includes("/cdn-cgi/image/")) return "";
   return widths.map((w) => `${cdnImage(src, { ...options, width: w })} ${w}w`).join(", ");
 }
+
+/**
+ * The widths `textureUrl` may ask for.
+ *
+ * Next's image optimiser rejects any width that is not in `deviceSizes` or
+ * `imageSizes`, and neither list is ours to pick from freely - adding one
+ * changes the srcset of every `next/image` on the site. These two are
+ * already in the defaults: 828 for a picture a visitor can walk up to, 384
+ * for a phone, which draws it smaller and has far less memory to lose.
+ */
+export const TEXTURE_WIDTHS = { large: 828, small: 384 } as const;
+
+/**
+ * A same-origin URL for a picture that is going to become a WebGL texture.
+ *
+ * WHY NOT `cdnImage`
+ * ------------------
+ * WebGL refuses to upload a cross-origin image unless the server said it
+ * could, and `images.kharis.org` sends no `Access-Control-Allow-Origin` - so
+ * the texture either fails to load (with `crossOrigin`) or throws a security
+ * error on upload (without it). Routing it through `/_next/image` makes it
+ * same-origin, which sidesteps CORS entirely, and costs nothing: that is the
+ * same optimiser every `next/image` on the site already uses, so it still
+ * resizes to the width asked for and still hands back AVIF or WebP. Anything
+ * that is not an absolute URL is already same-origin and goes through
+ * untouched.
+ *
+ * Changing this to a direct CDN URL would mean adding CORS headers to the
+ * images zone first, which is a change to the bucket, not to this file.
+ */
+export function textureUrl(src: string, width: number, quality = 80): string {
+  if (!/^https?:\/\//.test(src)) return src;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${Math.round(width)}&q=${clampQuality(quality)}`;
+}

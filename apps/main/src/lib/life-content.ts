@@ -1,6 +1,16 @@
 export type LifeTone = "gold" | "dark" | "purple" | "cream";
 
-export type LifeSlug = "k-group" | "fasting" | "departments";
+/**
+ * The Life write-ups that have a page of their own.
+ *
+ * K-Group used to be one. It was already hidden from the Life landing grid,
+ * and the only route into it was /life/k-group, which did not render
+ * anything - it redirected to /life?open=k-group and opened a modal. The
+ * gallery now sends anybody looking for a group straight to contact, which
+ * is what finding a K-Group actually involves, so the page and its content
+ * have gone with it.
+ */
+export type LifeSlug = "fasting" | "departments";
 
 export type LifeSection = {
   title: string;
@@ -30,7 +40,6 @@ export type LifeCategory = {
 
 export const LIFE_MEMBERSHIP_URL = "https://kharis.org/";
 export const LIFE_DEPARTMENTS_URL = "/quiz";
-export const LIFE_KGROUP_EMAIL = "kgroup@kharis.org";
 
 /** Actual baptism photograph used in the Life preview and detail hero. */
 export const LIFE_BAPTISM_IMAGE =
@@ -68,38 +77,6 @@ export const LIFE_DEPARTMENTS = [
 
 /** Card copy on the main Life page — adapted from kharis.org/k-life and category pages. */
 export const LIFE_CATEGORIES: readonly LifeCategory[] = [
-  {
-    slug: "k-group",
-    title: "K-Group",
-    shortTitle: "K-Group",
-    badge: "Small groups",
-    href: "/life/k-group",
-    card: "Small home fellowships where we discuss the Word, pray, and care for one another, growing larger and smaller at the same time.",
-    image: "https://images.kharis.org/site-images/main/571e499ea60fdffc/branch-slide-1.jpg",
-    imageAlt: "A full Kharis hall gathered for the Word",
-    tone: "gold",
-    layout: "photo",
-    icon: "users",
-    intro:
-      "Fellowship with other believers is an important part of the Christian journey. That’s why we have created KGroup: small home fellowships where we meet to discuss the Word, pray and get to know other people in Church. And as Kharis grows, KGroup is a key way we ensure that people are genuinely cared for on a 1-2-1 basis.",
-    quote: {
-      text: "Love must be sincere. Hate what is evil; cling to what is good. Be devoted to one another in love. Honour one another above yourselves.",
-      source: "Romans 12:9-10",
-    },
-    sections: [
-      {
-        title: "Growing larger and smaller at the same time",
-        body: "Kharis is a church of strong and effective small groups. K-Groups keep the family close as the church grows: a place to be known, prayed for, and established in the Word.",
-      },
-      {
-        title: "Meeting times",
-        body: "Every Friday from 7:00pm – 8:30pm, unless announced otherwise in the services. Ask at your local branch and we’ll help you find a group near you.",
-      },
-    ],
-    contact: LIFE_KGROUP_EMAIL,
-    next: "fasting",
-    cta: { label: "Find a K-Group", href: "/contact" },
-  },
   {
     slug: "fasting",
     title: "Fasting",
@@ -172,7 +149,7 @@ export const LIFE_CATEGORIES: readonly LifeCategory[] = [
   },
 ] as const;
 
-/** Cards shown on the Life landing grid (K-Group hidden from UI). */
+/** Cards shown on the Life landing grid. */
 export const LIFE_VISIBLE_SLUGS = new Set<LifeSlug>(["fasting", "departments"]);
 
 export const LIFE_PHOTO_CARDS = LIFE_CATEGORIES.filter(
