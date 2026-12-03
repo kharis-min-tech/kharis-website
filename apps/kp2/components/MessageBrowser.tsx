@@ -7,6 +7,9 @@ import { MESSAGE_TOPICS, matchesQuery, matchesTopic } from "@/lib/message-filter
 import { buildMessageShelves } from "@/lib/message-shelves";
 import type { MessageVideo } from "@/lib/youtube";
 
+const RESULTS_PER_PAGE = 8;
+const SHELVES_PER_PAGE = 3;
+
 export function MessageBrowser({
   messages,
   latest,
@@ -16,6 +19,9 @@ export function MessageBrowser({
 }) {
   const [topic, setTopic] = useState("all");
   const [query, setQuery] = useState("");
+  const [resultLimit, setResultLimit] = useState(RESULTS_PER_PAGE);
+  const [shelfLimit, setShelfLimit] = useState(SHELVES_PER_PAGE);
+  const [expandedShelves, setExpandedShelves] = useState<Record<string, number>>({});
   const search = useDeferredValue(query.trim());
   const topics = useMemo(
     () =>
@@ -31,11 +37,12 @@ export function MessageBrowser({
   }, [messages, search, topic]);
   const visibleRows = useMemo(() => {
     const rows: MessageVideo[][] = [];
-    for (let index = 0; index < visible.length; index += 4) {
-      rows.push(visible.slice(index, index + 4));
+    const limited = visible.slice(0, resultLimit);
+    for (let index = 0; index < limited.length; index += 4) {
+      rows.push(limited.slice(index, index + 4));
     }
     return rows;
-  }, [visible]);
+  }, [visible, resultLimit]);
   const shelves = useMemo(() => {
     const latestIds = new Set(latest.map((message) => message.id));
     return buildMessageShelves(messages.filter((message) => !latestIds.has(message.id)));
@@ -51,6 +58,7 @@ export function MessageBrowser({
   const clear = () => {
     setTopic("all");
     setQuery("");
+    setResultLimit(RESULTS_PER_PAGE);
   };
 
   if (messages.length === 0 && latest.length === 0) {
@@ -83,7 +91,10 @@ export function MessageBrowser({
               type="button"
               className="kp-filters__chip"
               aria-pressed={topic === "all"}
-              onClick={() => setTopic("all")}
+              onClick={() => {
+                setTopic("all");
+                setResultLimit(RESULTS_PER_PAGE);
+              }}
             >
               <span className="material-symbols-outlined" aria-hidden="true">
                 grid_view
@@ -96,7 +107,10 @@ export function MessageBrowser({
                 type="button"
                 className="kp-filters__chip"
                 aria-pressed={topic === item.id}
-                onClick={() => setTopic(item.id)}
+                onClick={() => {
+                  setTopic(item.id);
+                  setResultLimit(RESULTS_PER_PAGE);
+                }}
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
                   {item.icon}
@@ -112,7 +126,10 @@ export function MessageBrowser({
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setResultLimit(RESULTS_PER_PAGE);
+              }}
               placeholder="Search messages"
               aria-label="Search messages"
               autoComplete="off"
@@ -141,6 +158,16 @@ export function MessageBrowser({
                   </div>
                 ))}
               </div>
+              {visible.length > resultLimit && (
+                <div className="kp-browse__count kp-browse__more">
+                  <button
+                    type="button"
+                    onClick={() => setResultLimit((count) => count + RESULTS_PER_PAGE)}
+                  >
+                    Show more messages
+                  </button>
+                </div>
+              )}
             </div>
           ) : filtering ? (
             <div className="kp-browse__empty">
@@ -152,13 +179,13 @@ export function MessageBrowser({
             </div>
           ) : (
             <div className="kp-browse__shelves">
-              {shelves.map((shelf) => (
+              {shelves.slice(0, shelfLimit).map((shelf) => (
                 <section key={shelf.id} aria-label={shelf.title}>
                   <h3 className="mb-5 border-b-2 border-on-background pb-3 font-display-lg text-2xl uppercase tracking-tight text-on-background sm:text-3xl">
                     {shelf.title}
                   </h3>
                   <div className="kp-browse__rows">
-                    {shelf.rows.map((row, rowIndex) => (
+                    {shelf.rows.slice(0, expandedShelves[shelf.id] ?? 1).map((row, rowIndex) => (
                       <div key={`${shelf.id}-${rowIndex}`} className="kp-browse__grid">
                         {row.map((message) => (
                           <MessageCard key={message.id} message={message} />
@@ -166,8 +193,33 @@ export function MessageBrowser({
                       </div>
                     ))}
                   </div>
+                  {shelf.rows.length > (expandedShelves[shelf.id] ?? 1) && (
+                    <div className="kp-browse__count kp-browse__more">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedShelves((current) => ({
+                            ...current,
+                            [shelf.id]: (current[shelf.id] ?? 1) + 1,
+                          }))
+                        }
+                      >
+                        {shelf.id === "more" ? "Show more messages" : `Show more ${shelf.title}`}
+                      </button>
+                    </div>
+                  )}
                 </section>
               ))}
+              {shelves.length > shelfLimit && (
+                <div className="kp-browse__count kp-browse__more">
+                  <button
+                    type="button"
+                    onClick={() => setShelfLimit((count) => count + SHELVES_PER_PAGE)}
+                  >
+                    Show more categories
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
