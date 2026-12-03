@@ -1,7 +1,7 @@
 /**
  * Minimal stand-in for the four `framer` runtime exports the vendored
- * InfiniteImageTunnel module imports. Outside the Framer editor none of them need to
- * do anything real:
+ * Framer components in this directory import. Outside the Framer editor
+ * none of them need to do anything real:
  *
  * - addPropertyControls / ControlType only describe the editor's sidebar.
  * - RenderTarget tells the component whether it is on the Framer canvas; we
