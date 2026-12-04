@@ -15,5 +15,10 @@ npm run build && npm start
 - `app/` — App Router pages, `layout.tsx`, `not-found.tsx`, `error.tsx`
 - `components/` — shared components; `components/pages/*` hold each page's client UI
 - `lib/`, `data/`, `hooks/` — data and helpers
-- `public/assets/` — photos, logos and videos served at `/assets/...`
+- `public/` — only files actually requested at a fixed path: the favicons,
+  `documents/*.pdf` and `ui-boot.js`. Pictures do NOT belong here. They live
+  on Cloudflare and are resolved by `lib/public-asset.ts`, which maps an
+  `/assets/...` path through `lib/site-image-urls.json` to its
+  `images.kharis.org` URL. Everything under `public/` ships as a static asset
+  on every deploy, so a picture kept here is deployed to serve nothing.
 - `app/globals.css` — Tailwind v4 theme, design tokens and custom utilities

@@ -8,6 +8,8 @@ For uploads, read `docs/performance/picture-migration.md` and use the existing u
 
 The main app's originals are in **`apps/main/media-originals/`**, not in `apps/main/public/`. Put new originals there.
 
+KP2 has no originals directory: its pictures were migrated to Cloudflare and `apps/kp2/public/` now holds only the favicons, `documents/*.pdf` and `ui-boot.js`. A new KP2 picture is uploaded with `scripts/migrate-site-images.mjs` and referenced through `apps/kp2/lib/public-asset.ts`, never committed under `public/`.
+
 Everything under `public/` is uploaded to Cloudflare as a static asset on every deploy, so an original kept there is deployed to serve nothing once its published reference is an `images.kharis.org` URL. That was 160MB of a 164MB `public/`. Only files actually requested at a `/images/...`, `/videos/...` or `/documents/...` path belong in `public/`.
 
 ## Resizing
