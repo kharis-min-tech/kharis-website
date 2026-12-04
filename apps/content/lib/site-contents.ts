@@ -27,13 +27,8 @@ export type {
 
 export type PageContents = Record<string, SingleSlot | ListSlot>;
 
-/** Studio-only preview screenshots: pageId → sectionId → CDN url. */
-export type SiteContentsGuides = Record<string, Record<string, string>>;
-
 export type SiteContents = {
   pages: Record<string, PageContents>;
-  /** Content Studio guide stills only — ignored by the live sites. */
-  guides?: SiteContentsGuides;
   updatedAt: string;
 };
 
@@ -96,29 +91,8 @@ export function emptySiteContents(workspace: SiteContentsWorkspace): SiteContent
     pages: Object.fromEntries(
       pagesForWorkspace(workspace).map((page) => [page.id, emptyPage(page)]),
     ),
-    guides: {},
     updatedAt: "",
   };
-}
-
-function readGuides(value: unknown): SiteContentsGuides {
-  if (!value || typeof value !== "object") return {};
-  const root = value as Record<string, unknown>;
-  const guides: SiteContentsGuides = {};
-  for (const [pageId, pageValue] of Object.entries(root)) {
-    if (!pageValue || typeof pageValue !== "object") continue;
-    const pageGuides: Record<string, string> = {};
-    for (const [sectionId, url] of Object.entries(pageValue as Record<string, unknown>)) {
-      const trimmed = readString(url);
-      if (trimmed) pageGuides[sectionId] = trimmed;
-    }
-    if (Object.keys(pageGuides).length) guides[pageId] = pageGuides;
-  }
-  return guides;
-}
-
-function cleanGuides(guides: SiteContentsGuides | undefined): SiteContentsGuides {
-  return readGuides(guides ?? {});
 }
 
 export function parseSiteContents(workspace: SiteContentsWorkspace, value: unknown): SiteContents {
@@ -149,7 +123,6 @@ export function parseSiteContents(workspace: SiteContentsWorkspace, value: unkno
 
   return {
     pages,
-    guides: readGuides(root.guides),
     updatedAt: readString(root.updatedAt),
   };
 }
@@ -210,7 +183,6 @@ export async function saveSiteContents(workspace: SiteContentsWorkspace, content
 
   const next: SiteContents = {
     pages,
-    guides: cleanGuides(contents.guides),
     updatedAt: now,
   };
   await studioData.upsert("app_config", {
@@ -218,33 +190,6 @@ export async function saveSiteContents(workspace: SiteContentsWorkspace, content
     value: next,
   });
   return next;
-}
-
-export function guideOverride(
-  contents: SiteContents | null | undefined,
-  pageId: string,
-  sectionId: string,
-): string | null {
-  const url = contents?.guides?.[pageId]?.[sectionId]?.trim();
-  return url || null;
-}
-
-export function withGuideOverride(
-  contents: SiteContents,
-  pageId: string,
-  sectionId: string,
-  url: string | null,
-): SiteContents {
-  const pageGuides = { ...(contents.guides?.[pageId] ?? {}) };
-  const trimmed = url?.trim() ?? "";
-  if (trimmed) pageGuides[sectionId] = trimmed;
-  else delete pageGuides[sectionId];
-
-  const guides = { ...(contents.guides ?? {}) };
-  if (Object.keys(pageGuides).length) guides[pageId] = pageGuides;
-  else delete guides[pageId];
-
-  return { ...contents, guides };
 }
 
 export function sectionValue(
@@ -266,6 +211,5 @@ export function ensurePage(
   return {
     ...contents,
     pages: { ...contents.pages, [pageId]: emptyPage(def) },
-    guides: contents.guides ?? {},
   };
 }

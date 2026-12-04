@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  Camera,
   ChevronDown,
   ExternalLink,
   GripVertical,
   Images,
   Pencil,
   Plus,
-  RotateCcw,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,9 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   ensurePage,
   getSiteContents,
-  guideOverride,
   saveSiteContents,
-  withGuideOverride,
   type ListSlot,
   type MediaItem,
   type PageContents,
@@ -36,7 +32,6 @@ import {
 import {
   type DefaultMedia,
   sectionDefaults,
-  sectionGuideImage,
   sectionPreviewUrl,
 } from "@/lib/site-contents-defaults";
 import {
@@ -47,7 +42,6 @@ import {
   pagesForWorkspace,
   type SectionDef,
 } from "@/lib/site-contents-schema";
-import { uploadImage } from "@/lib/media-repo";
 import { hrefWithWorkspace } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 
@@ -161,95 +155,23 @@ function previewList(
   });
 }
 
-function UpdateGuideWarningModal({
-  sectionLabel,
-  open,
-  busy,
-  onCancel,
-  onContinue,
-}: {
-  sectionLabel: string;
-  open: boolean;
-  busy: boolean;
-  onCancel: () => void;
-  onContinue: () => void;
-}) {
-  if (!open) return null;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="presentation"
-      onClick={onCancel}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guide-warning-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-          Content Studio only
-        </p>
-        <h2 id="guide-warning-title" className="mt-1 text-lg font-semibold">
-          Update preview screenshot for {sectionLabel}?
-        </h2>
-        <div className="mt-3 space-y-3 text-sm text-muted-foreground">
-          <p>
-            This image is only shown inside Content Studio under “How this looks on the site”. It
-            helps editors recognise the section while they upload media.
-          </p>
-          <p>
-            It does <span className="font-medium text-foreground">not</span> change the live
-            website, and it does <span className="font-medium text-foreground">not</span> replace
-            the site’s built-in default photos or videos. Visitors still see the same site defaults
-            until you fill and save the media slots above.
-          </p>
-          <p>
-            The curated default screenshot stays available. You can reset to it later if you clear a
-            custom Studio preview.
-          </p>
-        </div>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={onContinue} disabled={busy}>
-            {busy ? "Opening…" : "Continue to upload"}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function SectionPreview({
   workspace,
   pageId,
   section,
   value,
   activeSlotIndex,
-  guideUrl,
-  usingCustomGuide,
   onSelectSlot,
-  onGuideChange,
 }: {
   workspace: SiteContentsWorkspace;
   pageId: string;
   section: SectionDef;
   value: SingleSlot | ListSlot | null;
   activeSlotIndex: number | null;
-  guideUrl: string | null;
-  usingCustomGuide: boolean;
   onSelectSlot: (index: number) => void;
-  onGuideChange: (url: string | null) => void;
 }) {
   const defaults = sectionDefaults(workspace, pageId, section.id);
-  const builtInGuide = sectionGuideImage(workspace, pageId, section.id);
   const previewHref = sectionPreviewUrl(workspace, pageId, section.id);
-  const [warnOpen, setWarnOpen] = useState(false);
-  const [uploadingGuide, setUploadingGuide] = useState(false);
-  const guideInputRef = useRef<HTMLInputElement | null>(null);
 
   if (section.kind === "deferred") {
     return (
@@ -271,108 +193,6 @@ function SectionPreview({
     </a>
   ) : null;
 
-  async function uploadGuideFile(file: File | undefined) {
-    if (!file) return;
-    setUploadingGuide(true);
-    try {
-      const uploaded = await uploadImage(
-        file,
-        "site-contents",
-        undefined,
-        undefined,
-        `${uploadSubfolder(workspace, pageId, section.id)}/guide`,
-      );
-      onGuideChange(uploaded.url);
-      toast.success("Studio preview updated — save the page to keep it.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not upload preview screenshot.");
-    } finally {
-      setUploadingGuide(false);
-      if (guideInputRef.current) guideInputRef.current.value = "";
-    }
-  }
-
-  const guide = (
-    <div className="space-y-2">
-      {guideUrl ? (
-        <figure className="overflow-hidden rounded-lg border border-border bg-muted">
-          <img
-            src={guideUrl}
-            alt={`How ${section.label} looks on the site`}
-            className="h-auto w-full"
-          />
-          <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-2.5 py-1.5 text-[11px] text-muted-foreground">
-            <span>How this looks on the site</span>
-            {usingCustomGuide ? (
-              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-medium text-amber-800 dark:text-amber-300">
-                Custom Studio preview
-              </span>
-            ) : null}
-          </figcaption>
-        </figure>
-      ) : (
-        <div className="space-y-1.5 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-6 text-center text-xs text-muted-foreground">
-          <p>No screenshot for this section.</p>
-          {/* The live page is the one view of a section that cannot go out of
-              date, so the empty state sends people there rather than implying
-              a still is missing and ought to be supplied. */}
-          <p>
-            Use <span className="font-medium text-foreground">View on site</span> to see it as it is
-            now, or upload a desktop still below to keep one here.
-          </p>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={uploadingGuide}
-          onClick={() => setWarnOpen(true)}
-        >
-          <Camera className="h-3.5 w-3.5" />
-          {uploadingGuide ? "Uploading…" : "Update preview screenshot"}
-        </Button>
-        {usingCustomGuide ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={uploadingGuide}
-            onClick={() => {
-              onGuideChange(null);
-              toast.message(
-                builtInGuide
-                  ? "Reset to the default Studio screenshot — save the page to keep it."
-                  : "Custom Studio preview cleared — save the page to keep it.",
-              );
-            }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset to default
-          </Button>
-        ) : null}
-        <input
-          ref={guideInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-          className="hidden"
-          onChange={(event) => void uploadGuideFile(event.target.files?.[0])}
-        />
-      </div>
-      <UpdateGuideWarningModal
-        sectionLabel={section.label}
-        open={warnOpen}
-        busy={uploadingGuide}
-        onCancel={() => setWarnOpen(false)}
-        onContinue={() => {
-          setWarnOpen(false);
-          guideInputRef.current?.click();
-        }}
-      />
-    </div>
-  );
-
   if (section.kind === "single") {
     const slot = (value as SingleSlot | null) ?? { url: "", alt: "" };
     const fallback = defaults[0];
@@ -382,7 +202,6 @@ function SectionPreview({
       : { kind: "image", url: slot.url, posterUrl: "", alt: slot.alt };
     return (
       <div className="space-y-3">
-        {guide}
         <MediaThumb
           item={shown}
           alt={shown.alt || section.label}
@@ -401,7 +220,6 @@ function SectionPreview({
   const tiles = previewList(section, value as ListSlot | null, defaults);
   return (
     <div className="space-y-3">
-      {guide}
       <div className="grid grid-cols-2 gap-2">
         {tiles.length ? (
           tiles.map(({ item, usingDefault }, index) => (
@@ -547,22 +365,16 @@ function SectionEditor({
   section,
   value,
   open,
-  guideUrl,
-  usingCustomGuide,
   onToggle,
   onChange,
-  onGuideChange,
 }: {
   workspace: SiteContentsWorkspace;
   pageId: string;
   section: SectionDef;
   value: SingleSlot | ListSlot;
   open: boolean;
-  guideUrl: string | null;
-  usingCustomGuide: boolean;
   onToggle: () => void;
   onChange: (next: SingleSlot | ListSlot) => void;
-  onGuideChange: (url: string | null) => void;
 }) {
   const subfolder = uploadSubfolder(workspace, pageId, section.id);
   const allowVideo = Boolean(section.allowVideo);
@@ -736,10 +548,7 @@ function SectionEditor({
               section={section}
               value={value}
               activeSlotIndex={activeSlotIndex}
-              guideUrl={guideUrl}
-              usingCustomGuide={usingCustomGuide}
               onSelectSlot={selectSlot}
-              onGuideChange={onGuideChange}
             />
           </div>
         </div>
@@ -837,12 +646,6 @@ export function SiteContentsPageEditor({
     });
   }
 
-  function patchGuide(sectionId: string, url: string | null) {
-    setContents((current) =>
-      current ? withGuideOverride(current, pageId, sectionId, url) : current,
-    );
-  }
-
   async function onSave(event: React.FormEvent) {
     event.preventDefault();
     if (!contents) return;
@@ -894,8 +697,6 @@ export function SiteContentsPageEditor({
       ) : (
         <div className="space-y-3">
           {def.sections.map((section) => {
-            const customGuide = guideOverride(contents, pageId, section.id);
-            const builtIn = sectionGuideImage(workspace, pageId, section.id);
             return (
               <SectionEditor
                 key={section.id}
@@ -912,13 +713,10 @@ export function SiteContentsPageEditor({
                       ))
                 }
                 open={openSection === section.id}
-                guideUrl={customGuide ?? builtIn}
-                usingCustomGuide={Boolean(customGuide)}
                 onToggle={() =>
                   setOpenSection((current) => (current === section.id ? null : section.id))
                 }
                 onChange={(next) => patchSection(section.id, next)}
-                onGuideChange={(url) => patchGuide(section.id, url)}
               />
             );
           })}

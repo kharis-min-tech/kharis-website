@@ -9,23 +9,6 @@ type SectionMeta = {
   hash?: string;
   /** Hardcoded CDN media the live site uses when Studio slots are empty. */
   defaults: DefaultMedia[];
-  /**
-   * Curated still of how the section looks on the live site.
-   *
-   * Deliberately unset everywhere. A still is a cache of a page that nothing
-   * invalidates: the first set was captured on 24 November and 88 component
-   * files changed under it within a fortnight, so by the time anyone looked,
-   * the Home hero guide was showing a band hero the site had already
-   * replaced with the portrait rail. A wrong screenshot is worse than none —
-   * an editor picks a slot from a layout that no longer exists.
-   *
-   * Until the capture runs on deploy rather than by hand, the editor shows
-   * its empty state and points at "View on site", which cannot go stale.
-   * Editors can still upload a still per section; those are stored against
-   * the workspace, not here. The field stays so the capture pipeline has
-   * somewhere to write when it is automated.
-   */
-  guideImage?: string;
 };
 
 type PageMeta = Record<string, SectionMeta>;
@@ -157,9 +140,8 @@ const KHARIS: WorkspaceMeta = {
   },
   about: {
     /* The scrolling About page was removed; /about is the book now, so these
-       are its plates and insets. The curated stills on R2 were captured from
-       the old page, so they are dropped here rather than left to mislead —
-       re-run scripts/capture-site-content-guides.mjs to make new ones. */
+       are its plates and insets, named for the job each photograph does on a
+       page rather than for a chapter. */
     cover: {
       path: "/about",
       defaults: [
@@ -412,9 +394,8 @@ const KP2: WorkspaceMeta = {
     },
   },
   about: {
-    /* The /mission route was renamed /about. The curated stills on R2 were
-       captured against the old URL, so they are dropped rather than left to
-       mislead — re-run scripts/capture-site-content-guides.mjs for new ones. */
+    /* The /mission route was renamed /about; these follow the URL an editor
+       sees rather than the page component's name. */
     aboutHero: {
       path: "/about",
       defaults: [
@@ -540,15 +521,24 @@ export function sectionDefaults(
   return meta(workspace, pageId, sectionId)?.defaults ?? [];
 }
 
-export function sectionGuideImage(
-  workspace: SiteContentsWorkspace,
-  pageId: string,
-  sectionId: string,
-): string | null {
-  return meta(workspace, pageId, sectionId)?.guideImage ?? null;
-}
+/**
+ * Origin for the public site preview.
+ *
+ * Localhost Studio points at the local dev servers. Otherwise this is read
+ * from the environment, because the sites are not at kharis.org yet: that
+ * host still serves the old WordPress site, and the Next apps are on their
+ * workers.dev hostnames until the route in wrangler.jsonc is uncommented at
+ * cutover. Sending an editor to kharis.org today lands them on a site where
+ * none of these sections exist — which is the same kind of wrong as a stale
+ * screenshot, so the default follows reality rather than the intended
+ * destination. At cutover, set these two vars to https://kharis.org and
+ * https://kharis.org/kp2; no code change needed.
+ */
+const MAIN_SITE_URL =
+  process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://kharis-main.itadmin-a94.workers.dev";
+const KP2_SITE_URL =
+  process.env.NEXT_PUBLIC_KP2_SITE_URL || "https://kharis-kp2.itadmin-a94.workers.dev/kp2";
 
-/** Origin for the public site preview (local ports when Studio is on localhost). */
 export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
   if (
     typeof window !== "undefined" &&
@@ -556,7 +546,7 @@ export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
   ) {
     return workspace === "kp2" ? "http://localhost:3001" : "http://localhost:3000";
   }
-  return workspace === "kp2" ? "https://kharis.org/kp2" : "https://kharis.org";
+  return (workspace === "kp2" ? KP2_SITE_URL : MAIN_SITE_URL).replace(/\/$/, "");
 }
 
 export function sectionPreviewUrl(
