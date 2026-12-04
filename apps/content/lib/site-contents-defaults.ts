@@ -548,7 +548,24 @@ export function sectionGuideImage(
   return meta(workspace, pageId, sectionId)?.guideImage ?? null;
 }
 
-/** Origin for the public site preview (local ports when Studio is on localhost). */
+/**
+ * Origin for the public site preview.
+ *
+ * Localhost Studio points at the local dev servers. Otherwise this is read
+ * from the environment, because the sites are not at kharis.org yet: that
+ * host still serves the old WordPress site, and the Next apps are on their
+ * workers.dev hostnames until the route in wrangler.jsonc is uncommented at
+ * cutover. Sending an editor to kharis.org today lands them on a site where
+ * none of these sections exist — which is the same kind of wrong as a stale
+ * screenshot, so the default follows reality rather than the intended
+ * destination. At cutover, set these two vars to https://kharis.org and
+ * https://kharis.org/kp2; no code change needed.
+ */
+const MAIN_SITE_URL =
+  process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://kharis-main.itadmin-a94.workers.dev";
+const KP2_SITE_URL =
+  process.env.NEXT_PUBLIC_KP2_SITE_URL || "https://kharis-kp2.itadmin-a94.workers.dev/kp2";
+
 export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
   if (
     typeof window !== "undefined" &&
@@ -556,7 +573,7 @@ export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
   ) {
     return workspace === "kp2" ? "http://localhost:3001" : "http://localhost:3000";
   }
-  return workspace === "kp2" ? "https://kharis.org/kp2" : "https://kharis.org";
+  return (workspace === "kp2" ? KP2_SITE_URL : MAIN_SITE_URL).replace(/\/$/, "");
 }
 
 export function sectionPreviewUrl(

@@ -320,6 +320,10 @@ function SectionPreview({
             Use <span className="font-medium text-foreground">View on site</span> to see it as it is
             now, or upload a desktop still below to keep one here.
           </p>
+          {/* The public pages are cached and revalidate on a timer, so a save
+              is not visible the instant it lands. Saying so costs a line here
+              and saves an editor concluding their change did not work. */}
+          <p>Saved changes appear on the site within about a minute.</p>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
