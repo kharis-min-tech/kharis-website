@@ -49,12 +49,15 @@ const SHOTS = [
     url: "http://localhost:3000/#vision",
     selector: "#vision",
   },
+  /* The About book's inner plates are reached by turning pages, which a
+     selector screenshot cannot drive — only the opening spread is captured.
+     The rest of its slots are left without a guide on purpose. */
   {
     workspace: "kharis",
     page: "about",
-    section: "scrollHero",
-    url: "http://localhost:3000/about?view=scroll",
-    selector: "main",
+    section: "cover",
+    url: "http://localhost:3000/about",
+    selector: ".about-book, main",
   },
   {
     workspace: "kharis",
@@ -135,9 +138,9 @@ const SHOTS = [
   },
   {
     workspace: "kp2",
-    page: "mission",
+    page: "about",
     section: "aboutHero",
-    url: "http://localhost:3001/mission#mission",
+    url: "http://localhost:3001/about",
     selector: "main",
   },
   {
@@ -166,13 +169,6 @@ const SHOTS = [
     page: "media",
     section: "hero",
     url: "http://localhost:3001/media",
-    selector: "main",
-  },
-  {
-    workspace: "kp2",
-    page: "life",
-    section: "lifeHero",
-    url: "http://localhost:3001/life",
     selector: "main",
   },
 ];

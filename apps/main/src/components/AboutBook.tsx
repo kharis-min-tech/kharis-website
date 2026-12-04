@@ -175,7 +175,11 @@ function Statement({
   );
 }
 
-function Pastor({ pastor }: { pastor: (typeof ABOUT.leadership.pastors)[number] }) {
+/** A pastor as the book draws one: the content entry, with the portrait
+ *  widened to any URL so a Studio override fits. */
+type BookPastor = Omit<(typeof ABOUT.leadership.pastors)[number], "image"> & { image: string };
+
+function Pastor({ pastor }: { pastor: BookPastor }) {
   return (
     <>
       <figure className="about-book__portrait">
@@ -199,208 +203,208 @@ function Pastor({ pastor }: { pastor: (typeof ABOUT.leadership.pastors)[number] 
  */
 function buildFaces(
   photo: Record<keyof typeof DEFAULT_PHOTO, string>,
-  pastors: typeof ABOUT.leadership.pastors,
+  pastors: readonly BookPastor[],
 ): Face[] {
   return [
-  {
-    render: () => (
-      <div className="about-book__cover">
-        <Image
-          src={photo.cover}
-          alt=""
-          aria-hidden="true"
-          fill
-          sizes="40vw"
-          preload
-          className="about-book__cover-photo object-cover"
+    {
+      render: () => (
+        <div className="about-book__cover">
+          <Image
+            src={photo.cover}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="40vw"
+            preload
+            className="about-book__cover-photo object-cover"
+          />
+          <div className="about-book__cover-ink">
+            <p className="about-book__cover-word">{ABOUT.brandWord}</p>
+            <h2 className="about-book__cover-title">Who we are.</h2>
+            <p className="about-book__cover-tag">{ABOUT.tagline}</p>
+          </div>
+        </div>
+      ),
+    },
+
+    /* 1 and 2: a plate facing the two words it stands for. */
+    {
+      render: () => (
+        <Plate
+          src={photo.grace}
+          alt="A row of people standing in prayer during a service, hands open"
         />
-        <div className="about-book__cover-ink">
-          <p className="about-book__cover-word">{ABOUT.brandWord}</p>
-          <h2 className="about-book__cover-title">Who we are.</h2>
-          <p className="about-book__cover-tag">{ABOUT.tagline}</p>
-        </div>
-      </div>
-    ),
-  },
+      ),
+    },
+    {
+      folio: 2,
+      centre: true,
+      render: () => (
+        <>
+          <h3 className="about-book__title about-book__title--chapter">What Kharis means</h3>
+          <div className="about-book__greek">
+            <p className="about-book__label">{ABOUT.brandWord}</p>
+            <p className="about-book__word">{ABOUT.greek.word}</p>
+            <p className="about-book__meaning">{ABOUT.greek.meaning}</p>
+          </div>
+          <div className="about-book__greek">
+            <p className="about-book__label">{ABOUT.ministriesWord}</p>
+            <p className="about-book__word">{ABOUT.ministriesGreek.word}</p>
+            <p className="about-book__meaning">{ABOUT.ministriesGreek.meaning}</p>
+          </div>
+        </>
+      ),
+    },
 
-  /* 1 and 2: a plate facing the two words it stands for. */
-  {
-    render: () => (
-      <Plate
-        src={photo.grace}
-        alt="A row of people standing in prayer during a service, hands open"
-      />
-    ),
-  },
-  {
-    folio: 2,
-    centre: true,
-    render: () => (
-      <>
-        <h3 className="about-book__title about-book__title--chapter">What Kharis means</h3>
-        <div className="about-book__greek">
-          <p className="about-book__label">{ABOUT.brandWord}</p>
-          <p className="about-book__word">{ABOUT.greek.word}</p>
-          <p className="about-book__meaning">{ABOUT.greek.meaning}</p>
-        </div>
-        <div className="about-book__greek">
-          <p className="about-book__label">{ABOUT.ministriesWord}</p>
-          <p className="about-book__word">{ABOUT.ministriesGreek.word}</p>
-          <p className="about-book__meaning">{ABOUT.ministriesGreek.meaning}</p>
-        </div>
-      </>
-    ),
-  },
+    /* 3 and 4: the statement of faith, numbered straight through the spread. */
+    {
+      folio: 3,
+      render: () => (
+        <>
+          <h3 className="about-book__title">What we believe</h3>
+          <Statement items={BELIEFS_LEFT} from={1} />
+        </>
+      ),
+    },
+    {
+      folio: 4,
+      render: () => (
+        <>
+          <Statement items={BELIEFS_RIGHT} from={BELIEFS_LEFT.length + 1} />
+          <Inset src={photo.bible} alt="An open Bible held up in both hands during a service" />
+        </>
+      ),
+    },
 
-  /* 3 and 4: the statement of faith, numbered straight through the spread. */
-  {
-    folio: 3,
-    render: () => (
-      <>
-        <h3 className="about-book__title">What we believe</h3>
-        <Statement items={BELIEFS_LEFT} from={1} />
-      </>
-    ),
-  },
-  {
-    folio: 4,
-    render: () => (
-      <>
-        <Statement items={BELIEFS_RIGHT} from={BELIEFS_LEFT.length + 1} />
-        <Inset src={photo.bible} alt="An open Bible held up in both hands during a service" />
-      </>
-    ),
-  },
-
-  /* 5 and 6: the mission, and the four things it is carried out by. */
-  {
-    folio: 5,
-    render: () => (
-      <>
-        <h3 className="about-book__title">{ABOUT.mission.title}</h3>
-        <p className="about-book__lead about-book__lead--drop">{ABOUT.mission.lead}</p>
-        <p className="about-book__body">{ABOUT.mission.deepen}</p>
-        <Inset
-          src={photo.mission}
-          alt="A Kharis member greeting two people sitting on a bench during a community outreach"
-        />
-      </>
-    ),
-  },
-  {
-    folio: 6,
-    render: () => (
-      <ul className="about-book__pillars">
-        {ABOUT.mission.how.map((item) => (
-          <li key={item.title}>
-            <span className="about-book__pillar-icon" aria-hidden="true">
-              <ContentIcon name={item.icon} className="h-5 w-5" />
-            </span>
-            <div>
-              <h4>{item.title}</h4>
-              <p>{item.body}</p>
-              <p className="about-book__verse">{item.verse}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    ),
-  },
-
-  /* 7 and 8: the vision, its eight marks numbered across the spread. */
-  {
-    folio: 7,
-    render: () => (
-      <>
-        <h3 className="about-book__title">{ABOUT.vision.title}</h3>
-        <p className="about-book__lead italic">{ABOUT.vision.lead}</p>
-        <p className="about-book__intro">{ABOUT.vision.intro}</p>
-        <ol className="about-book__points">
-          {VISION_LEFT.map((point, i) => (
-            <li key={point}>
-              <span className="about-book__num" aria-hidden="true">
-                {pad(i + 1)}
+    /* 5 and 6: the mission, and the four things it is carried out by. */
+    {
+      folio: 5,
+      render: () => (
+        <>
+          <h3 className="about-book__title">{ABOUT.mission.title}</h3>
+          <p className="about-book__lead about-book__lead--drop">{ABOUT.mission.lead}</p>
+          <p className="about-book__body">{ABOUT.mission.deepen}</p>
+          <Inset
+            src={photo.mission}
+            alt="A Kharis member greeting two people sitting on a bench during a community outreach"
+          />
+        </>
+      ),
+    },
+    {
+      folio: 6,
+      render: () => (
+        <ul className="about-book__pillars">
+          {ABOUT.mission.how.map((item) => (
+            <li key={item.title}>
+              <span className="about-book__pillar-icon" aria-hidden="true">
+                <ContentIcon name={item.icon} className="h-5 w-5" />
               </span>
-              {point}
+              <div>
+                <h4>{item.title}</h4>
+                <p>{item.body}</p>
+                <p className="about-book__verse">{item.verse}</p>
+              </div>
             </li>
           ))}
-        </ol>
-        <Inset
-          src={photo.visionFamily}
-          alt="The Kharis church family gathered outside after a Sunday service"
+        </ul>
+      ),
+    },
+
+    /* 7 and 8: the vision, its eight marks numbered across the spread. */
+    {
+      folio: 7,
+      render: () => (
+        <>
+          <h3 className="about-book__title">{ABOUT.vision.title}</h3>
+          <p className="about-book__lead italic">{ABOUT.vision.lead}</p>
+          <p className="about-book__intro">{ABOUT.vision.intro}</p>
+          <ol className="about-book__points">
+            {VISION_LEFT.map((point, i) => (
+              <li key={point}>
+                <span className="about-book__num" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                {point}
+              </li>
+            ))}
+          </ol>
+          <Inset
+            src={photo.visionFamily}
+            alt="The Kharis church family gathered outside after a Sunday service"
+          />
+        </>
+      ),
+    },
+    {
+      folio: 8,
+      render: () => (
+        <>
+          <ol className="about-book__points">
+            {VISION_RIGHT.map((point, i) => (
+              <li key={point}>
+                <span className="about-book__num" aria-hidden="true">
+                  {pad(i + VISION_LEFT.length + 1)}
+                </span>
+                {point}
+              </li>
+            ))}
+          </ol>
+          <Inset src={photo.vision} alt="Members of Kharis London smiling during a service" />
+        </>
+      ),
+    },
+
+    /* 9 and 10: a spotlight each, the two of them facing one another. */
+    {
+      folio: 9,
+      render: () => (
+        <>
+          <h3 className="about-book__title">Our leadership</h3>
+          <Pastor pastor={pastors[0]} />
+        </>
+      ),
+    },
+    {
+      folio: 10,
+      render: () => (
+        <>
+          <h3 className="about-book__title" aria-hidden>
+            &nbsp;
+          </h3>
+          <Pastor pastor={pastors[1]} />
+        </>
+      ),
+    },
+
+    /* 11 and 12: the journey they have made together. */
+    {
+      render: () => (
+        <Plate
+          src={photo.together}
+          alt="Pastors David and Awo Antwi sitting together, turned towards each other, laughing"
+          /* Off centre to the left, which is what brings Pastor Awo inside the
+           * half of the frame a page keeps. */
+          position="40% center"
         />
-      </>
-    ),
-  },
-  {
-    folio: 8,
-    render: () => (
-      <>
-        <ol className="about-book__points">
-          {VISION_RIGHT.map((point, i) => (
-            <li key={point}>
-              <span className="about-book__num" aria-hidden="true">
-                {pad(i + VISION_LEFT.length + 1)}
-              </span>
-              {point}
-            </li>
-          ))}
-        </ol>
-        <Inset src={PHOTO.vision} alt="Members of Kharis London smiling during a service" />
-      </>
-    ),
-  },
-
-  /* 9 and 10: a spotlight each, the two of them facing one another. */
-  {
-    folio: 9,
-    render: () => (
-      <>
-        <h3 className="about-book__title">Our leadership</h3>
-        <Pastor pastor={pastors[0]} />
-      </>
-    ),
-  },
-  {
-    folio: 10,
-    render: () => (
-      <>
-        <h3 className="about-book__title" aria-hidden>
-          &nbsp;
-        </h3>
-        <Pastor pastor={pastors[1]} />
-      </>
-    ),
-  },
-
-  /* 11 and 12: the journey they have made together. */
-  {
-    render: () => (
-      <Plate
-        src={photo.together}
-        alt="Pastors David and Awo Antwi sitting together, turned towards each other, laughing"
-        /* Off centre to the left, which is what brings Pastor Awo inside the
-         * half of the frame a page keeps. */
-        position="40% center"
-      />
-    ),
-  },
-  {
-    folio: 12,
-    render: () => (
-      <>
-        <h3 className="about-book__title">Their story</h3>
-        <div className="about-book__beats">
-          {LEADERSHIP_BEATS.map((beat) => (
-            <div key={beat.title}>
-              <h4>{beat.title}</h4>
-              <p>{beat.body}</p>
-            </div>
-          ))}
-        </div>
-      </>
-    ),
-  },
+      ),
+    },
+    {
+      folio: 12,
+      render: () => (
+        <>
+          <h3 className="about-book__title">Their story</h3>
+          <div className="about-book__beats">
+            {LEADERSHIP_BEATS.map((beat) => (
+              <div key={beat.title}>
+                <h4>{beat.title}</h4>
+                <p>{beat.body}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      ),
+    },
 
     {
       render: () => (
@@ -483,16 +487,13 @@ export function AboutBook({
     const pastors = ABOUT.leadership.pastors.map((pastor, i) => {
       const image = portraits?.[i]?.trim();
       return image ? { ...pastor, image } : pastor;
-    }) as typeof ABOUT.leadership.pastors;
+    });
     return buildFaces(photo, pastors);
   }, [photos, portraits]);
 
   /* Everything below works off these three, so the two modes differ in one
      place rather than in every branch that touches a page. */
-  const leaves = useMemo(
-    () => (single ? toSingleLeaves(faces) : toLeaves(faces)),
-    [single, faces],
-  );
+  const leaves = useMemo(() => (single ? toSingleLeaves(faces) : toLeaves(faces)), [single, faces]);
   /* Both stop one short of the endpaper, which is a blank nobody needs. */
   const maxTurn = leaves.length - (single ? 2 : 1);
   const contents = useMemo(

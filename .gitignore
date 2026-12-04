@@ -58,3 +58,8 @@ apps/main/public/videos/football-tournament/
 
 # Working directory for scripts/transcode-hero-videos.mjs (downloads + encodes).
 .transcode/
+
+# Scratch for the site-content guide scripts (capture / build / upload). The
+# stills they produce are uploaded to R2 and read from there by the studio;
+# the local copies are intermediates and must not be committed.
+tmp/

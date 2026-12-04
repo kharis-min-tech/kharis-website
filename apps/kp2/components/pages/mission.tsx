@@ -220,7 +220,12 @@ function WhoWeAreBecoming({ media }: { media: MissionMedia }) {
               className={`kp-content-enter relative overflow-hidden bg-primary ${isLeadership ? "kp-founders-banner" : tab.id === "vision" ? "kp-lead-hero kp-vision-hero" : ""}`}
             >
               {tab.id === "vision" && (
-                <img src={media.visionHero} alt="" decoding="async" className="kp-lead-hero__photo" />
+                <img
+                  src={media.visionHero}
+                  alt=""
+                  decoding="async"
+                  className="kp-lead-hero__photo"
+                />
               )}
               <div className="relative z-10 px-6 py-8 md:px-10 md:py-10">
                 <span className="font-label-md text-white/80 uppercase tracking-[0.2em] block mb-3">
@@ -421,7 +426,9 @@ function StatementOfFaith() {
 }
 
 /** Curated default for the founders banner, used as the route's fallback. */
-export const PASTORS_PORTRAIT = publicAsset("/assets/leadership/pastors-david-and-awo-at-church.jpg");
+export const PASTORS_PORTRAIT = publicAsset(
+  "/assets/leadership/pastors-david-and-awo-at-church.jpg",
+);
 
 const PASTORS = [
   {

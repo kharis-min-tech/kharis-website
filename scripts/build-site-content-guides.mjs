@@ -61,28 +61,58 @@ const GUIDES = [
       "https://images.kharis.org/site-images/main/0706ed3bc435673c/app-steps/kharis-app-current-chapter.png",
     ],
   },
+  /* /about is the book. Its slots are named for the job each photograph does
+     on a page, not for a chapter, because the chapters went with the
+     scrolling page this replaced. */
   {
-    key: "kharis__about__scrollHero",
-    label: "About · Scroll hero",
-    urls: ["https://images.kharis.org/site-images/main/e01fad6602636193/about-outreach-hero.jpg"],
+    key: "kharis__about__cover",
+    label: "About · Cover",
+    urls: [
+      "https://images.kharis.org/site-images/main/4ac6c245a7e4d9c2/hero/impartation-celebration.jpg",
+    ],
   },
   {
-    key: "kharis__about__missionHero",
-    label: "About · Mission",
+    key: "kharis__about__grace",
+    label: "About · Grace plate",
+    urls: ["https://images.kharis.org/site-images/main/16b531253b8a325e/grace-filled-prayer.jpg"],
+  },
+  {
+    key: "kharis__about__bible",
+    label: "About · Belief inset",
+    urls: ["https://images.kharis.org/site-images/main/b65991e38ead9ab1/biblical-open-bible.jpg"],
+  },
+  {
+    key: "kharis__about__mission",
+    label: "About · Mission inset",
     urls: [
       "https://images.kharis.org/site-images/main/11577f5e512c33cd/about-mission-outreach.jpg",
     ],
   },
   {
-    key: "kharis__about__visionHero",
-    label: "About · Vision",
+    key: "kharis__about__visionFamily",
+    label: "About · Vision inset (first page)",
     urls: ["https://images.kharis.org/site-images/main/a080e8123b487573/vision-church-family.jpg"],
   },
   {
-    key: "kharis__about__leadershipHero",
-    label: "About · Leadership",
+    key: "kharis__about__vision",
+    label: "About · Vision inset (second page)",
     urls: [
-      "https://images.kharis.org/site-images/main/61b5f617ef58872c/about-pastors-portrait.jpg",
+      "https://images.kharis.org/site-images/main/60262eef48c53cc5/locations/london-sunday-smiles.jpg",
+    ],
+  },
+  {
+    key: "kharis__about__together",
+    label: "About · Leadership plate",
+    urls: [
+      "https://images.kharis.org/site-images/main/939d8adec4ef06d9/leadership/pastors-david-awo-1.jpg",
+    ],
+  },
+  {
+    key: "kharis__about__pastorPortraits",
+    label: "About · Pastor portraits",
+    urls: [
+      "https://images.kharis.org/site-images/main/e9e8dcb4b016d8b0/leadership/pastor-david-preaching-3.jpg",
+      "https://images.kharis.org/site-images/main/4357479d442c3577/leadership/pastor-awo-preaching.jpg",
     ],
   },
   {
@@ -187,22 +217,30 @@ const GUIDES = [
       "https://images.kharis.org/site-images/main/0706ed3bc435673c/app-steps/kharis-app-current-chapter.png",
     ],
   },
+  /* KP2's /mission route was renamed /about. */
   {
-    key: "kp2__mission__aboutHero",
-    label: "KP2 · Mission",
+    key: "kp2__about__aboutHero",
+    label: "KP2 · About hero",
     urls: [
       "https://images.kharis.org/site-images/kp2/31bf103fb4fe477c/photography/service-congregation.webp",
     ],
   },
   {
-    key: "kp2__mission__visionHero",
+    key: "kp2__about__visionHero",
     label: "KP2 · Vision",
     urls: [
       "https://images.kharis.org/site-images/kp2/bc80ccf05c3ca167/photography/service-hall.webp",
     ],
   },
   {
-    key: "kp2__mission__leadershipPortraits",
+    key: "kp2__about__foundersBanner",
+    label: "KP2 · Founders banner",
+    urls: [
+      "https://images.kharis.org/site-images/main/89bac3ce8136b680/leadership/pastors-david-awo-3.jpg",
+    ],
+  },
+  {
+    key: "kp2__about__leadershipPortraits",
     label: "KP2 · Leadership",
     urls: [
       "https://images.kharis.org/site-images/main/e666a073b590b3ff/leadership/pastor-david-sunday.jpg",
@@ -235,15 +273,6 @@ const GUIDES = [
     label: "KP2 · Media",
     urls: [
       "https://images.kharis.org/site-images/kp2/be2ab3342be7242c/photography/service-camera.webp",
-    ],
-  },
-  {
-    key: "kp2__life__lifeHero",
-    label: "KP2 · Life",
-    urls: [
-      "https://images.kharis.org/site-images/kp2/108d77dbcfbaf371/photography/welcome-smile.webp",
-      "https://images.kharis.org/site-images/kp2/9b5c1216e71b6ead/photography/outreach-team.webp",
-      "https://images.kharis.org/site-images/kp2/5c7ba60eaa952fd3/photography/service-saxophone.webp",
     ],
   },
   {

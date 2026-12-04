@@ -151,50 +151,83 @@ const KHARIS: WorkspaceMeta = {
     },
   },
   about: {
-    scrollHero: {
+    /* The scrolling About page was removed; /about is the book now, so these
+       are its plates and insets. The curated stills on R2 were captured from
+       the old page, so they are dropped here rather than left to mislead —
+       re-run scripts/capture-site-content-guides.mjs to make new ones. */
+    cover: {
       path: "/about",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/about-scrollHero-1b0b79806076963c.jpg",
       defaults: [
         img(
-          "https://images.kharis.org/site-images/main/e01fad6602636193/about-outreach-hero.jpg",
-          "About scroll hero",
+          "https://images.kharis.org/site-images/main/4ac6c245a7e4d9c2/hero/impartation-celebration.jpg",
+          "The congregation celebrating during an impartation service",
         ),
       ],
     },
-    missionHero: {
+    grace: {
       path: "/about",
-      hash: "mission",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/about-missionHero-8501e63ac3c83dc2.jpg",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/16b531253b8a325e/grace-filled-prayer.jpg",
+          "A row of people standing in prayer during a service, hands open",
+        ),
+      ],
+    },
+    bible: {
+      path: "/about",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/b65991e38ead9ab1/biblical-open-bible.jpg",
+          "An open Bible held up in both hands during a service",
+        ),
+      ],
+    },
+    mission: {
+      path: "/about",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/11577f5e512c33cd/about-mission-outreach.jpg",
-          "Mission hero",
+          "A Kharis member greeting two people sitting on a bench during a community outreach",
         ),
       ],
     },
-    visionHero: {
+    visionFamily: {
       path: "/about",
-      hash: "vision",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/about-visionHero-b7c7fa1e9f34e95c.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/a080e8123b487573/vision-church-family.jpg",
-          "Vision hero",
+          "The Kharis church family gathered outside after a Sunday service",
         ),
       ],
     },
-    leadershipHero: {
+    vision: {
       path: "/about",
-      hash: "leadership",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/about-leadershipHero-3a0ab0f93fa16342.jpg",
       defaults: [
         img(
-          "https://images.kharis.org/site-images/main/61b5f617ef58872c/about-pastors-portrait.jpg",
-          "Leadership hero",
+          "https://images.kharis.org/site-images/main/60262eef48c53cc5/locations/london-sunday-smiles.jpg",
+          "Members of Kharis London smiling during a service",
+        ),
+      ],
+    },
+    together: {
+      path: "/about",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/939d8adec4ef06d9/leadership/pastors-david-awo-1.jpg",
+          "Pastors David and Awo Antwi sitting together, turned towards each other, laughing",
+        ),
+      ],
+    },
+    pastorPortraits: {
+      path: "/about",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/e9e8dcb4b016d8b0/leadership/pastor-david-preaching-3.jpg",
+          "Pastor David Antwi",
+        ),
+        img(
+          "https://images.kharis.org/site-images/main/4357479d442c3577/leadership/pastor-awo-preaching.jpg",
+          "Pastor Awo Antwi",
         ),
       ],
     },
@@ -399,36 +432,42 @@ const KP2: WorkspaceMeta = {
       ],
     },
   },
-  mission: {
+  about: {
+    /* The /mission route was renamed /about. The curated stills on R2 were
+       captured against the old URL, so they are dropped rather than left to
+       mislead — re-run scripts/capture-site-content-guides.mjs for new ones. */
     aboutHero: {
-      path: "/mission",
-      hash: "mission",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/mission-aboutHero-affd5885ae7a47f8.jpg",
+      path: "/about",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/31bf103fb4fe477c/photography/service-congregation.webp",
-          "About hero",
+          "KP2 members listening together during a service",
         ),
       ],
     },
     visionHero: {
-      path: "/mission",
+      path: "/about",
       hash: "vision",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/mission-visionHero-a9a23275e241ffe0.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/bc80ccf05c3ca167/photography/service-hall.webp",
-          "Vision hero",
+          "The KP2 congregation during a service in the hall",
+        ),
+      ],
+    },
+    foundersBanner: {
+      path: "/about",
+      hash: "leadership",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/89bac3ce8136b680/leadership/pastors-david-awo-3.jpg",
+          "Pastors David and Awo Antwi seated with the congregation during worship",
         ),
       ],
     },
     leadershipPortraits: {
-      path: "/mission",
+      path: "/about",
       hash: "leadership",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/mission-leadershipPortraits-c12b6ebd4dcdbb01.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/e666a073b590b3ff/leadership/pastor-david-sunday.jpg",
@@ -441,30 +480,8 @@ const KP2: WorkspaceMeta = {
       ],
     },
   },
-  life: {
-    lifeHero: {
-      path: "/life",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/life-lifeHero-043938dc64681337.jpg",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/kp2/108d77dbcfbaf371/photography/welcome-smile.webp",
-        ),
-        img(
-          "https://images.kharis.org/site-images/kp2/9b5c1216e71b6ead/photography/outreach-team.webp",
-        ),
-        img(
-          "https://images.kharis.org/site-images/kp2/5c7ba60eaa952fd3/photography/service-saxophone.webp",
-        ),
-        img(
-          "https://images.kharis.org/site-images/kp2/0378309e00d0fd7d/photography/baptism-joy.webp",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/c92b67201f985207/events/praise-night-stage.jpg",
-        ),
-      ],
-    },
-  },
+  /* /life is the Life book now. Its spreads are curated in code
+     (components/life-book/data.ts), so the page has no editable slot yet. */
   messages: {
     heroBackground: {
       path: "/messages",
