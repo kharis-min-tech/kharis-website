@@ -338,15 +338,18 @@ export const KP2_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    /* The print hero this page used to open with was replaced by the Life
-       book, whose leaves are curated multi-photograph spreads laid out
-       against their own copy. Nothing here is a single swappable slot yet. */
-    hint: "The Life book. Its spreads stay in code for now.",
+    /* The print hero this page used to open with was replaced by the comic
+       book: thirteen event chapters, each with a splash photograph, two story
+       panels and a gallery, plus the extra issues on the ring. It is the
+       largest run of pictures on either site that Studio cannot reach, which
+       is why it is listed here rather than left unmentioned. Wiring it needs
+       a per-chapter editor, not the flat slots this page model has. */
+    hint: "The Life comic book. Its chapters are curated in code for now.",
     sections: [
       {
         id: "lifeBook",
-        label: "Life book spreads",
-        hint: "Coming soon. The book's curated spreads stay in code for now.",
+        label: "Comic book chapters",
+        hint: "Coming soon. Each chapter's splash, panels and gallery stay in code for now.",
         kind: "deferred",
       },
     ],

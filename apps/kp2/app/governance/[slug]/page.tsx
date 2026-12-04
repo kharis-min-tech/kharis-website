@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { fetchSiteDocuments } from "@/lib/site-documents";
+import { fetchSiteDocuments, POLICY_PDF_FALLBACKS } from "@/lib/site-documents";
 import { PolicyDocumentReader } from "../../../../../shared/PolicyDocumentReader";
 import type { PolicyTextPage, PolicyQuickLink } from "../../../../../shared/PolicyDocumentReader";
 import privacy from "@/data/policy-documents/privacy.json";
@@ -23,9 +23,9 @@ type PolicyEntry = {
 };
 
 const FALLBACK_PDFS: Record<PolicySlug, string> = {
-  privacy: "/kp2/documents/privacy-policy.pdf",
-  safeguarding: "/kp2/documents/safeguarding-policy.pdf",
-  disclaimer: "/kp2/documents/website-disclaimer.pdf",
+  privacy: POLICY_PDF_FALLBACKS.privacy ?? "",
+  safeguarding: POLICY_PDF_FALLBACKS.safeguarding ?? "",
+  disclaimer: POLICY_PDF_FALLBACKS.disclaimer ?? "",
 };
 
 const POLICIES: Record<PolicySlug, PolicyEntry> = {

@@ -201,18 +201,25 @@ export function PolicyDocumentReader({
         ))}
       </div>
 
-      <details className="policy-reader__original">
-        <summary>View the original PDF in this page</summary>
-        <div className="policy-reader__pdf-frame">
-          <iframe title={`Original ${title} PDF`} src={`${pdfUrl}#view=FitH`} loading="lazy" />
-        </div>
-        <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-          Open the original PDF in a new tab
-        </a>
-      </details>
+      {/* Content Studio is the source of the PDF. Until a policy has one
+          uploaded there is nothing to frame, and rendering the block anyway
+          gives an iframe pointed at "#view=FitH" and a link to nowhere — so
+          the transcribed text stands on its own instead. */}
+      {pdfUrl ? (
+        <details className="policy-reader__original">
+          <summary>View the original PDF in this page</summary>
+          <div className="policy-reader__pdf-frame">
+            <iframe title={`Original ${title} PDF`} src={`${pdfUrl}#view=FitH`} loading="lazy" />
+          </div>
+          <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+            Open the original PDF in a new tab
+          </a>
+        </details>
+      ) : null}
       <p className="policy-reader__source-note">
         The complete text above is transcribed from the supplied PDF and organized by its original
-        page numbers. The original PDF is available above for checking the layout and wording.
+        page numbers.
+        {pdfUrl ? " The original PDF is available above for checking the layout and wording." : ""}
       </p>
     </section>
   );

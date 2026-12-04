@@ -15,8 +15,8 @@ npm run build && npm start
 - `app/` — App Router pages, `layout.tsx`, `not-found.tsx`, `error.tsx`
 - `components/` — shared components; `components/pages/*` hold each page's client UI
 - `lib/`, `data/`, `hooks/` — data and helpers
-- `public/` — only files actually requested at a fixed path: the favicons,
-  `documents/*.pdf` and `ui-boot.js`. Pictures do NOT belong here. They live
+- `public/` — only files actually requested at a fixed path: the favicons and
+  `ui-boot.js`. Pictures and PDFs do NOT belong here. They live
   on Cloudflare and are resolved by `lib/public-asset.ts`, which maps an
   `/assets/...` path through `lib/site-image-urls.json` to its
   `images.kharis.org` URL. Everything under `public/` ships as a static asset

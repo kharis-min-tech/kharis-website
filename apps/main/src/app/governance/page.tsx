@@ -3,19 +3,12 @@ import { GovernanceExperience, type GovernancePolicyCard } from "@/components/Go
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { GOVERNANCE } from "@/lib/about-content";
-import { fetchSiteDocuments } from "@/lib/site-documents";
+import { fetchSiteDocuments, POLICY_PDF_FALLBACKS } from "@/lib/site-documents";
 
 export const metadata: Metadata = {
   title: "Governance | Kharis Church",
   description:
     "Safeguarding, privacy and website policies for Kharis Ministries. Report an incident securely.",
-};
-
-/** Local PDFs only if Content Studio has not uploaded a live file yet. */
-const FALLBACK_PDFS: Record<"safeguarding" | "privacy" | "disclaimer", string> = {
-  safeguarding: "/documents/safeguarding-policy.pdf",
-  privacy: "/documents/privacy-policy.pdf",
-  disclaimer: "/documents/website-disclaimer.pdf",
 };
 
 export default async function GovernancePage() {
@@ -24,8 +17,7 @@ export default async function GovernancePage() {
     const slot = documents.policies[policy.id as keyof typeof documents.policies];
     const studioUrl = slot?.url?.trim() || "";
     const fallbackHref = "href" in policy ? policy.href : undefined;
-    const fallbackPdf =
-      policy.id in FALLBACK_PDFS ? FALLBACK_PDFS[policy.id as keyof typeof FALLBACK_PDFS] : "";
+    const fallbackPdf = POLICY_PDF_FALLBACKS[policy.id as keyof typeof POLICY_PDF_FALLBACKS] ?? "";
     const pdfUrl = studioUrl || fallbackPdf;
     return {
       id: policy.id,

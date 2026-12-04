@@ -15,6 +15,25 @@ export type SiteDocuments = {
   fasting: Record<FastingId, DocumentSlot>;
 };
 
+/**
+ * The policy PDFs, as Content Studio uploaded them to R2.
+ *
+ * These are fallbacks in the same sense the picture URLs are: Studio is the
+ * source of truth, and a slot it has filled always wins. They are URLs rather
+ * than files in `public/` because a 3MB binary committed to serve a fallback
+ * is a binary deployed on every build to serve nothing once Studio is filled.
+ *
+ * `cookies` has no entry on purpose: it is a page on the site, not a PDF.
+ */
+export const POLICY_PDF_FALLBACKS: Partial<Record<PolicyId, string>> = {
+  safeguarding:
+    "https://images.kharis.org/site-media/documents/policies_safeguarding/b1800ff6-52cf-4c0e-a443-5a0fbdfb6f61-Kharis_Church_Safeguarding_Policy_-_Updated_Nov_2026.pdf",
+  privacy:
+    "https://images.kharis.org/site-media/documents/policies_privacy/71b72b33-9db6-42bb-a9af-e46fd7f527cd-Privacy-Policy.pdf",
+  disclaimer:
+    "https://images.kharis.org/site-media/documents/policies_disclaimer/137d567e-2192-4476-b78a-719e5feed32b-Website-Disclaimer.pdf",
+};
+
 const POLICY_DEFAULTS: Record<PolicyId, Pick<DocumentSlot, "title" | "blurb">> = {
   safeguarding: {
     title: "Safeguarding Policy",

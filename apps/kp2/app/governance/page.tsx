@@ -1,6 +1,6 @@
 import Page, { type GovernancePolicy } from "@/components/pages/governance";
 import { pageMeta } from "@/lib/seo";
-import { fetchSiteDocuments } from "@/lib/site-documents";
+import { fetchSiteDocuments, POLICY_PDF_FALLBACKS } from "@/lib/site-documents";
 import "./policy-pdf-dialog.css";
 
 export const metadata = pageMeta({
@@ -17,13 +17,6 @@ const ICONS: Record<string, string> = {
   disclaimer: "info",
 };
 
-/** Local PDFs only if Content Studio has not uploaded a live file yet. */
-const FALLBACK_PDFS: Record<"safeguarding" | "privacy" | "disclaimer", string> = {
-  safeguarding: "/kp2/documents/safeguarding-policy.pdf",
-  privacy: "/kp2/documents/privacy-policy.pdf",
-  disclaimer: "/kp2/documents/website-disclaimer.pdf",
-};
-
 export default async function GovernanceRoute() {
   const documents = await fetchSiteDocuments();
   const policies: GovernancePolicy[] = (
@@ -31,7 +24,7 @@ export default async function GovernanceRoute() {
   ).map((id) => {
     const slot = documents.policies[id];
     const studioUrl = slot.url.trim();
-    const fallbackPdf = id in FALLBACK_PDFS ? FALLBACK_PDFS[id as keyof typeof FALLBACK_PDFS] : "";
+    const fallbackPdf = POLICY_PDF_FALLBACKS[id] ?? "";
     const pdfUrl = studioUrl || fallbackPdf;
     return {
       id,
