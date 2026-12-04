@@ -1,3 +1,4 @@
+import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import type { MediaItem, SiteContentsWorkspace } from "@/lib/site-contents-schema";
 
 export type DefaultMedia = Pick<MediaItem, "kind" | "url" | "posterUrl" | "alt">;
@@ -27,6 +28,32 @@ const vid = (url: string, posterUrl: string, alt = ""): DefaultMedia => ({
   posterUrl,
   alt,
 });
+
+/**
+ * Life activity media, generated from the same list the schema reads and the
+ * site renders. The alternative was copying ~190 CDN URLs into this file and
+ * keeping them in step by hand, which would be wrong within a month.
+ */
+const LIFE_TUNNEL_META: PageMeta = {
+  tunnel: {
+    path: "/life",
+    defaults: LIFE_ACTIVITIES.map((activity) =>
+      activity.video
+        ? vid(activity.video, activity.image, activity.alt)
+        : img(activity.image, activity.alt),
+    ),
+  },
+};
+
+const LIFE_GALLERY_META: PageMeta = Object.fromEntries(
+  LIFE_ACTIVITIES.map((activity) => [
+    `gallery:${activity.slug}`,
+    {
+      path: `/life/${activity.slug}`,
+      defaults: (activity.gallery ?? []).map((photo) => img(photo.src, photo.alt)),
+    },
+  ]),
+);
 
 const KHARIS: WorkspaceMeta = {
   home: {
@@ -246,6 +273,8 @@ const KHARIS: WorkspaceMeta = {
         ),
       ],
     },
+    ...LIFE_TUNNEL_META,
+    ...LIFE_GALLERY_META,
   },
   messages: {
     listenPosters: {

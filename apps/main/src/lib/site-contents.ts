@@ -7,6 +7,8 @@ export type MediaItem = {
   url: string;
   posterUrl: string;
   alt: string;
+  /** Set on keyed sections, naming the thing the slot stands for. */
+  key?: string;
 };
 
 export type SingleSlot = {
@@ -32,11 +34,13 @@ function readString(value: unknown) {
 function readMediaItem(value: unknown): MediaItem {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const kind = readString(row.kind) === "video" ? "video" : "image";
+  const key = readString(row.key);
   return {
     kind,
     url: readString(row.url),
     posterUrl: readString(row.posterUrl),
     alt: readString(row.alt),
+    ...(key ? { key } : {}),
   };
 }
 
@@ -99,6 +103,16 @@ export function singleSlot(
   const value = contents.pages[pageId]?.[sectionId];
   if (!value || isListSlot(value)) return null;
   return value;
+}
+
+/** The item of a keyed section standing for `key`, if an editor has filled it. */
+export function keyedSlot(
+  contents: SiteContents,
+  pageId: string,
+  sectionId: string,
+  key: string,
+): MediaItem | null {
+  return listSlot(contents, pageId, sectionId).find((item) => item.key === key) ?? null;
 }
 
 export function listSlot(contents: SiteContents, pageId: string, sectionId: string): MediaItem[] {

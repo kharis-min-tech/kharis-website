@@ -41,9 +41,12 @@ export type LifeCategory = {
 export const LIFE_MEMBERSHIP_URL = "https://kharis.org/";
 export const LIFE_DEPARTMENTS_URL = "/quiz";
 
-/** Actual baptism photograph used in the Life preview and detail hero. */
-export const LIFE_BAPTISM_IMAGE =
-  "https://images.kharis.org/site-images/main/13c9297f7be9a14a/baptism-water.jpg";
+/**
+ * Actual baptism photograph used in the Life preview and detail hero.
+ * Defined with the activity list it belongs to; re-exported here so the
+ * long-standing import path keeps working.
+ */
+export { LIFE_BAPTISM_IMAGE } from "../../../../shared/life-activities";
 
 export const LIFE_SERVE_IMAGE =
   "https://images.kharis.org/site-images/main/eaaa3446e38fc4e3/life-departments.jpg";

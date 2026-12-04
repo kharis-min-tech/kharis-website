@@ -1,3 +1,4 @@
+import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -16,6 +17,12 @@ export type MediaItem = {
   url: string;
   posterUrl: string;
   alt: string;
+  /**
+   * Set on items of a keyed section, naming what the slot is for (a Life
+   * activity's slug, say). Without it a list is positional, which is only
+   * safe while nothing can be inserted, removed or filtered out upstream.
+   */
+  key?: string;
 };
 
 export type SingleSlot = {
@@ -36,6 +43,13 @@ export type SectionDef = {
   kind: SectionKind;
   /** fixedList / orderedList */
   itemCount?: number;
+  /**
+   * fixedList only: name each slot instead of numbering it. The editor
+   * shows `label`, and saves `key` onto the item, so the binding survives
+   * entries being reordered, hidden or added upstream. `itemCount` is
+   * implied by its length.
+   */
+  items?: { key: string; label: string }[];
   /** orderedList: editors can add/remove */
   minItems?: number;
   maxItems?: number;
@@ -49,6 +63,37 @@ export type PageDef = {
   hint: string;
   sections: SectionDef[];
 };
+
+/**
+ * Life activity slots, generated.
+ *
+ * Every photograph on /life already lives in shared/life-activities.ts, so
+ * nothing here restates a URL: the schema reads the list for identity and
+ * site-contents-defaults.ts reads it again for the built-in media. Hidden
+ * and seasonal activities are included on purpose - their slots are how you
+ * prepare media before switching one on, and because the slots are keyed,
+ * switching one on does not shift anybody else\'s pictures.
+ */
+const TUNNEL_SECTION: SectionDef = {
+  id: "tunnel",
+  label: "Life tunnel",
+  hint: "The photograph on each activity's tunnel wall. One slot per activity.",
+  kind: "fixedList",
+  allowVideo: true,
+  items: LIFE_ACTIVITIES.map((activity) => ({
+    key: activity.slug,
+    label: activity.hidden ? `${activity.title} (hidden)` : activity.title,
+  })),
+};
+
+const ACTIVITY_GALLERY_SECTIONS: SectionDef[] = LIFE_ACTIVITIES.map((activity) => ({
+  id: `gallery:${activity.slug}`,
+  label: `Gallery: ${activity.title}`,
+  hint: `Extra photographs in the ${activity.title} panel.`,
+  kind: "orderedList",
+  minItems: 0,
+  maxItems: 60,
+}));
 
 export const KHARIS_PAGES: PageDef[] = [
   {
@@ -157,7 +202,7 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    hint: "Departments band and category cards.",
+    hint: "Departments band, category cards, and a slot for every Life activity.",
     sections: [
       {
         id: "departmentsBand",
@@ -173,18 +218,12 @@ export const KHARIS_PAGES: PageDef[] = [
         minItems: 0,
         maxItems: 12,
       },
-      {
-        id: "tunnel",
-        label: "Life tunnel",
-        hint: "Coming soon. WebGL tunnel media stays in code for now.",
-        kind: "deferred",
-      },
-      {
-        id: "activityGalleries",
-        label: "Activity galleries",
-        hint: "Coming soon. Large curated galleries stay in code for now.",
-        kind: "deferred",
-      },
+      /* The tunnel and the activity galleries are two views of one list, so
+         both are generated from it. Adding an activity is one entry in
+         shared/life-activities.ts: its tunnel slot and its gallery section
+         appear here on their own. */
+      TUNNEL_SECTION,
+      ...ACTIVITY_GALLERY_SECTIONS,
     ],
   },
   {
@@ -454,8 +493,27 @@ export function emptySingleSlot(): SingleSlot {
   return { url: "", alt: "" };
 }
 
-export function emptyListSlot(count = 0, allowVideo = false): ListSlot {
+/**
+ * How many slots a fixed section has.
+ *
+ * A keyed section declares its slots in `items`, so that is the count; an
+ * older positional one still uses `itemCount`. Everything that sizes or
+ * truncates a list must go through here, or a keyed section reads as empty.
+ */
+export function sectionSlotCount(section: SectionDef): number {
+  return section.items?.length ?? section.itemCount ?? 0;
+}
+
+export function emptyListSlot(
+  count = 0,
+  allowVideo = false,
+  slots?: { key: string; label: string }[],
+): ListSlot {
   return {
-    items: Array.from({ length: count }, () => emptyMediaItem(allowVideo ? "image" : "image")),
+    items: Array.from({ length: count }, (_, index) => {
+      const item = emptyMediaItem(allowVideo ? "image" : "image");
+      const key = slots?.[index]?.key;
+      return key ? { ...item, key } : item;
+    }),
   };
 }
