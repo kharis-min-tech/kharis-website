@@ -63,3 +63,7 @@ apps/main/public/videos/football-tournament/
 # stills they produce are uploaded to R2 and read from there by the studio;
 # the local copies are intermediates and must not be committed.
 tmp/
+
+# Screenshot scratch from verifying a page in a browser. Useful while the work
+# is in flight, never part of the site.
+apps/*/.verify-*/
