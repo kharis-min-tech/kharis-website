@@ -64,7 +64,7 @@ export const FIRST_PAGE_ART: BookPhoto = p(
   "50% 40%",
 );
 
-export const EVENT_CHAPTERS: EventChapter[] = [
+const SAVED_EVENT_CHAPTERS: EventChapter[] = [
   {
     id: "bass",
     short: "BASS",
@@ -376,7 +376,137 @@ export const EVENT_CHAPTERS: EventChapter[] = [
   },
 ];
 
-export const EXTRA_ISSUES: ExtraIssue[] = [
+// Keep the earlier Family Fun Day pages available for a future update.
+const NEW_EVENT_CHAPTERS: EventChapter[] = [
+  {
+    id: "jesus-campaign",
+    short: "Jesus Campaign",
+    title: "Jesus Campaign",
+    sfx: "Jesus saves!",
+    tagline: "Sharing Jesus wherever we go.",
+    story:
+      "We take the good news of Jesus onto the streets, meeting people, sharing our faith and praying with them.",
+    bubble: "Can we pray with you?",
+    facts: [
+      { label: "Share", value: "The good news of Jesus" },
+      { label: "Meet", value: "People in our communities" },
+      { label: "Together", value: "Sharing and praying" },
+    ],
+    accent: "gold",
+    splash: KP2_PHOTOS.outreachSharing,
+    panels: [KP2_PHOTOS.outreachTeam, KP2_PHOTOS.outreachConversation],
+    gallery: [
+      KP2_PHOTOS.outreachSharing,
+      KP2_PHOTOS.outreachTeam,
+      KP2_PHOTOS.outreachStreet,
+      KP2_PHOTOS.outreachMessage,
+    ],
+  },
+  {
+    id: "singles-seminar",
+    short: "Singles Seminar",
+    title: "Singles Seminar",
+    sfx: "Let's talk!",
+    tagline: "Growing together in faith.",
+    story:
+      "A time for singles to hear teaching, ask questions and connect with others in the church family.",
+    bubble: "Let's learn together!",
+    facts: [
+      { label: "Come for", value: "Teaching and conversation" },
+      { label: "Bring", value: "Your questions" },
+      { label: "Meet", value: "Others in the church family" },
+    ],
+    accent: "purple",
+    splash: p(
+      `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
+      "Guests at a singles event",
+    ),
+    panels: [
+      p(
+        `${PICKS}/7cd6b6b166e6be55/life-picks/singles-seminar/07-selfie-table.jpg`,
+        "Guests together at a table",
+      ),
+      p(
+        `${PICKS}/83ee08602a84fb40/life-picks/singles-seminar/14-table-setting.jpg`,
+        "A table set for a singles event",
+      ),
+    ],
+    gallery: [
+      p(
+        `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
+        "Guests at a singles event",
+      ),
+      p(
+        `${PICKS}/7cd6b6b166e6be55/life-picks/singles-seminar/07-selfie-table.jpg`,
+        "Guests together at a table",
+      ),
+      p(
+        `${PICKS}/2f8106a9bc9a96f1/life-picks/singles-seminar/02-dance.jpg`,
+        "Guests dancing together",
+      ),
+    ],
+  },
+  {
+    id: "campus",
+    short: "On Campus",
+    title: "Kharis on Campus",
+    sfx: "On campus!",
+    tagline: "Faith and friendship on campus.",
+    story:
+      "Kharis on Campus brings students together to grow in the Word, pray and share life through university.",
+    bubble: "See you on campus!",
+    facts: [
+      { label: "For", value: "Students" },
+      { label: "Together", value: "The Word and prayer" },
+      { label: "Find", value: "A community on campus" },
+    ],
+    accent: "cyan",
+    placeholder: true,
+    splash: KP2_PHOTOS.welcomeGroup,
+    panels: [KP2_PHOTOS.serviceBible, KP2_PHOTOS.welcomeSmile],
+    gallery: [KP2_PHOTOS.welcomeGroup, KP2_PHOTOS.serviceBible, KP2_PHOTOS.welcomeSmile],
+  },
+  {
+    id: "summer-fellowships",
+    short: "Summer Fellowship",
+    title: "KP2 Summer Fellowships",
+    sfx: "Summer together!",
+    tagline: "Stay connected through summer.",
+    story:
+      "Summer fellowships are a chance to spend time together, grow in faith and enjoy the season as a church family.",
+    bubble: "See you this summer!",
+    facts: [
+      { label: "Together", value: "Faith and fellowship" },
+      { label: "Bring", value: "A friend" },
+      { label: "Season", value: "Summer" },
+    ],
+    accent: "red",
+    placeholder: true,
+    splash: KP2_PHOTOS.serviceTogether,
+    panels: [KP2_PHOTOS.midweekGreeting, KP2_PHOTOS.midweekJoy],
+    gallery: [KP2_PHOTOS.serviceTogether, KP2_PHOTOS.midweekGreeting, KP2_PHOTOS.midweekJoy],
+  },
+];
+
+const EVENT_ORDER = [
+  "bass",
+  "praise-night",
+  "sports-day",
+  "jesus-campaign",
+  "singles-seminar",
+  "camp",
+  "football",
+  "campus",
+  "summer-fellowships",
+];
+
+export const EVENT_CHAPTERS: EventChapter[] = EVENT_ORDER.map((id) => {
+  const event = [...SAVED_EVENT_CHAPTERS, ...NEW_EVENT_CHAPTERS].find((item) => item.id === id);
+  if (!event) throw new Error(`Missing event chapter: ${id}`);
+  return event;
+});
+
+const ALL_EXTRA_ISSUES: ExtraIssue[] = [
   {
     id: "singles-ball",
     title: "Singles' Ball",
@@ -539,12 +669,31 @@ export const EXTRA_ISSUES: ExtraIssue[] = [
   },
 ];
 
+export const EXTRA_ISSUES: ExtraIssue[] = [
+  ...ALL_EXTRA_ISSUES.filter((issue) => issue.id !== "serve"),
+  {
+    id: "kp2-productions",
+    title: "KP2 Productions",
+    line: "Stories brought to life on stage.",
+    cover: KP2_PHOTOS.bassDrama,
+    gallery: [KP2_PHOTOS.bassDrama, KP2_PHOTOS.bassSpokenWord, KP2_PHOTOS.bassDance],
+  },
+];
+
 /** The contents page, the inside cover and the page counter all read from this. */
 export type Chapter = { id: string; label: string; page: string };
 
 export const CHAPTERS: Chapter[] = [
   { id: "lb-origin", label: "The origin story", page: "02" },
   { id: "lb-events", label: "The Events", page: "04" },
-  { id: "lb-more", label: "More adventures", page: "18" },
-  { id: "lb-you", label: "Your chapter", page: "22" },
+  {
+    id: "lb-more",
+    label: "More adventures",
+    page: String(6 + EVENT_CHAPTERS.length * 2).padStart(2, "0"),
+  },
+  {
+    id: "lb-you",
+    label: "Your chapter",
+    page: String(10 + EVENT_CHAPTERS.length * 2).padStart(2, "0"),
+  },
 ];
