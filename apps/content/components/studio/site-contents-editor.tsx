@@ -40,6 +40,7 @@ import {
   emptySingleSlot,
   pageDef,
   pagesForWorkspace,
+  sectionSlotCount,
   type SectionDef,
 } from "@/lib/site-contents-schema";
 import { hrefWithWorkspace } from "@/lib/workspaces";
@@ -129,9 +130,7 @@ function previewList(
   }
 
   const count =
-    section.kind === "fixedList"
-      ? Math.max(section.itemCount ?? items.length, items.length)
-      : items.length;
+    section.kind === "fixedList" ? Math.max(sectionSlotCount(section), items.length) : items.length;
 
   return Array.from({ length: count }, (_, index) => {
     const studio = items[index];
@@ -226,7 +225,7 @@ function SectionPreview({
             <MediaThumb
               key={`${item.url}-${index}`}
               item={item}
-              alt={item.alt || `${section.label} ${index + 1}`}
+              alt={item.alt || slotLabel(section, index)}
               usingDefault={usingDefault}
               active={activeSlotIndex === index}
               onChangeClick={() => onSelectSlot(index)}
@@ -246,8 +245,18 @@ function SectionPreview({
   );
 }
 
+/**
+ * What a slot is called. A section that declares `items` is keyed: its slots
+ * stand for named things rather than positions, so show the name. The count
+ * comes from `sectionSlotCount`, shared with the server.
+ */
+function slotLabel(section: SectionDef, index: number) {
+  return section.items?.[index]?.label ?? `${section.label} ${index + 1}`;
+}
+
 function MediaItemFields({
   item,
+  label,
   allowVideo,
   subfolder,
   active,
@@ -259,6 +268,8 @@ function MediaItemFields({
   onDrop,
 }: {
   item: MediaItem;
+  /** Shown instead of a slot number, for sections whose slots are named. */
+  label?: string;
   allowVideo: boolean;
   subfolder: string;
   active?: boolean;
@@ -289,6 +300,7 @@ function MediaItemFields({
         draggable ? "cursor-grab active:cursor-grabbing" : null,
       )}
     >
+      {label ? <p className="font-medium text-sm text-foreground">{label}</p> : null}
       <div className="flex items-center gap-2">
         {draggable ? (
           <span className="text-muted-foreground" aria-hidden>
@@ -478,8 +490,9 @@ function SectionEditor({
                   <MediaItemFields
                     key={`${section.id}-${index}`}
                     item={item}
+                    label={section.items ? slotLabel(section, index) : undefined}
                     allowVideo={allowVideo}
-                    subfolder={`${subfolder}/${index + 1}`}
+                    subfolder={`${subfolder}/${section.items?.[index]?.key ?? index + 1}`}
                     active={activeSlotIndex === index}
                     draggable={section.kind === "orderedList"}
                     onDragStart={() => {
@@ -498,7 +511,10 @@ function SectionEditor({
                     }}
                     onChange={(next) => {
                       const items = [...(value as ListSlot).items];
-                      items[index] = next;
+                      /* Stamp the declared key, so the slot keeps pointing at
+                         the same activity however the list later shifts. */
+                      const key = section.items?.[index]?.key;
+                      items[index] = key ? { ...next, key } : next;
                       onChange({ items });
                     }}
                     onRemove={
@@ -708,8 +724,9 @@ export function SiteContentsPageEditor({
                   (section.kind === "single" || section.kind === "deferred"
                     ? emptySingleSlot()
                     : emptyListSlot(
-                        section.kind === "fixedList" ? (section.itemCount ?? 0) : 0,
+                        section.kind === "fixedList" ? sectionSlotCount(section) : 0,
                         Boolean(section.allowVideo),
+                        section.items,
                       ))
                 }
                 open={openSection === section.id}

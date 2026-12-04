@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
+import {
+  emptyListSlot,
+  pagesForWorkspace,
+  sectionSlotCount,
+  type MediaItem,
+  type SectionDef,
+} from "./site-contents-schema";
+
+function lifeSections(): SectionDef[] {
+  const life = pagesForWorkspace("kharis").find((page) => page.id === "life");
+  if (!life) throw new Error("Kharis has no Life page");
+  return life.sections;
+}
+
+const tunnel = () => {
+  const section = lifeSections().find((s) => s.id === "tunnel");
+  if (!section) throw new Error("no tunnel section");
+  return section;
+};
+
+describe("Life activity slots", () => {
+  it("gives the tunnel one named slot per activity, keyed by slug", () => {
+    const section = tunnel();
+    expect(section.kind).toBe("fixedList");
+    expect(section.items?.map((item) => item.key)).toEqual(
+      LIFE_ACTIVITIES.map((activity) => activity.slug),
+    );
+  });
+
+  it("includes hidden and seasonal activities, so their media can be prepared", () => {
+    const hidden = LIFE_ACTIVITIES.filter((activity) => activity.hidden);
+    expect(hidden.length).toBeGreaterThan(0);
+    const keys = tunnel().items?.map((item) => item.key) ?? [];
+    for (const activity of hidden) expect(keys).toContain(activity.slug);
+  });
+
+  it("gives every activity its own gallery section", () => {
+    const ids = lifeSections().map((section) => section.id);
+    for (const activity of LIFE_ACTIVITIES) {
+      expect(ids).toContain(`gallery:${activity.slug}`);
+    }
+  });
+
+  it("sizes a keyed section by its declared slots, not itemCount", () => {
+    // itemCount is unset on generated sections; sizing by it would empty them.
+    expect(tunnel().itemCount).toBeUndefined();
+    expect(sectionSlotCount(tunnel())).toBe(LIFE_ACTIVITIES.length);
+  });
+
+  it("seeds empty slots with their keys", () => {
+    const section = tunnel();
+    const slot = emptyListSlot(sectionSlotCount(section), true, section.items);
+    expect(slot.items.map((item) => item.key)).toEqual(
+      LIFE_ACTIVITIES.map((activity) => activity.slug),
+    );
+  });
+});
+
+describe("why the slots are keyed rather than numbered", () => {
+  /**
+   * /life renders only the active activities, so the list the site walks is
+   * shorter than the list Studio edits - and which entries are missing moves
+   * whenever a `hidden` or `season` flag does. Matching on position silently
+   * hands a photograph to the wrong activity; matching on the key does not.
+   */
+  const saved: MediaItem[] = LIFE_ACTIVITIES.map((activity) => ({
+    kind: "image",
+    url: `https://images.kharis.org/${activity.slug}.jpg`,
+    posterUrl: "",
+    alt: activity.title,
+    key: activity.slug,
+  }));
+
+  it("follows the right activity when an earlier one is switched on", () => {
+    const active = LIFE_ACTIVITIES.filter((a) => !a.hidden && !a.season);
+    const target = active[active.length - 1];
+
+    // One hidden activity earlier in the list comes back.
+    const revealed = LIFE_ACTIVITIES.filter(
+      (a) => (!a.hidden && !a.season) || a.slug === LIFE_ACTIVITIES.find((x) => x.hidden)?.slug,
+    );
+
+    const byKey = revealed.find((a) => a.slug === target.slug);
+    expect(saved.find((item) => item.key === byKey?.slug)?.url).toBe(
+      `https://images.kharis.org/${target.slug}.jpg`,
+    );
+
+    // The positional reading drifts by exactly the entries that reappeared.
+    const beforeIndex = active.findIndex((a) => a.slug === target.slug);
+    const afterIndex = revealed.findIndex((a) => a.slug === target.slug);
+    expect(afterIndex).not.toBe(beforeIndex);
+  });
+
+  it("is unaffected by the list being reordered", () => {
+    const reversed = [...LIFE_ACTIVITIES].reverse();
+    for (const activity of reversed) {
+      expect(saved.find((item) => item.key === activity.slug)?.alt).toBe(activity.title);
+    }
+  });
+});

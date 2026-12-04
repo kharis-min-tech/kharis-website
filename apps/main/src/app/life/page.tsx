@@ -1,10 +1,17 @@
 import { LifeExperience } from "@/components/LifeExperience";
 import { LifeGallery } from "@/components/LifeGallery";
 import { activeLifeActivities } from "@/lib/life-activities";
+import { withStudioMedia } from "@/lib/life-activity-media";
+import { fetchSiteContents } from "@/lib/site-contents";
 import { fetchSiteDocuments } from "@/lib/site-documents";
 
 export default async function LifePage() {
-  const documents = await fetchSiteDocuments();
+  const [documents, contents] = await Promise.all([fetchSiteDocuments(), fetchSiteContents()]);
+
+  /* Studio edits the photographs; the list still decides which activities
+     exist and in what order. Slots are matched on slug, so hiding one or
+     turning a season on cannot shuffle anybody else's pictures. */
+  const activities = withStudioMedia(activeLifeActivities(), contents);
 
   /* Two shapes of the same two documents. The gallery sheet lists whichever
      of them have been published; LifeExperience's older sheet, which still
@@ -24,7 +31,7 @@ export default async function LifePage() {
 
   return (
     <>
-      <LifeGallery activities={activeLifeActivities()} fastingDownloads={fasting} />
+      <LifeGallery activities={activities} fastingDownloads={fasting} />
       <LifeExperience fastingDownloads={fastingDownloads} />
     </>
   );

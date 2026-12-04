@@ -5,6 +5,7 @@ import {
   emptySingleSlot,
   pageDef,
   pagesForWorkspace,
+  sectionSlotCount,
   siteContentsConfigKey,
   type ListSlot,
   type MediaItem,
@@ -40,11 +41,13 @@ function readMediaItem(value: unknown, allowVideo: boolean): MediaItem {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const kindRaw = readString(row.kind);
   const kind: MediaKind = allowVideo && kindRaw === "video" ? "video" : "image";
+  const key = readString(row.key);
   return {
     kind,
     url: readString(row.url),
     posterUrl: readString(row.posterUrl),
     alt: readString(row.alt),
+    ...(key ? { key } : {}),
   };
 }
 
@@ -63,10 +66,10 @@ function readList(value: unknown, section: SectionDef): ListSlot {
   const items = rawItems.map((item) => readMediaItem(item, allowVideo));
 
   if (section.kind === "fixedList") {
-    const count = section.itemCount ?? 0;
+    const count = sectionSlotCount(section);
     const next = items.slice(0, count);
     while (next.length < count) next.push(emptyMediaItem());
-    return { items: next };
+    return { items: withSlotKeys(next, section) };
   }
 
   const max = section.maxItems ?? 24;
@@ -76,7 +79,7 @@ function readList(value: unknown, section: SectionDef): ListSlot {
 function emptySection(section: SectionDef): SingleSlot | ListSlot {
   if (section.kind === "single") return emptySingleSlot();
   if (section.kind === "fixedList") {
-    return emptyListSlot(section.itemCount ?? 0, Boolean(section.allowVideo));
+    return emptyListSlot(sectionSlotCount(section), Boolean(section.allowVideo), section.items);
   }
   if (section.kind === "orderedList") return emptyListSlot(0, Boolean(section.allowVideo));
   return emptySingleSlot();
@@ -139,12 +142,28 @@ export async function getSiteContents(workspace: SiteContentsWorkspace): Promise
 function cleanMediaItem(item: MediaItem, allowVideo: boolean): MediaItem {
   const kind: MediaKind = allowVideo && item.kind === "video" ? "video" : "image";
   const url = item.url.trim();
+  const key = item.key?.trim();
   return {
     kind,
     url,
     posterUrl: kind === "video" ? item.posterUrl.trim() : "",
     alt: item.alt.trim(),
+    ...(key ? { key } : {}),
   };
+}
+
+/**
+ * Stamp each slot of a keyed section with the key the schema declares for
+ * that position. The server decides this rather than trusting what arrived,
+ * so a stale or hand-edited payload cannot bind a photograph to the wrong
+ * activity.
+ */
+function withSlotKeys(items: MediaItem[], section: SectionDef): MediaItem[] {
+  if (!section.items) return items;
+  return items.map((item, index) => {
+    const key = section.items?.[index]?.key;
+    return key ? { ...item, key } : item;
+  });
 }
 
 export async function saveSiteContents(workspace: SiteContentsWorkspace, contents: SiteContents) {
@@ -168,9 +187,10 @@ export async function saveSiteContents(workspace: SiteContentsWorkspace, content
       const allowVideo = Boolean(section.allowVideo);
       let items = list.items.map((item) => cleanMediaItem(item, allowVideo));
       if (section.kind === "fixedList") {
-        const count = section.itemCount ?? 0;
+        const count = sectionSlotCount(section);
         items = items.slice(0, count);
         while (items.length < count) items.push(emptyMediaItem());
+        items = withSlotKeys(items, section);
       } else {
         items = items.filter((item) => item.url || item.alt || item.posterUrl);
         const max = section.maxItems ?? 24;
