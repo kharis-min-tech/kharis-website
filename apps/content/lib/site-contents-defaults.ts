@@ -9,23 +9,6 @@ type SectionMeta = {
   hash?: string;
   /** Hardcoded CDN media the live site uses when Studio slots are empty. */
   defaults: DefaultMedia[];
-  /**
-   * Curated still of how the section looks on the live site.
-   *
-   * Deliberately unset everywhere. A still is a cache of a page that nothing
-   * invalidates: the first set was captured on 24 November and 88 component
-   * files changed under it within a fortnight, so by the time anyone looked,
-   * the Home hero guide was showing a band hero the site had already
-   * replaced with the portrait rail. A wrong screenshot is worse than none —
-   * an editor picks a slot from a layout that no longer exists.
-   *
-   * Until the capture runs on deploy rather than by hand, the editor shows
-   * its empty state and points at "View on site", which cannot go stale.
-   * Editors can still upload a still per section; those are stored against
-   * the workspace, not here. The field stays so the capture pipeline has
-   * somewhere to write when it is automated.
-   */
-  guideImage?: string;
 };
 
 type PageMeta = Record<string, SectionMeta>;
@@ -157,9 +140,8 @@ const KHARIS: WorkspaceMeta = {
   },
   about: {
     /* The scrolling About page was removed; /about is the book now, so these
-       are its plates and insets. The curated stills on R2 were captured from
-       the old page, so they are dropped here rather than left to mislead —
-       re-run scripts/capture-site-content-guides.mjs to make new ones. */
+       are its plates and insets, named for the job each photograph does on a
+       page rather than for a chapter. */
     cover: {
       path: "/about",
       defaults: [
@@ -412,9 +394,8 @@ const KP2: WorkspaceMeta = {
     },
   },
   about: {
-    /* The /mission route was renamed /about. The curated stills on R2 were
-       captured against the old URL, so they are dropped rather than left to
-       mislead — re-run scripts/capture-site-content-guides.mjs for new ones. */
+    /* The /mission route was renamed /about; these follow the URL an editor
+       sees rather than the page component's name. */
     aboutHero: {
       path: "/about",
       defaults: [
@@ -538,14 +519,6 @@ export function sectionDefaults(
   sectionId: string,
 ): DefaultMedia[] {
   return meta(workspace, pageId, sectionId)?.defaults ?? [];
-}
-
-export function sectionGuideImage(
-  workspace: SiteContentsWorkspace,
-  pageId: string,
-  sectionId: string,
-): string | null {
-  return meta(workspace, pageId, sectionId)?.guideImage ?? null;
 }
 
 /**
