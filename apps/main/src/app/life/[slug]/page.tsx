@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { LifeDetail } from "@/components/LifeDetail";
-import { LIFE_CATEGORIES, LIFE_SLUGS, lifeBySlug, type LifeSlug } from "@/lib/life-content";
-import { fetchSiteContents, listOrFallback, listSlot } from "@/lib/site-contents";
+import { LIFE_SLUGS, lifeBySlug, type LifeSlug } from "@/lib/life-content";
 
 const MODAL_SLUGS = new Set<LifeSlug>(["fasting"]);
 
@@ -34,17 +33,5 @@ export default async function LifeCategoryPage({ params }: Props) {
     redirect(`/life?open=${page.slug}`);
   }
 
-  const contents = await fetchSiteContents("kharis");
-  const categoryIndex = LIFE_CATEGORIES.findIndex((category) => category.slug === page.slug);
-  const categoryImages = listOrFallback(
-    listSlot(contents, "life", "categoryCards"),
-    LIFE_CATEGORIES.map((category) => category.image),
-  );
-  const imageUrl = categoryIndex >= 0 ? categoryImages[categoryIndex] : undefined;
-
-  if (page.slug === "departments") {
-    return <LifeDetail slug="departments" imageUrl={imageUrl} />;
-  }
-
-  return <LifeDetail slug={page.slug as LifeSlug} imageUrl={imageUrl} />;
+  return <LifeDetail slug={page.slug as LifeSlug} />;
 }

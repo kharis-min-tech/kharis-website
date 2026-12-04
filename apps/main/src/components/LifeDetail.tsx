@@ -36,7 +36,7 @@ const DEPT_BANDS = [
   },
 ] as const;
 
-export function LifeDetail({ slug, imageUrl }: { slug: LifeSlug; imageUrl?: string }) {
+export function LifeDetail({ slug }: { slug: LifeSlug }) {
   const [activeDeptSlide, setActiveDeptSlide] = useState(0);
   const depts = slug === "departments";
 
@@ -51,7 +51,7 @@ export function LifeDetail({ slug, imageUrl }: { slug: LifeSlug; imageUrl?: stri
 
   const page = lifeBySlug(slug);
   if (!page) return null;
-  const heroImage = imageUrl ?? page.image;
+  const heroImage = page.image;
 
   const next = page.next ? lifeBySlug(page.next) : undefined;
   const navCats = LIFE_CATEGORIES.filter((c) => LIFE_VISIBLE_SLUGS.has(c.slug));

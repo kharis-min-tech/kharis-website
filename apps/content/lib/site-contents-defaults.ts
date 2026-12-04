@@ -256,23 +256,6 @@ const KHARIS: WorkspaceMeta = {
         ),
       ],
     },
-    categoryCards: {
-      path: "/life",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/main/571e499ea60fdffc/branch-slide-1.jpg",
-          "K-Group",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/ffbe5aca25d25b8c/pastor-stage.jpg",
-          "Fasting",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/eaaa3446e38fc4e3/life-departments.jpg",
-          "Departments",
-        ),
-      ],
-    },
     ...LIFE_TUNNEL_META,
     ...LIFE_GALLERY_META,
   },
@@ -505,17 +488,6 @@ const KP2: WorkspaceMeta = {
         img(
           "https://images.kharis.org/site-images/kp2/bfe5460ad188e880/photography/service-together.webp",
           "Letter photo",
-        ),
-      ],
-    },
-  },
-  events: {
-    hero: {
-      path: "/events",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/kp2/bc80ccf05c3ca167/photography/service-hall.webp",
-          "Events hero",
         ),
       ],
     },
