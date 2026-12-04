@@ -370,11 +370,16 @@ export const KP2_PAGES: PageDef[] = [
     id: "life",
     label: "Life",
     /* The print hero this page used to open with was replaced by the comic
-       book: thirteen event chapters, each with a splash photograph, two story
-       panels and a gallery, plus the extra issues on the ring. It is the
-       largest run of pictures on either site that Studio cannot reach, which
-       is why it is listed here rather than left unmentioned. Wiring it needs
-       a per-chapter editor, not the flat slots this page model has. */
+       book: fourteen event chapters, each with a splash photograph and some
+       with a clip, plus the extra issues on the ring.
+
+       Wiring it needs a per-chapter editor rather than the flat slots this
+       page model has, which is why it is still listed as deferred.
+
+       It is not, as this comment used to claim, the largest run of pictures
+       Studio cannot reach: the book holds thirteen (ten stills and three
+       clips), against the 196 behind Kharis Life, which is now wired. The
+       claim sent at least one reader at the wrong one first. */
     hint: "The Life comic book. Its chapters are curated in code for now.",
     sections: [
       {
@@ -426,40 +431,15 @@ export const KP2_PAGES: PageDef[] = [
     ],
   },
   {
-    id: "events",
-    label: "Events",
-    hint: "Events hero. Comic variants coming later.",
-    sections: [
-      {
-        id: "hero",
-        label: "Hero",
-        hint: "Events page hero photograph.",
-        kind: "single",
-      },
-      {
-        id: "comicPanels",
-        label: "Comic panels",
-        hint: "Coming soon.",
-        kind: "deferred",
-      },
-    ],
-  },
-  {
     id: "media",
     label: "Media",
-    hint: "Media page hero. Gallery coming later.",
+    hint: "Media page hero.",
     sections: [
       {
         id: "hero",
         label: "Hero",
         hint: "Media page parallax photograph.",
         kind: "single",
-      },
-      {
-        id: "lotGallery",
-        label: "Lot gallery",
-        hint: "Coming soon. Mixed clip gallery stays in code for now.",
-        kind: "deferred",
       },
     ],
   },

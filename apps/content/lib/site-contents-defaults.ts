@@ -492,17 +492,6 @@ const KP2: WorkspaceMeta = {
       ],
     },
   },
-  events: {
-    hero: {
-      path: "/events",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/kp2/bc80ccf05c3ca167/photography/service-hall.webp",
-          "Events hero",
-        ),
-      ],
-    },
-  },
   media: {
     hero: {
       path: "/media",
