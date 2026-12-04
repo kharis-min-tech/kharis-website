@@ -311,8 +311,15 @@ function SectionPreview({
           </figcaption>
         </figure>
       ) : (
-        <div className="rounded-lg border border-dashed border-border bg-muted/40 px-3 py-6 text-center text-xs text-muted-foreground">
-          No section screenshot yet. Upload a desktop still so editors can recognise this band.
+        <div className="space-y-1.5 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-6 text-center text-xs text-muted-foreground">
+          <p>No screenshot for this section.</p>
+          {/* The live page is the one view of a section that cannot go out of
+              date, so the empty state sends people there rather than implying
+              a still is missing and ought to be supplied. */}
+          <p>
+            Use <span className="font-medium text-foreground">View on site</span> to see it as it is
+            now, or upload a desktop still below to keep one here.
+          </p>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
