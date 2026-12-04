@@ -108,7 +108,13 @@ function toCard(slide: HeroSlide) {
   };
 }
 
-export function RailHero() {
+/**
+ * `slides` is the Content Studio hero list when editors have saved one, and
+ * `HERO_SLIDES` when they have not. The rail is a client component, so the
+ * list is resolved on the server by the route and handed down rather than
+ * read from the module here.
+ */
+export function RailHero({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
   const railRef = useRef<HTMLDivElement>(null);
   const theme = useSyncExternalStore(subscribeSiteTheme, getSiteTheme, () => "light" as const);
   const reduced = usePrefersReducedMotion();
@@ -137,14 +143,13 @@ export function RailHero() {
      items at most, so the list is cut rather than left to be ignored. */
   const card = useHeroSize(railRef, { aspect: 270 / 340, fraction: 0.86, min: 210, max: 640 });
   const members = useMemo(() => {
-    const open = HERO_SLIDES.findIndex((slide) => slide.src === OPENING_SLIDE);
-    const dealt =
-      open < 0 ? HERO_SLIDES : [...HERO_SLIDES.slice(open), ...HERO_SLIDES.slice(0, open)];
+    const open = slides.findIndex((slide) => slide.src === OPENING_SLIDE);
+    const dealt = open < 0 ? slides : [...slides.slice(open), ...slides.slice(0, open)];
     return dealt
       .map(toCard)
       .filter((card) => card !== null)
       .slice(0, 12);
-  }, []);
+  }, [slides]);
 
   /* -- The cycle --------------------------------------------------- */
 

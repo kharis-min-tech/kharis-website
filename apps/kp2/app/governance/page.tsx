@@ -1,6 +1,6 @@
 import Page, { type GovernancePolicy } from "@/components/pages/governance";
 import { pageMeta } from "@/lib/seo";
-import { fetchSiteDocuments } from "@/lib/site-documents";
+import { fetchSiteDocuments, POLICY_PDF_FALLBACKS } from "@/lib/site-documents";
 import "./policy-pdf-dialog.css";
 
 export const metadata = pageMeta({
@@ -17,30 +17,26 @@ const ICONS: Record<string, string> = {
   disclaimer: "info",
 };
 
-const DOCUMENTS: Record<"safeguarding" | "privacy" | "disclaimer", string> = {
-  safeguarding: "/kp2/documents/safeguarding-policy.pdf",
-  privacy: "/kp2/documents/privacy-policy.pdf",
-  disclaimer: "/kp2/documents/website-disclaimer.pdf",
-};
-
 export default async function GovernanceRoute() {
   const documents = await fetchSiteDocuments();
   const policies: GovernancePolicy[] = (
     ["safeguarding", "privacy", "cookies", "disclaimer"] as const
   ).map((id) => {
     const slot = documents.policies[id];
-    const pdfUrl = slot.url.trim();
+    const studioUrl = slot.url.trim();
+    const fallbackPdf = POLICY_PDF_FALLBACKS[id] ?? "";
+    const pdfUrl = studioUrl || fallbackPdf;
     return {
       id,
       icon: ICONS[id] ?? "info",
       title: slot.title,
       description: slot.blurb,
-      href: id === "cookies" ? pdfUrl || "/cookies" : undefined,
+      href: id === "cookies" ? studioUrl || "/cookies" : undefined,
       document:
-        id in DOCUMENTS
+        id !== "cookies" && pdfUrl
           ? {
               title: slot.title,
-              pdfUrl: DOCUMENTS[id as keyof typeof DOCUMENTS],
+              pdfUrl,
             }
           : undefined,
     };

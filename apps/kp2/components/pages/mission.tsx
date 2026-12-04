@@ -1,6 +1,5 @@
 "use client";
 
-import { KP2_PHOTOS } from "@/lib/photography";
 import { publicAsset } from "@/lib/public-asset";
 
 import { SiteHeader } from "@/components/SiteHeader";
@@ -15,7 +14,14 @@ import { ParallaxHeroImage } from "@/components/ParallaxHeroImage";
 import { TypedText } from "@/components/TypedText";
 import "@/components/mission-pillars.css";
 
-const ABOUT_HERO = KP2_PHOTOS.serviceCongregation.src;
+export type MissionMedia = {
+  aboutHero: string;
+  visionHero: string;
+  /** The wide founders photograph across the leadership banner. */
+  foundersBanner: string;
+  /** Studio portrait per pastor, by index. An empty string keeps the built-in photo. */
+  leadershipPortraits: string[];
+};
 
 const CHAPTERS = ["mission", "vision", "leadership"] as const;
 
@@ -89,7 +95,7 @@ const MAIN_TABS = [
   },
 ];
 
-function WhoWeAreBecoming() {
+function WhoWeAreBecoming({ media }: { media: MissionMedia }) {
   const [mainTab, setMainTab] = useState(0);
   const [subTab, setSubTab] = useState(0);
   const tab = MAIN_TABS[mainTab]!;
@@ -214,7 +220,12 @@ function WhoWeAreBecoming() {
               className={`kp-content-enter relative overflow-hidden bg-primary ${isLeadership ? "kp-founders-banner" : tab.id === "vision" ? "kp-lead-hero kp-vision-hero" : ""}`}
             >
               {tab.id === "vision" && (
-                <img src={VISION_HERO} alt="" decoding="async" className="kp-lead-hero__photo" />
+                <img
+                  src={media.visionHero}
+                  alt=""
+                  decoding="async"
+                  className="kp-lead-hero__photo"
+                />
               )}
               <div className="relative z-10 px-6 py-8 md:px-10 md:py-10">
                 <span className="font-label-md text-white/80 uppercase tracking-[0.2em] block mb-3">
@@ -231,7 +242,7 @@ function WhoWeAreBecoming() {
               </div>
               {isLeadership && (
                 <img
-                  src={PASTORS_PORTRAIT}
+                  src={media.foundersBanner}
                   alt="Pastors David and Awo Antwi seated with the congregation during worship"
                   width={2048}
                   height={1365}
@@ -244,7 +255,7 @@ function WhoWeAreBecoming() {
             {tab.id === "vision" ? (
               <VisionContent />
             ) : tab.id === "leadership" ? (
-              <LeadershipContent />
+              <LeadershipContent portraits={media.leadershipPortraits} />
             ) : item ? (
               <div className="kp-content-enter kp-pillars">
                 <p className="kp-pillars__lead">{tab.body}</p>
@@ -297,8 +308,6 @@ function WhoWeAreBecoming() {
     </section>
   );
 }
-
-const VISION_HERO = KP2_PHOTOS.serviceHall.src;
 
 const VISION_THEMES = [
   {
@@ -416,7 +425,10 @@ function StatementOfFaith() {
   return <FaithAccordion statements={FAITH_STATEMENTS} />;
 }
 
-const PASTORS_PORTRAIT = publicAsset("/assets/leadership/pastors-david-and-awo-at-church.jpg");
+/** Curated default for the founders banner, used as the route's fallback. */
+export const PASTORS_PORTRAIT = publicAsset(
+  "/assets/leadership/pastors-david-and-awo-at-church.jpg",
+);
 
 const PASTORS = [
   {
@@ -456,14 +468,19 @@ const PASTORS_STORY = [
   },
 ];
 
-function LeadershipContent() {
+function LeadershipContent({ portraits }: { portraits: string[] }) {
   return (
     <div className="kp-content-enter kp-lead">
       <div className="kp-lead__profiles">
-        {PASTORS.map((pastor) => (
+        {PASTORS.map((pastor, index) => (
           <article key={pastor.id} className="kp-lead__profile">
             <div className="kp-lead__photo">
-              <img src={pastor.image} alt={pastor.name} loading="lazy" decoding="async" />
+              <img
+                src={portraits[index] || pastor.image}
+                alt={pastor.name}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <div className="kp-lead__card">
               <p className="kp-lead__role">{pastor.role}</p>
@@ -499,13 +516,13 @@ function LeadershipContent() {
   );
 }
 
-function AboutPage() {
+function AboutPage({ media }: { media: MissionMedia }) {
   return (
     <div className="kp-mission-page bg-background text-on-surface font-body-md overflow-x-clip">
       <SiteHeader />
 
       <section className="kp-mission-hero relative box-border flex w-full items-end overflow-hidden border-b-4 border-primary bg-on-background text-background">
-        <ParallaxHeroImage src={ABOUT_HERO} alt="" className="object-[center_40%]" />
+        <ParallaxHeroImage src={media.aboutHero} alt="" className="object-[center_40%]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#151218]/80 via-[#151218]/45 to-[#151218]/25"></div>
         <div className="relative z-20 w-full px-margin-mobile md:px-margin-desktop text-left">
           <p className="kp-about-intro font-label-md uppercase mb-4">We are...</p>
@@ -548,7 +565,7 @@ function AboutPage() {
           </div>
         </section>
 
-        <WhoWeAreBecoming />
+        <WhoWeAreBecoming media={media} />
 
         <StatementOfFaith />
       </main>

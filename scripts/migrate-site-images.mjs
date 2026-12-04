@@ -27,30 +27,39 @@ const videoTypes = {
 };
 const mediaTypes = { ...imageTypes, ...videoTypes };
 const sha = (data) => createHash("sha256").update(data).digest("hex");
-/* The main app's originals live in apps/main/media-originals, not in
- * apps/main/public. Anything under public/ is uploaded to Cloudflare as a
- * static asset on every deploy, and these files are migration and rollback
- * inputs whose published references are already images.kharis.org URLs - so
- * 160MB of them was being deployed to serve nothing. `localPrefix` is
- * unchanged: it is the /images/ and /videos/ path a source file would have
- * used before migration, which is what this script rewrites, and has nothing
- * to do with where the original now sits on disk. */
+/* Originals are staged in .media-staging/, which is ignored, and are not
+ * committed at all.
+ *
+ * They used to be committed: first under each app's public/, which deploys
+ * every file in it to Cloudflare as a static asset, and then under
+ * apps/main/media-originals/ as "migration and rollback inputs". Both were
+ * dropped once the pictures were checked against R2 and found byte for byte
+ * identical - the bucket holds the full-resolution masters, so a second copy
+ * in the repo rolls back to R2 from R2 while every clone pays for it.
+ *
+ * So: drop the files you are uploading into .media-staging/<app>/..., run
+ * this, and let it write the images.kharis.org URLs into the source. There
+ * is nothing to commit afterwards but the source changes.
+ *
+ * `localPrefix` is unrelated to any of that: it is the /images/ or /videos/
+ * path a source file would have used before migration, which is what this
+ * script rewrites. */
 const apps = [
   {
     id: "main",
-    publicDir: "apps/main/media-originals/images",
+    publicDir: ".media-staging/main/images",
     sourceDirs: ["apps/main/src"],
     localPrefix: "/images/",
   },
   {
     id: "main",
-    publicDir: "apps/main/media-originals/videos",
+    publicDir: ".media-staging/main/videos",
     sourceDirs: [],
     localPrefix: "/videos/",
   },
   {
     id: "kp2",
-    publicDir: "apps/kp2/public/assets",
+    publicDir: ".media-staging/kp2/assets",
     sourceDirs: [
       "apps/kp2/app",
       "apps/kp2/components",
