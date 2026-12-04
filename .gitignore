@@ -67,3 +67,8 @@ tmp/
 # Screenshot scratch from verifying a page in a browser. Useful while the work
 # is in flight, never part of the site.
 apps/*/.verify-*/
+
+# Originals being staged for scripts/migrate-site-images.mjs. The bucket holds
+# the full-resolution masters, so these are a working copy on the way to R2 and
+# are never committed.
+.media-staging/
