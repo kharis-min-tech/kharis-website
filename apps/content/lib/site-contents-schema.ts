@@ -202,21 +202,13 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    hint: "Departments band, category cards, and a slot for every Life activity.",
+    hint: "Departments band, and a slot for every Life activity.",
     sections: [
       {
         id: "departmentsBand",
         label: "Departments band",
         hint: "Team photograph on the departments strip.",
         kind: "single",
-      },
-      {
-        id: "categoryCards",
-        label: "Category cards",
-        hint: "Images for life category tiles.",
-        kind: "orderedList",
-        minItems: 0,
-        maxItems: 12,
       },
       /* The tunnel and the activity galleries are two views of one list, so
          both are generated from it. Adding an activity is one entry in

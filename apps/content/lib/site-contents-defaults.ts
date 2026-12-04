@@ -256,23 +256,6 @@ const KHARIS: WorkspaceMeta = {
         ),
       ],
     },
-    categoryCards: {
-      path: "/life",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/main/571e499ea60fdffc/branch-slide-1.jpg",
-          "K-Group",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/ffbe5aca25d25b8c/pastor-stage.jpg",
-          "Fasting",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/eaaa3446e38fc4e3/life-departments.jpg",
-          "Departments",
-        ),
-      ],
-    },
     ...LIFE_TUNNEL_META,
     ...LIFE_GALLERY_META,
   },
