@@ -9,7 +9,22 @@ type SectionMeta = {
   hash?: string;
   /** Hardcoded CDN media the live site uses when Studio slots are empty. */
   defaults: DefaultMedia[];
-  /** Curated still of how the section looks on the live site. */
+  /**
+   * Curated still of how the section looks on the live site.
+   *
+   * Deliberately unset everywhere. A still is a cache of a page that nothing
+   * invalidates: the first set was captured on 24 November and 88 component
+   * files changed under it within a fortnight, so by the time anyone looked,
+   * the Home hero guide was showing a band hero the site had already
+   * replaced with the portrait rail. A wrong screenshot is worse than none —
+   * an editor picks a slot from a layout that no longer exists.
+   *
+   * Until the capture runs on deploy rather than by hand, the editor shows
+   * its empty state and points at "View on site", which cannot go stale.
+   * Editors can still upload a still per section; those are stored against
+   * the workspace, not here. The field stays so the capture pipeline has
+   * somewhere to write when it is automated.
+   */
   guideImage?: string;
 };
 
@@ -35,8 +50,6 @@ const KHARIS: WorkspaceMeta = {
     hero: {
       path: "/",
       hash: "top",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/home-hero-b34b99f3139fef16.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/60262eef48c53cc5/locations/london-sunday-smiles.jpg",
@@ -76,8 +89,6 @@ const KHARIS: WorkspaceMeta = {
     knowUs: {
       path: "/",
       hash: "know",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/home-knowUs-38e74159c8cfb805.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/529646bbc41f3bc3/community.jpg",
@@ -100,8 +111,6 @@ const KHARIS: WorkspaceMeta = {
     buildHouse: {
       path: "/",
       hash: "give",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/home-buildHouse-e116a7d36c2be2cc.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/8f521cd8c5d3a713/spurgeons-impression.jpg",
@@ -112,8 +121,6 @@ const KHARIS: WorkspaceMeta = {
     testimonyPhotos: {
       path: "/",
       hash: "testimonies",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/home-testimonyPhotos-d0b34095a6b9ea05.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/283f42aec09d96a1/testimony-sharing.jpg",
@@ -132,8 +139,6 @@ const KHARIS: WorkspaceMeta = {
     appScreens: {
       path: "/",
       hash: "vision",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/home-appScreens-316119822b078e5a.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/4275eecdf5e5a12c/app-steps/kharis-app-current-home.png",
@@ -235,8 +240,6 @@ const KHARIS: WorkspaceMeta = {
   life: {
     departmentsBand: {
       path: "/life/departments",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/life-departmentsBand-5cfcd5a0d8e4c5c6.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/c7e0b460a01f93eb/about-vision-team-2048.jpg",
@@ -246,8 +249,6 @@ const KHARIS: WorkspaceMeta = {
     },
     categoryCards: {
       path: "/life",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/life-categoryCards-024af32563c9f860.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/571e499ea60fdffc/branch-slide-1.jpg",
@@ -267,8 +268,6 @@ const KHARIS: WorkspaceMeta = {
   messages: {
     listenPosters: {
       path: "/messages",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/messages-listenPosters-9c90213aa707fdba.jpg",
       defaults: [
         img("https://i.ytimg.com/vi/KBFfpU0mX2U/maxresdefault.jpg", "Listen poster"),
         img("https://i.ytimg.com/vi/9uYPZYrTHIA/maxresdefault.jpg", "Listen poster"),
@@ -280,8 +279,6 @@ const KHARIS: WorkspaceMeta = {
   give: {
     heroStack: {
       path: "/give",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/give-heroStack-3bed8c3c2b7ffebd.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/8527db06a4968c60/give/thanksgiving-hands-raised.jpg",
@@ -297,8 +294,6 @@ const KHARIS: WorkspaceMeta = {
     buildingPhoto: {
       path: "/give",
       hash: "building",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/give-buildingPhoto-e423f9e7a0dae02e.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/8f521cd8c5d3a713/spurgeons-impression.jpg",
@@ -310,8 +305,6 @@ const KHARIS: WorkspaceMeta = {
   contact: {
     heroSpotlight: {
       path: "/contact",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/contact-heroSpotlight-968f2064557dd38e.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/56fc2395a9b23afb/contact/easter-welcome-wave.jpg",
@@ -330,8 +323,6 @@ const KHARIS: WorkspaceMeta = {
     letterPhoto: {
       path: "/contact",
       hash: "write",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/contact-letterPhoto-3c7de02e2824eb5f.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/67210f0fba54b6a1/contact/after-service-conversation.jpg",
@@ -343,8 +334,6 @@ const KHARIS: WorkspaceMeta = {
   events: {
     hero: {
       path: "/events",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kharis/events-hero-b46a1d22fcbb6f66.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/4ad6b94f8e2d8cf0/events-hero-banquet.jpg",
@@ -359,8 +348,6 @@ const KP2: WorkspaceMeta = {
   home: {
     heroMosaic: {
       path: "/",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/home-heroMosaic-b6ff5188e9ff7e19.jpg",
       defaults: [
         vid(
           "https://images.kharis.org/site-images/kp2/d7e2929cd285968f/Choir-video.mp4",
@@ -382,8 +369,6 @@ const KP2: WorkspaceMeta = {
     },
     introPhoto: {
       path: "/",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/home-introPhoto-f3cd49cb982d3de4.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/012b86affad979dd/photography/midweek-joy.webp",
@@ -394,8 +379,6 @@ const KP2: WorkspaceMeta = {
     pastorPhoto: {
       path: "/",
       hash: "pastor",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/home-pastorPhoto-fbc8a53e1425b344.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/51390c9807aba7b8/pastor-david-smiling.jpg",
@@ -406,8 +389,6 @@ const KP2: WorkspaceMeta = {
     testimonyPhotos: {
       path: "/",
       hash: "testimonies",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/home-testimonyPhotos-bb2adb8154802e22.jpg",
       defaults: [
         img("https://images.kharis.org/site-images/kp2/fb9675c9cc674137/testimony-1.jpg"),
         img("https://images.kharis.org/site-images/kp2/2c9fe8d53a5b1d11/testimony-3.jpg"),
@@ -417,8 +398,6 @@ const KP2: WorkspaceMeta = {
     appScreens: {
       path: "/",
       hash: "app",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/home-appScreens-a3a985b875c0fb74.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/main/4275eecdf5e5a12c/app-steps/kharis-app-current-home.png",
@@ -485,8 +464,6 @@ const KP2: WorkspaceMeta = {
   messages: {
     heroBackground: {
       path: "/messages",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/messages-heroBackground-2435e81352660fc2.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/a991d1457f200aa6/pastor-david-at-pulpit.jpg",
@@ -498,8 +475,6 @@ const KP2: WorkspaceMeta = {
   giving: {
     heroStack: {
       path: "/giving",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/giving-heroStack-a6c180c05c9f000a.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/599428aa6430daa3/photography/service-worship.webp",
@@ -516,8 +491,6 @@ const KP2: WorkspaceMeta = {
   contact: {
     letterPhoto: {
       path: "/contact",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/contact-letterPhoto-4a38353e2882eaad.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/bfe5460ad188e880/photography/service-together.webp",
@@ -529,8 +502,6 @@ const KP2: WorkspaceMeta = {
   events: {
     hero: {
       path: "/events",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/events-hero-99b6c3cea45dd78b.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/bc80ccf05c3ca167/photography/service-hall.webp",
@@ -542,8 +513,6 @@ const KP2: WorkspaceMeta = {
   media: {
     hero: {
       path: "/media",
-      guideImage:
-        "https://images.kharis.org/site-media/site-contents/guides/kp2/media-hero-538ecfb5819d178e.jpg",
       defaults: [
         img(
           "https://images.kharis.org/site-images/kp2/be2ab3342be7242c/photography/service-camera.webp",
