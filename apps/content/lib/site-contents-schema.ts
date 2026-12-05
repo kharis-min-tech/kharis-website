@@ -2,6 +2,7 @@ import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import { HERO_SLIDES } from "../../../shared/hero-media";
 import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
 import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
+import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -89,6 +90,28 @@ export type PageDef = {
  * page behind each too, until it turned out nothing had linked to those
  * since 19 November and they were removed.
  */
+/**
+ * One slot per country on the /locations globe.
+ *
+ * Keyed on the country name the branch data carries, because that is what
+ * the globe groups markers by - so the key and the marker are the same
+ * thing, and a country gaining or losing branches cannot shift a picture.
+ *
+ * There is no per-branch slot: the globe groups by country, and a branch
+ * already carries its own photograph from the Branches admin, which is what
+ * its pin shows.
+ */
+const COUNTRY_PHOTO_SECTION: SectionDef = {
+  id: "countryPhotos",
+  label: "Globe country photographs",
+  hint: "One per country, shown on its marker card on the globe.",
+  kind: "fixedList",
+  items: GLOBE_COUNTRY_PHOTOS.map((entry) => ({
+    key: entry.country,
+    label: entry.country,
+  })),
+};
+
 const DEPARTMENTS_SECTION: SectionDef = {
   id: "departments",
   label: "Department photographs",
@@ -305,6 +328,12 @@ export const KHARIS_PAGES: PageDef[] = [
         kind: "single",
       },
     ],
+  },
+  {
+    id: "locations",
+    label: "Locations",
+    hint: "The globe's country markers.",
+    sections: [COUNTRY_PHOTO_SECTION],
   },
   {
     id: "quiz",

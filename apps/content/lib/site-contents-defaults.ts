@@ -2,6 +2,7 @@ import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import { HERO_SLIDES } from "../../../shared/hero-media";
 import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
 import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
+import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
 import type { MediaItem, SiteContentsWorkspace } from "@/lib/site-contents-schema";
 
 export type DefaultMedia = Pick<MediaItem, "kind" | "url" | "posterUrl" | "alt">;
@@ -61,6 +62,14 @@ const HOME_HERO_META = {
 const DEPARTMENTS_META = {
   path: "/life/departments",
   defaults: DEPARTMENT_PAGES.map((department) => img(department.image, department.title)),
+};
+
+/** The globe's country markers, generated from the curated landmarks. */
+const LOCATIONS_META: PageMeta = {
+  countryPhotos: {
+    path: "/locations",
+    defaults: GLOBE_COUNTRY_PHOTOS.map((entry) => img(entry.photo, entry.country)),
+  },
 };
 
 /** The quiz slideshow, generated from the list the page crossfades. */
@@ -259,6 +268,7 @@ const KHARIS: WorkspaceMeta = {
     ...LIFE_TUNNEL_META,
     ...LIFE_GALLERY_META,
   },
+  locations: LOCATIONS_META,
   quiz: QUIZ_META,
   messages: {
     listenPosters: {

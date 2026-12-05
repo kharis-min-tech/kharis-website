@@ -13,6 +13,8 @@ import { kp2BranchUrl } from "@/lib/kp2";
 interface Props {
   items: BranchItem[];
   full: GlobeBranch[];
+  /** Content Studio's photograph per country, for the globe markers. */
+  countryPhotos?: Readonly<Record<string, string>>;
 }
 
 type Origin = { lat: number; lng: number };
@@ -79,7 +81,7 @@ function milesBetween(a: Origin, b: Origin) {
   return 3958.8 * 2 * Math.asin(Math.sqrt(h));
 }
 
-export function LocationsClient({ items, full }: Props) {
+export function LocationsClient({ items, full, countryPhotos }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [origin, setOrigin] = useState<Origin | null>(null);
@@ -353,6 +355,7 @@ export function LocationsClient({ items, full }: Props) {
         <div className="locations-hero__globe">
           <AtomicGlobeBranches
             branches={full}
+            countryPhotos={countryPhotos}
             country={filter === "all" ? "world" : filter}
             focus={activeOrigin}
             hrefFor={(branch) =>

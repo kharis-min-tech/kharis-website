@@ -29,11 +29,13 @@
  * ----------
  * `?moment=<slug>` opens an activity straight away, and the address bar
  * follows whatever is open so a visitor can send somebody the thing they
- * were just looking at. The older `?open=` links into the Fasting and
- * Departments write-ups are untouched and still handled by
- * `LifeExperience`, which is a different sheet with different content.
- * `?open=k-group` no longer opens anything: that write-up has been deleted
- * and K-Group now sends people to contact.
+ * were just looking at.
+ *
+ * The older `?open=` links are all gone now. They opened a separate reader
+ * sheet, and the routes that fed them went one by one: `?open=k-group` when
+ * that write-up was deleted, `?open=departments` when it became a redirect
+ * to /life/departments, and `?open=fasting` with /life/fasting itself. This
+ * sheet is the only one left.
  */
 "use client";
 

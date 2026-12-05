@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
 import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
+import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
 import { sectionDefaults } from "./site-contents-defaults";
 import { pagesForWorkspace, sectionSlotCount, type SectionDef } from "./site-contents-schema";
 
@@ -53,5 +54,31 @@ describe("quiz slideshow", () => {
     expect(section("quiz", "slideshow").maxItems).toBeGreaterThanOrEqual(
       QUIZ_SLIDESHOW_IMAGES.length,
     );
+  });
+});
+
+describe("globe country photographs", () => {
+  it("gives every country a slot, keyed on the name the globe groups by", () => {
+    const def = section("locations", "countryPhotos");
+    expect(def.items?.map((item) => item.key)).toEqual(
+      GLOBE_COUNTRY_PHOTOS.map((entry) => entry.country),
+    );
+  });
+
+  it("defaults to the landmark each marker already shows", () => {
+    expect(sectionDefaults("kharis", "locations", "countryPhotos").map((item) => item.url)).toEqual(
+      GLOBE_COUNTRY_PHOTOS.map((entry) => entry.photo),
+    );
+  });
+
+  /* The key is a country name from the branch data, not a slug. If one is
+     ever spelt differently from what the globe groups by, the slot silently
+     stops reaching its marker - which is the one way this can break. */
+  it("keys on names the branch data actually uses", () => {
+    expect(GLOBE_COUNTRY_PHOTOS.map((entry) => entry.country)).toEqual([
+      "United Kingdom",
+      "Ghana",
+      "Sierra Leone",
+    ]);
   });
 });
