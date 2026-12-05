@@ -103,6 +103,8 @@ export type BranchOption = {
   id: string;
   name: string;
   is_active?: boolean | null;
+  /** Which website the branch belongs to, so a picker can be scoped to it. */
+  workspace?: string | null;
 };
 
 export type WorkspaceScope = WorkspaceId;

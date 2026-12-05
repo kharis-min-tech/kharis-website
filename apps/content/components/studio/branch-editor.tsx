@@ -67,7 +67,7 @@ function freePreviews(previews: DraftPreviews) {
 }
 
 export function BranchEditor() {
-  const { isSuperAdmin, canEditBranch } = useStudioRole();
+  const { isSuperAdmin, canEdit } = useStudioRole();
   const workspace = useWorkspaceId();
   const [rows, setRows] = useState<BranchRow[] | null>(null);
   const [error, setError] = useState("");
@@ -123,8 +123,11 @@ export function BranchEditor() {
   }, []);
 
   const editable = useMemo(
-    () => (rows === null ? null : rows.filter((row) => canEditBranch(row.id))),
-    [rows, canEditBranch],
+    () =>
+      rows === null
+        ? null
+        : rows.filter((row) => canEdit({ branchId: row.id, workspace: row.workspace })),
+    [rows, canEdit],
   );
 
   const countries = useMemo(

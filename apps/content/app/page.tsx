@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Church,
   Inbox,
+  Lock,
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Avatar,
   DateTile,
+  EmptyState,
   IconTile,
   SectionCard,
   SectionLink,
@@ -26,12 +28,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { countRows, listEventSchedule, listRecentMessages } from "@/lib/content-repo";
 import { studioRoleLabel } from "@/lib/studio-api";
 import { dailyVerse, displayName, greeting, timeAgo, upcomingEvents } from "@/lib/studio-dashboard";
-import { useStudioRole } from "@/lib/studio-role";
+import { useStudioRole, type StudioAccess } from "@/lib/studio-role";
 import type { ContactMessage, EventRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
   hrefWithWorkspace,
   isWorkspaceId,
+  workspaceForHref,
   workspacesForRole,
   type StudioWorkspace,
   type WorkspaceId,
@@ -44,6 +47,26 @@ type Pulse = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * How many branches this account can edit.
+ *
+ * A branch admin holds a list of ids. A website admin holds none - they reach
+ * branches through the website - so counting their ids gave zero and made the
+ * card look broken. Theirs is counted per website, the same way RLS scopes it.
+ */
+async function branchCount(access: StudioAccess): Promise<number | null> {
+  if (access.isSuperAdmin) return countRows("branches", {});
+  if (access.role === "branch_admin") return access.branchIds.length;
+  if (access.role !== "workspace_admin") return null;
+  const counts = await Promise.all(
+    access.workspaces.map((workspace) => countRows("branches", { workspace })),
+  );
+  return counts.reduce<number | null>(
+    (total, count) => (total === null || count === null ? null : total + count),
+    0,
+  );
+}
 
 function eventWorkspace(row: EventRow): WorkspaceId {
   if (isWorkspaceId(row.workspace)) return row.workspace;
@@ -61,7 +84,22 @@ function whenLabel(date: Date) {
 
 export default function OverviewPage() {
   const access = useStudioRole();
-  const workspaces = workspacesForRole(access.role, access.workspaces);
+  const workspaces = workspacesForRole(access.role, access.reach);
+
+  /**
+   * Where a section link should point for this account. Null means they can't
+   * open that section anywhere, so the card or action is left out rather than
+   * offered and then bounced back to this page.
+   */
+  const linkTo = useMemo(() => {
+    return (href: string, wanted?: WorkspaceId) => {
+      const workspace = workspaceForHref(access.role, access.reach, href, wanted);
+      return workspace ? hrefWithWorkspace(href, workspace) : null;
+    };
+  }, [access.role, access.reach]);
+
+  const branchesHref = linkTo("/branches", "general");
+  const eventsHome = linkTo("/events", "kharis");
   const [now] = useState(() => new Date());
   const [pulse, setPulse] = useState<Pulse | undefined>(undefined);
   const [events, setEvents] = useState<EventRow[] | null>(null);
@@ -70,9 +108,7 @@ export default function OverviewPage() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      access.isSuperAdmin
-        ? countRows("branches", {})
-        : Promise.resolve<number | null>(access.branchIds.length),
+      branchCount(access),
       // Messages and visitors belong to super admins, so nobody else is asked
       // to wait on a count that would come back empty.
       access.isSuperAdmin
@@ -103,19 +139,24 @@ export default function OverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [access.isSuperAdmin, access.branchIds]);
+  }, [access]);
 
   const schedule = useMemo(() => {
     if (!events) return null;
     const mine = access.isSuperAdmin
       ? events
-      : events.filter((row) => access.canEditBranch(row.branch_id));
+      : events.filter((row) =>
+          access.canEdit({ branchId: row.branch_id, workspace: row.workspace }),
+        );
     return upcomingEvents(mine, now, 50);
   }, [events, access, now]);
 
   const thisMonth = schedule?.filter((item) => item.when.getTime() - now.getTime() < 30 * DAY_MS);
   const verse = dailyVerse(now);
-  const eventsHome = hrefWithWorkspace("/events", "kharis");
+
+  // Nothing granted: say so plainly rather than render an overview of zeroes
+  // linking to pages that bounce straight back here.
+  if (!workspaces.length && !access.isSuperAdmin) return <NoAccess email={access.email} />;
 
   return (
     <div className="space-y-6">
@@ -138,22 +179,26 @@ export default function OverviewPage() {
             : "grid gap-4 sm:grid-cols-2"
         }
       >
-        <StatCard
-          label={access.isSuperAdmin ? "Total branches" : "Your branches"}
-          value={pulse?.branches}
-          hint={access.isSuperAdmin ? "Branches on the websites" : "Branches you can edit"}
-          icon={Church}
-          tone="brand"
-          href={hrefWithWorkspace("/branches", "general")}
-        />
-        <StatCard
-          label="Upcoming events"
-          value={thisMonth === undefined ? undefined : thisMonth.length}
-          hint="In the next 30 days"
-          icon={CalendarDays}
-          tone="success"
-          href={eventsHome}
-        />
+        {branchesHref ? (
+          <StatCard
+            label={access.isSuperAdmin ? "Total branches" : "Your branches"}
+            value={pulse?.branches}
+            hint={access.isSuperAdmin ? "Branches on the websites" : "Branches you can edit"}
+            icon={Church}
+            tone="brand"
+            href={branchesHref}
+          />
+        ) : null}
+        {eventsHome ? (
+          <StatCard
+            label="Upcoming events"
+            value={thisMonth === undefined ? undefined : thisMonth.length}
+            hint="In the next 30 days"
+            icon={CalendarDays}
+            tone="success"
+            href={eventsHome}
+          />
+        ) : null}
         {access.isSuperAdmin ? (
           <>
             <StatCard
@@ -185,7 +230,7 @@ export default function OverviewPage() {
       >
         <SectionCard
           title="Upcoming events"
-          action={<SectionLink href={eventsHome}>View all</SectionLink>}
+          action={eventsHome ? <SectionLink href={eventsHome}>View all</SectionLink> : null}
         >
           {schedule === null ? (
             <RowsSkeleton />
@@ -260,7 +305,7 @@ export default function OverviewPage() {
         ) : null}
 
         <div className="flex flex-col gap-4">
-          <QuickActions workspaces={workspaces} isSuperAdmin={access.isSuperAdmin} />
+          <QuickActions linkTo={linkTo} />
           <figure className="rounded-xl border border-gold-line bg-gradient-to-b from-gold-soft to-card p-5 shadow-card">
             <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-gold">
               <BookOpen className="h-3.5 w-3.5" />
@@ -281,7 +326,11 @@ export default function OverviewPage() {
           <div>
             <h2 className="studio-eyebrow">Workspaces</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Kharis.org, the KP2 path and the mobile app all read from this studio.
+              {access.isSuperAdmin
+                ? "Kharis.org, the KP2 path and the mobile app all read from this studio."
+                : workspaces.length === 1
+                  ? `What you look after on ${workspaces[0]!.name}.`
+                  : "What you look after."}
             </p>
           </div>
         </div>
@@ -292,6 +341,21 @@ export default function OverviewPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * Signed in with nothing granted. The old overview still rendered its cards
+ * and links here, all of which bounced straight back, so it read as broken
+ * rather than as "ask someone for access".
+ */
+function NoAccess({ email }: { email: string }) {
+  return (
+    <EmptyState icon={Lock} title="No access yet">
+      {email ? `${email} is signed in, but ` : "You are signed in, but "}
+      nothing has been assigned to this account. A super admin can give it a branch or a website
+      under Users.
+    </EmptyState>
   );
 }
 
@@ -321,39 +385,30 @@ function RowsSkeleton() {
   );
 }
 
+/**
+ * Each action asks where it should point for this account, and leaves itself
+ * out when the answer is nowhere. The workspace used to be hard-coded, so a
+ * KP2 admin was offered "Add an event" on the Kharis website.
+ */
 function QuickActions({
-  workspaces,
-  isSuperAdmin,
+  linkTo,
 }: {
-  workspaces: StudioWorkspace[];
-  isSuperAdmin: boolean;
+  linkTo: (href: string, wanted?: WorkspaceId) => string | null;
 }) {
-  const allowed = new Set(
-    workspaces.flatMap((workspace) => workspace.nav.map((item) => item.href)),
-  );
-  const actions: { href: string; label: string; icon: LucideIcon }[] = [
-    { href: hrefWithWorkspace("/branches", "general"), label: "Manage branches", icon: Church },
-    {
-      href: hrefWithWorkspace("/events", "kharis"),
-      label: "Add an event",
-      icon: sectionIcon("/events"),
-    },
-    {
-      href: hrefWithWorkspace("/announcements", "kharis"),
-      label: "Post an announcement",
-      icon: sectionIcon("/announcements"),
-    },
-    {
-      href: hrefWithWorkspace("/daily", "app"),
-      label: "Schedule daily reading",
-      icon: sectionIcon("/daily"),
-    },
-    {
-      href: hrefWithWorkspace("/users", "general"),
-      label: "Invite a user with a role",
-      icon: sectionIcon("/users"),
-    },
-  ].filter((action) => isSuperAdmin || allowed.has(action.href.split("?")[0]!));
+  const actions = (
+    [
+      { section: "/branches", wanted: "general", label: "Manage branches", icon: Church },
+      { section: "/events", wanted: "kharis", label: "Add an event" },
+      { section: "/announcements", wanted: "kharis", label: "Post an announcement" },
+      { section: "/daily", wanted: "app", label: "Schedule daily reading" },
+      { section: "/users", wanted: "general", label: "Invite a user with a role" },
+    ] as { section: string; wanted: WorkspaceId; label: string; icon?: LucideIcon }[]
+  ).flatMap(({ section, wanted, label, icon }) => {
+    const href = linkTo(section, wanted);
+    return href ? [{ href, label, icon: icon ?? sectionIcon(section) }] : [];
+  });
+
+  if (!actions.length) return null;
 
   return (
     <SectionCard title="Quick actions">

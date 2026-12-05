@@ -77,7 +77,7 @@ A branch admin is given a list of branches when they are invited. Everything the
 - Open Site contents, Announcements, Testimonies, Department Videos, Documents, any Mobile App daily content, Live, or Users
 
 ::: tip Each workspace shrinks to fit
-For a branch admin, every workspace shows only Branches and Events, whichever of those that workspace has. A workspace with none of them left is hidden, and **General** is never shown — it holds the shared content and the studio accounts.
+For a branch admin, a workspace shows only Branches and Events, whichever of those that workspace has. Only the websites their own branches sit on are listed: someone who looks after a Kharis branch is not shown the KP2 website, where every list would be empty. A workspace with nothing left is hidden, and **General** is never shown — it holds the shared content and the studio accounts.
 :::
 
 ---

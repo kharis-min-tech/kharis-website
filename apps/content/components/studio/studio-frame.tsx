@@ -10,12 +10,43 @@ import { GraceChat } from "@/components/studio/grace-chat";
 import { Mark } from "@/components/studio/mark";
 import { SignIn } from "@/components/studio/sign-in";
 import { Button } from "@/components/ui/button";
+import { listBranchOptions } from "@/lib/branches-repo";
 import { getStudioMe, type StudioMe } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { StudioRoleProvider, studioAccess } from "@/lib/studio-role";
 import { getSupabase } from "@/lib/supabase";
 
 const PUBLIC_PATHS = ["/cookies", "/set-password"];
+
+/**
+ * The websites a branch admin's branches belong to.
+ *
+ * The account itself only carries branch ids, and a branch's website lives on
+ * the branch row - so without this a branch admin saw every website in the
+ * sidebar, each one listing nothing they could edit. Read once when the
+ * session starts, not per page.
+ *
+ * Nobody else needs it: a website admin carries their websites already, and a
+ * super admin reaches all of them.
+ */
+async function branchWorkspacesFor(me: StudioMe): Promise<string[]> {
+  if (me.role !== "branch_admin" || !me.branchIds.length) return [];
+  try {
+    const mine = new Set(me.branchIds);
+    const rows = await listBranchOptions();
+    return [
+      ...new Set(
+        rows
+          .filter((row) => mine.has(row.id))
+          .map((row) => row.workspace)
+          .filter((workspace): workspace is string => Boolean(workspace)),
+      ),
+    ];
+  } catch {
+    // A failed read must not lock them out of their own branches.
+    return [];
+  }
+}
 
 /** Top-level app routes that exist under app/. Unknown paths render the 404 screen. */
 const APP_TOP_LEVEL = new Set([
@@ -88,7 +119,11 @@ export function StudioFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<"loading" | "anon" | "authed">("loading");
-  const [account, setAccount] = useState<{ userId: string; me: StudioMe } | null>(null);
+  const [account, setAccount] = useState<{
+    userId: string;
+    me: StudioMe;
+    branchWorkspaces: string[];
+  } | null>(null);
   const [accountError, setAccountError] = useState<{ userId: string; message: string } | null>(
     null,
   );
@@ -122,10 +157,10 @@ export function StudioFrame({ children }: { children: React.ReactNode }) {
     if (!userId) return;
     let active = true;
     getStudioMe()
-      .then((me) => {
+      .then(async (me) => {
         if (!active) return;
         setAccountError(null);
-        setAccount({ userId, me });
+        setAccount({ userId, me, branchWorkspaces: await branchWorkspacesFor(me) });
       })
       .catch((caught) => {
         if (!active) return;
@@ -141,12 +176,21 @@ export function StudioFrame({ children }: { children: React.ReactNode }) {
   }, [userId, attempt]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
-  const me = account?.userId === userId ? account.me : null;
+  const mine = account?.userId === userId ? account : null;
+  const me = mine?.me ?? null;
   const meError = accountError?.userId === userId ? accountError.message : "";
   const signedInEmail = user?.email ?? "";
   const access = useMemo(
-    () => studioAccess(me && { ...me, email: me.email || signedInEmail }, reload),
-    [me, signedInEmail, reload],
+    () =>
+      studioAccess(
+        me && {
+          ...me,
+          email: me.email || signedInEmail,
+          branchWorkspaces: mine?.branchWorkspaces ?? [],
+        },
+        reload,
+      ),
+    [me, mine, signedInEmail, reload],
   );
 
   if (PUBLIC_PATHS.includes(pathname)) return children;

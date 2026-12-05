@@ -105,7 +105,7 @@ function fromRow(row: EventRow): EventDraft {
 
 export function EventManager() {
   const workspace = useWorkspaceId();
-  const { isSuperAdmin, canEditBranch } = useStudioRole();
+  const { isSuperAdmin, canEdit } = useStudioRole();
   const [rows, setRows] = useState<EventRow[] | null>(null);
   const [branches, setBranches] = useState<BranchOption[]>([]);
   const [error, setError] = useState("");
@@ -140,19 +140,22 @@ export function EventManager() {
   }, [workspace, saving]);
 
   const branchChoices = useMemo(
-    () => branches.filter((branch) => canEditBranch(branch.id)),
-    [branches, canEditBranch],
+    () =>
+      branches.filter((branch) => canEdit({ branchId: branch.id, workspace: branch.workspace })),
+    [branches, canEdit],
   );
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!rows) return [];
-    const editable = isSuperAdmin ? rows : rows.filter((row) => canEditBranch(row.branch_id));
+    const editable = isSuperAdmin
+      ? rows
+      : rows.filter((row) => canEdit({ branchId: row.branch_id, workspace: row.workspace }));
     if (!needle) return editable;
     return editable.filter((row) =>
       `${row.title} ${row.location ?? ""} ${row.branch_name ?? ""}`.toLowerCase().includes(needle),
     );
-  }, [query, rows, isSuperAdmin, canEditBranch]);
+  }, [query, rows, isSuperAdmin, canEdit]);
 
   const issues = useMemo(
     () => (draft ? checkEvent(draft, { requireBranch: !isSuperAdmin }) : []),
@@ -204,7 +207,7 @@ export function EventManager() {
       toast.error(firstError.message);
       return;
     }
-    if (!isSuperAdmin && !canEditBranch(draft.branchId)) {
+    if (!isSuperAdmin && !canEdit({ branchId: draft.branchId, workspace })) {
       toast.error("Choose one of your branches.");
       return;
     }
