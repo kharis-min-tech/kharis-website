@@ -6,18 +6,20 @@ The overview is the first thing you see after signing in. It gives you an at-a-g
 
 ## The greeting
 
-Today's date, a greeting for the time of day, and your first name, taken from your email address. The badge underneath shows your role: **Super admin** or **Branch admin**. It is display only and gates nothing.
+Today's date, a greeting for the time of day, and your first name, taken from your email address. The badge underneath shows your role: **Super admin**, **Website admin** or **Branch admin**. It is display only and gates nothing.
 
 ## The counts
 
-Four cards across the top. Each one is a link to the page where you would act on it.
+Four cards across the top for a super admin, two for everyone else. Each one is a link to the page where you would act on it.
 
-| Card            | Super admin sees                  | Branch admin sees                        |
-| --------------- | --------------------------------- | ---------------------------------------- |
-| Total branches  | Every branch on the websites      | **Your branches**: the ones you can edit |
-| Upcoming events | Events in the next 30 days        | The same, for your branches only         |
-| Visitors        | Everyone who planned a visit      | Visitors to your branches                |
-| New messages    | Unread messages across every site | Unread messages to your branches         |
+| Card            | Super admin sees                  | Website admin sees             | Branch admin sees                        |
+| --------------- | --------------------------------- | ------------------------------ | ---------------------------------------- |
+| Total branches  | Every branch on the websites      | Branches on the sites they run | **Your branches**: the ones you can edit |
+| Upcoming events | Events in the next 30 days        | The same, for their sites      | The same, for your branches only         |
+| Visitors        | Everyone who planned a visit      | —                              | —                                        |
+| New messages    | Unread messages across every site | —                              | —                                        |
+
+Visitors and New messages are super admin cards. Nobody else sees them, or the **Recent messages** panel below, because that information stays with super admins.
 
 When there are no new messages, the last card says **Inbox is clear**.
 

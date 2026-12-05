@@ -1,14 +1,28 @@
 import { getSupabase } from "./supabase";
 
-export const STUDIO_ROLES = ["none", "branch_admin", "super_admin"] as const;
+export const STUDIO_ROLES = ["none", "branch_admin", "workspace_admin", "super_admin"] as const;
 
 export type StudioRole = (typeof STUDIO_ROLES)[number];
+
+/**
+ * Websites a workspace admin can be granted. "general" is absent on purpose:
+ * it holds the shared content and the studio accounts, so it stays with super
+ * admins. The API refuses it too, in studio.rules.js.
+ */
+export const GRANTABLE_WORKSPACES = ["app", "kharis", "kp2"] as const;
+
+export type GrantableWorkspace = (typeof GRANTABLE_WORKSPACES)[number];
+
+export function isGrantableWorkspace(value: unknown): value is GrantableWorkspace {
+  return GRANTABLE_WORKSPACES.includes(value as GrantableWorkspace);
+}
 
 export type StudioMe = {
   id: string;
   email: string;
   role: StudioRole;
   branchIds: string[];
+  workspaces: GrantableWorkspace[];
 };
 
 export type StudioUser = StudioMe & {
@@ -22,8 +36,15 @@ export function isStudioRole(value: unknown): value is StudioRole {
 
 export function studioRoleLabel(role: StudioRole) {
   if (role === "super_admin") return "Super admin";
+  if (role === "workspace_admin") return "Website admin";
   if (role === "branch_admin") return "Branch admin";
   return "No access";
+}
+
+export function workspaceLabel(workspace: GrantableWorkspace) {
+  if (workspace === "kharis") return "Kharis Website";
+  if (workspace === "kp2") return "KP2 Website";
+  return "Mobile App";
 }
 
 /** The Kharis backend origin, without /v1 or a trailing slash. */
@@ -96,6 +117,7 @@ function asMe(value: unknown): StudioMe {
     branchIds: Array.isArray(row.branchIds)
       ? row.branchIds.filter((id): id is string => typeof id === "string")
       : [],
+    workspaces: Array.isArray(row.workspaces) ? row.workspaces.filter(isGrantableWorkspace) : [],
   };
 }
 
@@ -125,13 +147,14 @@ export async function inviteStudioUser(input: {
   email: string;
   role: StudioRole;
   branchIds: string[];
+  workspaces: GrantableWorkspace[];
 }) {
   await studioRequest("/v1/studio/users", { method: "POST", body: input });
 }
 
 export async function updateStudioUser(
   id: string,
-  patch: { role?: StudioRole; branchIds?: string[] },
+  patch: { role?: StudioRole; branchIds?: string[]; workspaces?: GrantableWorkspace[] },
 ) {
   await studioRequest(`/v1/studio/users/${encodeURIComponent(id)}`, {
     method: "PATCH",

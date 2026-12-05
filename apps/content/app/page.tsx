@@ -61,7 +61,7 @@ function whenLabel(date: Date) {
 
 export default function OverviewPage() {
   const access = useStudioRole();
-  const workspaces = workspacesForRole(access.role);
+  const workspaces = workspacesForRole(access.role, access.workspaces);
   const [now] = useState(() => new Date());
   const [pulse, setPulse] = useState<Pulse | undefined>(undefined);
   const [events, setEvents] = useState<EventRow[] | null>(null);
@@ -73,8 +73,12 @@ export default function OverviewPage() {
       access.isSuperAdmin
         ? countRows("branches", {})
         : Promise.resolve<number | null>(access.branchIds.length),
-      countRows("contact_messages", { status: "new" }),
-      countRows("visitors", {}),
+      // Messages and visitors belong to super admins, so nobody else is asked
+      // to wait on a count that would come back empty.
+      access.isSuperAdmin
+        ? countRows("contact_messages", { status: "new" })
+        : Promise.resolve<number | null>(null),
+      access.isSuperAdmin ? countRows("visitors", {}) : Promise.resolve<number | null>(null),
     ]).then(([branches, newMessages, visitors]) => {
       if (!cancelled) setPulse({ branches, newMessages, visitors });
     });
@@ -85,13 +89,17 @@ export default function OverviewPage() {
       .catch(() => {
         if (!cancelled) setEvents([]);
       });
-    listRecentMessages()
-      .then((rows) => {
-        if (!cancelled) setMessages(rows);
-      })
-      .catch(() => {
-        if (!cancelled) setMessages([]);
-      });
+    if (access.isSuperAdmin) {
+      listRecentMessages()
+        .then((rows) => {
+          if (!cancelled) setMessages(rows);
+        })
+        .catch(() => {
+          if (!cancelled) setMessages([]);
+        });
+    } else {
+      setMessages([]);
+    }
     return () => {
       cancelled = true;
     };
@@ -123,7 +131,13 @@ export default function OverviewPage() {
         </div>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div
+        className={
+          access.isSuperAdmin
+            ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            : "grid gap-4 sm:grid-cols-2"
+        }
+      >
         <StatCard
           label={access.isSuperAdmin ? "Total branches" : "Your branches"}
           value={pulse?.branches}
@@ -140,25 +154,35 @@ export default function OverviewPage() {
           tone="success"
           href={eventsHome}
         />
-        <StatCard
-          label="Visitors"
-          value={pulse?.visitors}
-          hint="Planned a visit"
-          icon={UserPlus}
-          tone="gold"
-          href={hrefWithWorkspace("/visitors", "general")}
-        />
-        <StatCard
-          label="New messages"
-          value={pulse?.newMessages}
-          hint={pulse?.newMessages ? "Waiting for a reply" : "Inbox is clear"}
-          icon={Inbox}
-          tone="danger"
-          href={hrefWithWorkspace("/messages", "general")}
-        />
+        {access.isSuperAdmin ? (
+          <>
+            <StatCard
+              label="Visitors"
+              value={pulse?.visitors}
+              hint="Planned a visit"
+              icon={UserPlus}
+              tone="gold"
+              href={hrefWithWorkspace("/visitors", "general")}
+            />
+            <StatCard
+              label="New messages"
+              value={pulse?.newMessages}
+              hint={pulse?.newMessages ? "Waiting for a reply" : "Inbox is clear"}
+              icon={Inbox}
+              tone="danger"
+              href={hrefWithWorkspace("/messages", "general")}
+            />
+          </>
+        ) : null}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_18rem]">
+      <div
+        className={
+          access.isSuperAdmin
+            ? "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_18rem]"
+            : "grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]"
+        }
+      >
         <SectionCard
           title="Upcoming events"
           action={<SectionLink href={eventsHome}>View all</SectionLink>}
@@ -192,48 +216,48 @@ export default function OverviewPage() {
           )}
         </SectionCard>
 
-        <SectionCard
-          title="Recent messages"
-          action={
-            <SectionLink href={hrefWithWorkspace("/messages", "general")}>View all</SectionLink>
-          }
-        >
-          {messages === null ? (
-            <RowsSkeleton />
-          ) : messages.length === 0 ? (
-            <Quiet>
-              {access.isSuperAdmin ? "No messages yet." : "No messages for your branches yet."}
-            </Quiet>
-          ) : (
-            <ul className="divide-y divide-border">
-              {messages.map((row) => {
-                const name = `${row.first_name} ${row.last_name}`.trim() || row.email;
-                return (
-                  <li key={row.id}>
-                    <Link
-                      href={hrefWithWorkspace("/messages", messageWorkspace(row))}
-                      className="flex items-center gap-3.5 px-5 py-3 transition-colors hover:bg-accent"
-                    >
-                      <Avatar label={initialsOf(name)} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {row.topic || row.message}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        <span className="text-[11px] text-muted-foreground">
-                          {timeAgo(row.created_at, now)}
-                        </span>
-                        {row.status === "new" ? <Badge tone="gold">New</Badge> : null}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </SectionCard>
+        {access.isSuperAdmin ? (
+          <SectionCard
+            title="Recent messages"
+            action={
+              <SectionLink href={hrefWithWorkspace("/messages", "general")}>View all</SectionLink>
+            }
+          >
+            {messages === null ? (
+              <RowsSkeleton />
+            ) : messages.length === 0 ? (
+              <Quiet>No messages yet.</Quiet>
+            ) : (
+              <ul className="divide-y divide-border">
+                {messages.map((row) => {
+                  const name = `${row.first_name} ${row.last_name}`.trim() || row.email;
+                  return (
+                    <li key={row.id}>
+                      <Link
+                        href={hrefWithWorkspace("/messages", messageWorkspace(row))}
+                        className="flex items-center gap-3.5 px-5 py-3 transition-colors hover:bg-accent"
+                      >
+                        <Avatar label={initialsOf(name)} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold">{name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {row.topic || row.message}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <span className="text-[11px] text-muted-foreground">
+                            {timeAgo(row.created_at, now)}
+                          </span>
+                          {row.status === "new" ? <Badge tone="gold">New</Badge> : null}
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </SectionCard>
+        ) : null}
 
         <div className="flex flex-col gap-4">
           <QuickActions workspaces={workspaces} isSuperAdmin={access.isSuperAdmin} />

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { studioUserFromRequest } from "@/lib/studio-auth";
 
 type GeoResult = {
   label: string;
@@ -57,6 +58,22 @@ function rejected(status: string | undefined) {
 }
 
 export async function GET(request: Request) {
+  /*
+   * Every call here spends a Google Places/Geocoding quota on our own billable
+   * key, so the route is not open to the internet. Only the studio's venue
+   * editor uses it, and only a signed-in account can reach that.
+   *
+   * The public sites have their own /api/geocode for the locations search,
+   * which is unauthenticated by necessity. This one has no such excuse.
+   */
+  const studio = await studioUserFromRequest(request);
+  if (!studio) {
+    return NextResponse.json(
+      { results: [], error: "Sign in again to search for an address." },
+      { status: 401 },
+    );
+  }
+
   const key = process.env.GOOGLE_MAPS_API_KEY;
   if (!key) {
     return NextResponse.json(

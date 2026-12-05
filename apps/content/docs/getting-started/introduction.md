@@ -4,10 +4,13 @@ Welcome to the Content Studio documentation. This guide covers everything you ne
 
 ## Who is this for?
 
-What you see in Content Studio follows from the role on your account. There are only two, and every page in this documentation is written with them in mind:
+What you see in Content Studio follows from the role on your account. There are three that grant anything, and every page in this documentation is written with them in mind:
 
 - **Super admins**: Edit everything in every workspace, and invite or remove studio users.
-- **Branch admins**: Edit the branches they have been given, plus those branches' events, messages, and visitors.
+- **Website admins**: Run the websites they have been given — site contents, events, announcements, and the branches belonging to them.
+- **Branch admins**: Edit the branches they have been given, and those branches' events.
+
+Messages, planned visits and quiz results stay with super admins, because they hold what the public typed into a form.
 
 [Roles & Permissions](/getting-started/roles-permissions) explains exactly where each role's edges are.
 

@@ -33,9 +33,9 @@ Press **New** to record someone who told you in person, or click a card to corre
 | Name    | Required                                                   |
 | Email   |                                                            |
 | Phone   |                                                            |
-| Branch  | A list of real branches. Branch admins see their own only  |
+| Branch  | A list of real branches                                    |
 | Message | Keep the `Site:` and `May contact:` lines if they're there |
 
 ## Who can see visitors
 
-Super admins see every visitor. Branch admins see visitors to their branches. Visitors are personal data: only open this page when you need to, and delete records that are no longer needed.
+Super admins only. Website admins and branch admins do not see this page. Visitors are personal data: only open this page when you need to, and delete records that are no longer needed. The branch is emailed each planned visit as it comes in, so they know to expect someone without this page.

@@ -46,6 +46,8 @@ The studio doesn't send email itself. **Reply** opens a new message in your usua
 
 Inside a workspace, **Messages** in the sidebar shows how many new messages that workspace has. The **New messages** card on the [Overview](/studio/overview) shows the total across every inbox you can see.
 
-## Branch admins
+## Who can open Messages
 
-Branch admins see messages sent to their branches only. If nothing has come in yet, the inbox says so. See [Working the Inbox](/guides/working-the-inbox) for a routine that keeps it clear.
+Super admins only. Website admins and branch admins do not see this page, and the database refuses them the rows as well.
+
+Branches are still told about their own enquiries: every submission is emailed to the branch's inbox as it arrives. This page is the record, not the notification. See [Working the Inbox](/guides/working-the-inbox) for a routine that keeps it clear.

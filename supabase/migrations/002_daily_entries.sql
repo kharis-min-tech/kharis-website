@@ -25,13 +25,12 @@ create policy "Public can read daily entries"
   to anon, authenticated
   using (true);
 
-drop policy if exists "Authenticated can write daily entries" on public.daily_entries;
-create policy "Authenticated can write daily entries"
-  on public.daily_entries
-  for all
-  to authenticated
-  using (true)
-  with check (true);
+-- Writes are NOT defined here. This file once created an "Authenticated can
+-- write daily entries" policy with using (true), which let any signed-in
+-- account -- including one with no role granted -- rewrite the mobile app's
+-- daily content. Live policy replaced it with is_super_admin(), and
+-- 007_studio_workspace_rbac.sql is now the authoritative definition. It also
+-- drops the old policy name, so re-running this file cannot bring it back.
 
 grant select on public.daily_entries to anon, authenticated;
 grant insert, update, delete on public.daily_entries to authenticated;

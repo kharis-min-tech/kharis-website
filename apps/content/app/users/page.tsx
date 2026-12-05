@@ -2,6 +2,7 @@
 
 import {
   Church,
+  Globe,
   Hourglass,
   KeyRound,
   Pencil,
@@ -41,19 +42,32 @@ import {
   type StudioRole,
   type StudioUser,
 } from "@/lib/studio-api";
+import { GRANTABLE_WORKSPACES, workspaceLabel, type GrantableWorkspace } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { useStudioRole } from "@/lib/studio-role";
 import type { BranchOption } from "@/lib/types";
 import { formatWhen } from "@/lib/utils";
 
-type Draft = { email: string; role: StudioRole; branchIds: string[] };
+type Draft = {
+  email: string;
+  role: StudioRole;
+  branchIds: string[];
+  workspaces: GrantableWorkspace[];
+};
 
-const ROLE_TONES = { super_admin: "default", branch_admin: "success", none: "gold" } as const;
+const ROLE_TONES = {
+  super_admin: "default",
+  workspace_admin: "accent",
+  branch_admin: "success",
+  none: "gold",
+} as const;
 
 const ROLE_HINTS: Record<StudioRole, string> = {
   super_admin: "Can edit everything in the studio and manage users. Covers every branch.",
+  workspace_admin:
+    "Runs the websites you tick below: their site contents, events, announcements and branches. Cannot read messages, visitors or testimonies.",
   branch_admin:
-    "Can edit only the branches you assign below, plus those branches' events, messages and visitors.",
+    "Can edit only the branches you assign below, and those branches' events. Cannot read messages or visitors.",
   none: "Cannot use Content Studio until a super admin gives them a role.",
 };
 
@@ -111,6 +125,9 @@ export default function UsersPage() {
   const branchesOf = useCallback(
     (user: StudioUser) => {
       if (user.role === "super_admin") return "All branches";
+      if (user.role === "workspace_admin") {
+        return user.workspaces.length ? user.workspaces.map(workspaceLabel).join(", ") : "-";
+      }
       if (user.role === "none" || !user.branchIds.length) return "-";
       return user.branchIds.map((id) => branchNames.get(id) ?? "Removed branch").join(", ");
     },
@@ -131,13 +148,18 @@ export default function UsersPage() {
   if (!isSuperAdmin) return null;
 
   function openInvite() {
-    setEditing({ draft: { email: "", role: "branch_admin", branchIds: [] } });
+    setEditing({ draft: { email: "", role: "branch_admin", branchIds: [], workspaces: [] } });
   }
 
   function openEdit(user: StudioUser) {
     setEditing({
       user,
-      draft: { email: user.email, role: user.role, branchIds: [...user.branchIds] },
+      draft: {
+        email: user.email,
+        role: user.role,
+        branchIds: [...user.branchIds],
+        workspaces: [...user.workspaces],
+      },
     });
   }
 
@@ -160,21 +182,33 @@ export default function UsersPage() {
       toast.error("Choose at least one branch for a branch admin.");
       return;
     }
+    if (draft.role === "workspace_admin" && !draft.workspaces.length) {
+      toast.error("Choose at least one website for a website admin.");
+      return;
+    }
     const branchIds = draft.role === "branch_admin" ? draft.branchIds : [];
+    const workspaces = draft.role === "workspace_admin" ? draft.workspaces : [];
     setSaving(true);
     try {
       if (user) {
-        const changes: { role?: StudioRole; branchIds?: string[] } = {};
+        const changes: {
+          role?: StudioRole;
+          branchIds?: string[];
+          workspaces?: GrantableWorkspace[];
+        } = {};
         if (draft.role !== user.role) changes.role = draft.role;
         if (draft.role === "branch_admin" && !sameIds(branchIds, user.branchIds)) {
           changes.branchIds = branchIds;
         }
-        if (changes.role || changes.branchIds) {
+        if (draft.role === "workspace_admin" && !sameIds(workspaces, user.workspaces)) {
+          changes.workspaces = workspaces;
+        }
+        if (changes.role || changes.branchIds || changes.workspaces) {
           await updateStudioUser(user.id, changes);
           toast.success("Saved");
         }
       } else {
-        await inviteStudioUser({ email, role: draft.role, branchIds });
+        await inviteStudioUser({ email, role: draft.role, branchIds, workspaces });
         toast.success(`Invite sent to ${email}`);
       }
       setEditing(null);
@@ -219,7 +253,7 @@ export default function UsersPage() {
       <PageHeader
         icon={<IconTile icon={UserCog} className="h-12 w-12 rounded-2xl" />}
         title="Users"
-        description="Invite people with their role in one step. For branch admins, choose which branches they can edit. Password resets are sent by email."
+        description="Invite people with their role in one step. Website admins run the sites you tick; branch admins look after the branches you assign. Password resets are sent by email."
         action={
           <Button onClick={openInvite}>
             <UserPlus className="h-4 w-4" />
@@ -228,11 +262,17 @@ export default function UsersPage() {
         }
       />
       {users && !error && users.length ? (
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Super admins"
             value={users.filter((user) => user.role === "super_admin").length}
             icon={ShieldCheck}
+            tone="brand"
+          />
+          <StatCard
+            label="Website admins"
+            value={users.filter((user) => user.role === "workspace_admin").length}
+            icon={Globe}
             tone="brand"
           />
           <StatCard
@@ -339,13 +379,14 @@ export default function UsersPage() {
           <form className="space-y-4" onSubmit={onSave}>
             {editing.user ? (
               <p className="text-sm text-muted-foreground">
-                Change their role, or the branches a branch admin can edit. They pick this up the
-                next time they open the studio.
+                Change their role, the websites a website admin runs, or the branches a branch admin
+                can edit. They pick this up the next time they open the studio.
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Set their email, role, and (if they are a branch admin) which branches they look
-                after. Access is assigned with the invite; you do not need a second step.
+                Set their email, role, and what it reaches: websites for a website admin, branches
+                for a branch admin. Access is assigned with the invite; you do not need a second
+                step.
               </p>
             )}
             {editing.user ? null : (
@@ -373,6 +414,8 @@ export default function UsersPage() {
                   patch({
                     role: event.target.value as StudioRole,
                     branchIds: event.target.value === "branch_admin" ? editing.draft.branchIds : [],
+                    workspaces:
+                      event.target.value === "workspace_admin" ? editing.draft.workspaces : [],
                   })
                 }
               >
@@ -391,6 +434,12 @@ export default function UsersPage() {
                 onChange={(branchIds) => patch({ branchIds })}
               />
             ) : null}
+            {editing.draft.role === "workspace_admin" ? (
+              <WorkspacePicker
+                value={editing.draft.workspaces}
+                onChange={(workspaces) => patch({ workspaces })}
+              />
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={saving}>
                 {saving ? "Saving…" : editing.user ? "Save" : "Send invite"}
@@ -403,6 +452,47 @@ export default function UsersPage() {
         </Panel>
       ) : null}
     </div>
+  );
+}
+
+function WorkspacePicker({
+  value,
+  onChange,
+}: {
+  value: GrantableWorkspace[];
+  onChange: (value: GrantableWorkspace[]) => void;
+}) {
+  function toggle(id: GrantableWorkspace, checked: boolean) {
+    onChange(checked ? [...value, id] : value.filter((item) => item !== id));
+  }
+
+  return (
+    <fieldset>
+      <legend className="mb-1.5 block text-[13px] font-medium text-foreground/85">
+        Websites they run
+      </legend>
+      <div className="space-y-1 rounded-lg border border-border p-2">
+        {GRANTABLE_WORKSPACES.map((workspace) => (
+          <label
+            key={workspace}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+          >
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[var(--primary)]"
+              checked={value.includes(workspace)}
+              onChange={(event) => toggle(workspace, event.target.checked)}
+            />
+            {workspaceLabel(workspace)}
+          </label>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {value.length
+          ? `${value.length} website${value.length === 1 ? "" : "s"} assigned.`
+          : "Tick at least one website this admin runs."}
+      </p>
+    </fieldset>
   );
 }
 

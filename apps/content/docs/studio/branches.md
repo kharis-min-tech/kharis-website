@@ -1,6 +1,6 @@
 # Branches
 
-The Branches page holds every Kharis branch. It is the source for the branch pages on kharis.org, the KP2 locations, and the branch list in the app. Super admins see every branch. Branch admins see the branches they've been given.
+The Branches page holds every Kharis branch. It is the source for the branch pages on kharis.org, the KP2 locations, and the branch list in the app. Super admins see every branch. Website admins see the branches belonging to the sites they run. Branch admins see the branches they've been given.
 
 <Screenshot name="branches" alt="Branches page showing a card for each branch with its hero photo and an Active badge" />
 
@@ -77,7 +77,7 @@ You can choose photos for a branch that hasn't been saved yet. They're held unti
 
 Open the branch and press **Deactivate branch** (super admins only). The studio asks first. Deactivating hides the branch from the websites and app, but keeps its venues, services, photos, events, and messages. Open it from the **Inactive** tab and press **Reinstate branch** to bring it back.
 
-Branch admins can't deactivate or reinstate a branch, or create a new one. They edit the branches they've been given.
+Branch admins can't deactivate or reinstate a branch, or create a new one. They edit the branches they've been given. Website admins can create a branch on a site they run, but only a super admin can deactivate or reinstate one.
 
 ## If part of a save fails
 

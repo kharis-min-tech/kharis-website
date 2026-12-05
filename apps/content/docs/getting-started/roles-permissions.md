@@ -1,19 +1,21 @@
 # Roles & Permissions
 
-What you can see and do in Content Studio is decided by the **role** on your account. There are two. There is no role switcher, and nothing to choose after signing in. A super admin sets your role when they invite you (and, for branch admins, which branches you look after). The role takes effect the next time the studio checks your access.
+What you can see and do in Content Studio is decided by the **role** on your account. There are three that grant anything, and one that grants nothing. There is no role switcher, and nothing to choose after signing in. A super admin sets your role when they invite you, along with the websites or branches it covers. The role takes effect the next time the studio checks your access.
 
 ## The one thing to understand first
 
-The studio hides what your role cannot use, and it also refuses access behind the scenes. A branch admin who typed the address of another branch's page would still see nothing.
+The studio hides what your role cannot use, and the database refuses it as well. Someone who typed the address of a page their role cannot use would be sent back, and a save that slipped through would still be rejected underneath.
 
 That is also why a failed access check never falls back to full access. If the studio can't confirm your role, it shows you nothing.
 
-## The two roles
+## The roles
 
-| Role         | What it means                          | Reach                                                |
-| ------------ | -------------------------------------- | ---------------------------------------------------- |
-| Super admin  | Runs the studio                        | Every workspace, every branch, and studio users      |
-| Branch admin | Looks after one or more named branches | Those branches, and their events, messages, visitors |
+| Role          | What it means                          | Reach                                                          |
+| ------------- | -------------------------------------- | -------------------------------------------------------------- |
+| Super admin   | Runs the studio                        | Every workspace, every branch, and studio users                |
+| Website admin | Runs one or more of the websites       | Those websites: site contents, events, announcements, branches |
+| Branch admin  | Looks after one or more named branches | Those branches and their events                                |
+| No access     | Signed in, nothing granted yet         | Nothing                                                        |
 
 ---
 
@@ -23,13 +25,37 @@ That is also why a failed access check never falls back to full access. If the s
 
 - Open every workspace and every section
 - Create, edit, deactivate, and reinstate any branch
-- Add events with no branch, for all branches
-- Read and manage every message and visitor
-- Edit testimonies, announcements, department videos, documents, and all app content
-- Invite users, change roles and branches, send password resets, and delete accounts
+- Add events with no branch, for all branches at once
+- Read and manage every message, visitor and quiz result
+- Edit testimonies, department videos, documents, plans, the live stream, and all app content
+- Invite users, change roles, send password resets, and delete accounts
 
 ::: warning Keep at least two super admins
 Super admins are the only people who can change roles. If the only super admin loses access, nobody inside the studio can give it back.
+:::
+
+---
+
+## Website admin
+
+A website admin is given one or more websites when they are invited: **Kharis Website**, **KP2 Website**, or **Mobile App**. Everything they see is narrowed to those.
+
+**Can do, for each website they run:**
+
+- Edit its **Site contents** — the words and pictures on its pages
+- Add and edit its **Events**, and its **Announcements**
+- Edit the **Branches** that belong to it: details, pastor, contact, photos, video, venues, service times, and gallery
+- For the Mobile App: **Daily Reading** and **Daily Message**
+
+**Cannot do:**
+
+- Open another website's workspace, even by typing its address
+- Read messages, visitors or quiz results — those hold what the public typed into a form, and stay with super admins
+- Open Testimonies, Department Videos, Documents, Plans, Daily Prayers, Live, or Users
+- Edit an event that has no branch and spans more than one site
+
+::: tip Why messages are not included
+Contact messages, planned visits and quiz results carry people's names, email addresses and phone numbers. Keeping them in one place, with the people who run the whole project, means there is one rule to get right rather than one per website.
 :::
 
 ---
@@ -38,28 +64,32 @@ Super admins are the only people who can change roles. If the only super admin l
 
 A branch admin is given a list of branches when they are invited. Everything they see is narrowed to those branches.
 
-<Screenshot name="overview-branch-admin" alt="The overview for a branch admin, showing only the General, Mobile App, Kharis Website and KP2 Website sections they can use" />
-
 **Can do:**
 
 - Edit their branches: details, pastor, contact, photos, video, venues, service times, and gallery
 - Add and edit events for their branches, and choose which sites show them
-- Read, mark, archive, and delete messages sent to their branches
-- View and edit visitors who planned a visit to their branches
 
 **Cannot do:**
 
 - Create a new branch, or deactivate and reinstate one
 - Add an event without a branch
-- Open Announcements, Testimonies, Department Videos, Documents, any Mobile App daily content, Live, or Users
-- See another branch's events, messages, or visitors
+- Read messages or visitors, including those sent to their own branch
+- Open Site contents, Announcements, Testimonies, Department Videos, Documents, any Mobile App daily content, Live, or Users
 
 ::: tip Each workspace shrinks to fit
-For a branch admin, every workspace shows only Branches, Events, Messages, and Visitors, whichever of those that workspace has. A workspace with none of them left is hidden.
+For a branch admin, every workspace shows only Branches and Events, whichever of those that workspace has. A workspace with none of them left is hidden, and **General** is never shown — it holds the shared content and the studio accounts.
 :::
+
+---
+
+## No access
+
+An invited account starts here if no role was chosen, and returns here if a super admin removes one. The person can sign in and see the overview telling them their account is waiting for access. Nothing else opens.
 
 ## Changing a role
 
 Only a super admin can change a role, from [Users](/administration/users). The change applies the next time the person's studio checks their access: when they open the studio, or press **Check again**.
+
+Changing a role clears what the old one reached. Promoting a branch admin to a website admin drops their branch list; moving them back drops their websites. Nothing is kept in the background.
 
 For a full screen-by-screen table, see the [Access Reference](/administration/access-reference).

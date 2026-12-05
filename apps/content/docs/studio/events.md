@@ -15,7 +15,7 @@ Each card shows:
 - **Weekly** for repeating events
 - **Hidden** for events that aren't shown on any site
 
-Branch admins only see events for their branches.
+Branch admins only see events for their branches, and website admins only events on the sites they run.
 
 ## Adding an event
 
@@ -61,9 +61,11 @@ Press **Delete** on the card. The studio asks first. Deleting removes the event 
 
 ## Who can do what
 
-| Action                      | Super admin | Branch admin   |
-| --------------------------- | ----------- | -------------- |
-| See events                  | All         | Their branches |
-| Add an event for a branch   | Yes         | Their branches |
-| Add an event with no branch | Yes         | No             |
-| Edit or delete              | Yes         | Their branches |
+| Action                      | Super admin | Website admin | Branch admin   |
+| --------------------------- | ----------- | ------------- | -------------- |
+| See events                  | All         | Their sites   | Their branches |
+| Add an event for a branch   | Yes         | Their sites   | Their branches |
+| Add an event with no branch | Yes         | No            | No             |
+| Edit or delete              | Yes         | Their sites   | Their branches |
+
+An event with no branch spans more than one site, so only a super admin can add or change one.

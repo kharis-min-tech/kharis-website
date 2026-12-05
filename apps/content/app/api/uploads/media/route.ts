@@ -4,6 +4,7 @@ import {
   MAX_MEDIA_DOCUMENT_BYTES,
   MAX_MEDIA_IMAGE_BYTES,
   MAX_MEDIA_VIDEO_BYTES,
+  MEDIA_PREFIX,
   branchIdFromMediaKey,
   isBranchMediaFolder,
   isDocumentContentType,
@@ -18,25 +19,41 @@ import { branchImagePublicUrl, deleteMediaObject, storeMediaObject } from "@/lib
 import {
   studioCanEditBranch,
   studioIsSuperAdmin,
+  studioRunsAnyWorkspace,
   studioUserFromRequest,
   type StudioSession,
 } from "@/lib/studio-auth";
 
 export const dynamic = "force-dynamic";
 
-/** Super admins can use any folder. Branch admins only folders tied to a branch they edit. */
+/**
+ * Folders a website admin may use, because their own pages upload into them:
+ * Site contents and Announcements. Both are shared between the websites, which
+ * is safe -- an upload only stores bytes, and what publishes them is the
+ * app_config row, scoped per workspace by RLS.
+ */
+const WORKSPACE_ADMIN_FOLDERS = new Set(["site-contents", "news"]);
+
+/**
+ * Super admins can use any folder. Branch and website admins only folders tied
+ * to a branch they edit, plus the two folders their own pages write to.
+ */
 async function forbiddenMedia(
   studio: StudioSession,
   branchId: string | null,
   branchFolder: boolean,
+  folder: string | null = null,
 ) {
   if (branchId && (await studioCanEditBranch(studio, branchId))) return null;
   if (await studioIsSuperAdmin(studio)) return null;
+  if (folder && WORKSPACE_ADMIN_FOLDERS.has(folder) && (await studioRunsAnyWorkspace(studio))) {
+    return null;
+  }
   const error = branchId
     ? "You can't edit this branch."
     : branchFolder
       ? "Choose one of your branches before uploading here."
-      : "Only super admins can change files here.";
+      : "You don't have permission to change files here.";
   return NextResponse.json({ error }, { status: 403 });
 }
 
@@ -76,7 +93,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const forbidden = await forbiddenMedia(studio, branchId, isBranchMediaFolder(folder));
+  const forbidden = await forbiddenMedia(studio, branchId, isBranchMediaFolder(folder), folder);
   if (forbidden) return forbidden;
   if (!isMediaContentType(contentType)) {
     return NextResponse.json(
@@ -149,7 +166,10 @@ export async function DELETE(request: Request) {
   if (!isMediaObjectKey(key)) {
     return NextResponse.json({ error: "That file cannot be removed here." }, { status: 400 });
   }
-  const forbidden = await forbiddenMedia(studio, branchIdFromMediaKey(key), false);
+  const keyFolder = key.startsWith(MEDIA_PREFIX)
+    ? (key.slice(MEDIA_PREFIX.length).split("/")[0] ?? null)
+    : null;
+  const forbidden = await forbiddenMedia(studio, branchIdFromMediaKey(key), false, keyFolder);
   if (forbidden) return forbidden;
   try {
     await deleteMediaObject(key);

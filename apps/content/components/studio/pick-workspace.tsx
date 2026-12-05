@@ -11,8 +11,8 @@ import { hrefWithWorkspace, workspacesForRole } from "@/lib/workspaces";
 
 export function PickWorkspace() {
   const pathname = usePathname();
-  const { role } = useStudioRole();
-  const options = workspacesForRole(role).filter((workspace) =>
+  const { role, workspaces: granted } = useStudioRole();
+  const options = workspacesForRole(role, granted).filter((workspace) =>
     workspace.nav.some((item) => item.href === pathname),
   );
 
