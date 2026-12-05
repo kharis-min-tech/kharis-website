@@ -51,7 +51,8 @@ export const GLOBE_COUNTRY_PHOTOS: readonly CountryPhoto[] = [
   },
   {
     country: "Sierra Leone",
-    photo: "https://images.kharis.org/site-images/main/f7a0b56e18f54965/globe/freetown-harbour.webp",
+    photo:
+      "https://images.kharis.org/site-images/main/f7a0b56e18f54965/globe/freetown-harbour.webp",
     author: "David Hond",
     source: "https://commons.wikimedia.org/wiki/File:Freetown-aerialview.jpg",
     license: "CC BY 2.0",

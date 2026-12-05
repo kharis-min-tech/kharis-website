@@ -12,7 +12,10 @@ import { keyedSlot, type SiteContents } from "@/lib/site-contents";
 export function countryPhotosFromStudio(contents: SiteContents): Record<string, string> {
   const out: Record<string, string> = {};
   for (const entry of GLOBE_COUNTRY_PHOTOS) {
-    const url = localImage(keyedSlot(contents, "locations", "countryPhotos", entry.country)?.url, "");
+    const url = localImage(
+      keyedSlot(contents, "locations", "countryPhotos", entry.country)?.url,
+      "",
+    );
     if (url) out[entry.country] = url;
   }
   return out;

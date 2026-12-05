@@ -87,8 +87,7 @@ export function QuizExperience({
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [screen, setScreen] = useState<"start" | "quiz" | "result">("start");
   const [activeSlide, setActiveSlide] = useState(0);
-  const previousSlide =
-    (activeSlide - 1 + slides.length) % slides.length;
+  const previousSlide = (activeSlide - 1 + slides.length) % slides.length;
   const hasRotated = useRef(false);
   const [hydrated, setHydrated] = useState(false);
   const prefersReducedMotion = useReducedMotion();

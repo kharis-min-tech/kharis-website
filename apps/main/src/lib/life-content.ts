@@ -159,4 +159,3 @@ export const LIFE_PHOTO_CARDS = LIFE_CATEGORIES.filter(
 export function lifeBySlug(slug: string): LifeCategory | undefined {
   return LIFE_CATEGORIES.find((c) => c.slug === slug);
 }
-

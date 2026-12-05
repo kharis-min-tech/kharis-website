@@ -20,7 +20,6 @@ export type QuizDepartment = {
   video: string;
 };
 
-
 export type QuizTranslation = {
   // Hero & General
   badge: string;
