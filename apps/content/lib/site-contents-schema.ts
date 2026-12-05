@@ -1,4 +1,8 @@
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
+import { HERO_SLIDES } from "../../../shared/hero-media";
+import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
+import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
+import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -74,6 +78,51 @@ export type PageDef = {
  * prepare media before switching one on, and because the slots are keyed,
  * switching one on does not shift anybody else\'s pictures.
  */
+/**
+ * One slot per serving department, keyed on slug.
+ *
+ * Keyed rather than positional for the same reason the Life tunnel is: the
+ * list decides which departments exist, and a positional slot would hand
+ * Music's photograph to Live Visuals the moment one is added above it. The
+ * key survives reordering.
+ *
+ * One surface: the cards on /life/departments. There was a per-department
+ * page behind each too, until it turned out nothing had linked to those
+ * since 19 November and they were removed.
+ */
+/**
+ * One slot per country on the /locations globe.
+ *
+ * Keyed on the country name the branch data carries, because that is what
+ * the globe groups markers by - so the key and the marker are the same
+ * thing, and a country gaining or losing branches cannot shift a picture.
+ *
+ * There is no per-branch slot: the globe groups by country, and a branch
+ * already carries its own photograph from the Branches admin, which is what
+ * its pin shows.
+ */
+const COUNTRY_PHOTO_SECTION: SectionDef = {
+  id: "countryPhotos",
+  label: "Globe country photographs",
+  hint: "One per country, shown on its marker card on the globe.",
+  kind: "fixedList",
+  items: GLOBE_COUNTRY_PHOTOS.map((entry) => ({
+    key: entry.country,
+    label: entry.country,
+  })),
+};
+
+const DEPARTMENTS_SECTION: SectionDef = {
+  id: "departments",
+  label: "Department photographs",
+  hint: "One per department, shown on its card on the departments page.",
+  kind: "fixedList",
+  items: DEPARTMENT_PAGES.map((department) => ({
+    key: department.slug,
+    label: department.title,
+  })),
+};
+
 const TUNNEL_SECTION: SectionDef = {
   id: "tunnel",
   label: "Life tunnel",
@@ -99,15 +148,21 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "home",
     label: "Home",
-    hint: "Hero band, Know Us cards, building, testimonies and app screens.",
+    hint: "Hero rail, Know Us cards, building, testimonies and app screens.",
     sections: [
       {
         id: "hero",
         label: "Hero",
-        hint: "Ordered panorama slides. Images or videos with posters.",
+        /* "Panorama slides" described the band hero, which was deleted and
+           replaced by a rail of upright photographs. The wording outlived
+           it, so the panel was describing a hero nobody has seen in months. */
+        hint: "Ordered hero photographs. The rail shows twelve at a time; a video shows its poster.",
         kind: "orderedList",
         minItems: 0,
-        maxItems: 16,
+        /* Never below what the site already ships. The old cap of 16 sat
+           under the nineteen slides in shared/hero-media.ts, so the panel
+           could not have held the hero even once its defaults were right. */
+        maxItems: Math.max(24, HERO_SLIDES.length),
         allowVideo: true,
       },
       {
@@ -202,7 +257,7 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    hint: "Departments band, and a slot for every Life activity.",
+    hint: "Departments band and photographs, and a slot for every Life activity.",
     sections: [
       {
         id: "departmentsBand",
@@ -214,6 +269,7 @@ export const KHARIS_PAGES: PageDef[] = [
          both are generated from it. Adding an activity is one entry in
          shared/life-activities.ts: its tunnel slot and its gallery section
          appear here on their own. */
+      DEPARTMENTS_SECTION,
       TUNNEL_SECTION,
       ...ACTIVITY_GALLERY_SECTIONS,
     ],
@@ -274,15 +330,25 @@ export const KHARIS_PAGES: PageDef[] = [
     ],
   },
   {
-    id: "events",
-    label: "Events",
-    hint: "Events page hero.",
+    id: "locations",
+    label: "Locations",
+    hint: "The globe's country markers.",
+    sections: [COUNTRY_PHOTO_SECTION],
+  },
+  {
+    id: "quiz",
+    label: "Quiz",
+    hint: "The slideshow behind the department discovery quiz.",
     sections: [
       {
-        id: "hero",
-        label: "Hero",
-        hint: "Events page hero photograph.",
-        kind: "single",
+        id: "slideshow",
+        /* A pool that crossfades rather than a fixed set of places, so it is
+           ordered like the home hero: add, remove and reorder freely. */
+        label: "Slideshow",
+        hint: "Photographs that crossfade behind the quiz heading.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: Math.max(16, QUIZ_SLIDESHOW_IMAGES.length),
       },
     ],
   },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LifeDepartmentsPage } from "@/components/LifeDepartmentsPage";
+import { withStudioMedia } from "@/lib/department-media";
 import { fetchSiteContents, mediaOrFallback, singleSlot } from "@/lib/site-contents";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function DepartmentsPage() {
         singleSlot(contents, "life", "departmentsBand"),
         DEPTS_BAND_FALLBACK,
       )}
+      departments={withStudioMedia(contents)}
     />
   );
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { listBranches, listBranchData } from "@/lib/branches";
 import { branchDisplayName, sundayVenue } from "@/lib/branch-display";
 import { LocationsClient } from "./LocationsClient";
-import { globeCityPhoto } from "@/lib/globe-imagery";
+import { countryPhotosFromStudio } from "@/lib/globe-country-media";
+import { fetchSiteContents } from "@/lib/site-contents";
 
 /** Always fetch live branch data from the API Worker (never bake an empty directory). */
 export const dynamic = "force-dynamic";
@@ -22,7 +23,11 @@ export const metadata: Metadata = {
 };
 
 export default async function LocationsPage() {
-  const [allItems, allPins] = await Promise.all([listBranches(), listBranchData()]);
+  const [allItems, allPins, contents] = await Promise.all([
+    listBranches(),
+    listBranchData(),
+    fetchSiteContents("kharis"),
+  ]);
   const items = allItems.filter((b) => b.family !== "KP2");
   const kp2 = new Set(allItems.filter((b) => b.family === "KP2").map((b) => b.id));
   const full = allPins.filter((b) => !kp2.has(b.slug));
@@ -37,13 +42,16 @@ export default async function LocationsPage() {
         lat: venue.latitude,
         lng: venue.longitude,
         country: venue.country,
-        photo:
-          globeCityPhoto(branch.slug)?.photo ||
-          items.find((item) => item.id === branch.slug)?.photo ||
-          "",
+        /* The branch's own photograph, from the Branches admin. A list of
+           city landmarks used to win over it here; the globe groups by
+           country now, so the landmark belongs on the country marker and
+           the pin shows the branch. */
+        photo: items.find((item) => item.id === branch.slug)?.photo || "",
         city: venue.city,
       },
     ];
   });
-  return <LocationsClient items={items} full={pins} />;
+  return (
+    <LocationsClient items={items} full={pins} countryPhotos={countryPhotosFromStudio(contents)} />
+  );
 }

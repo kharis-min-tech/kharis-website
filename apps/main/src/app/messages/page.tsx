@@ -33,11 +33,7 @@ export default async function MessagesPage() {
         <div className="mx-auto max-w-3xl px-5 py-32 text-center text-white">
           <h1 className="text-3xl font-extrabold">Messages</h1>
           <p className="mt-4 text-white/70">
-            No teachings are listed right now. Come to{" "}
-            <Link href="/events" className="underline">
-              Sunday service
-            </Link>{" "}
-            or{" "}
+            No teachings are listed right now. Come and worship with us on Sunday —{" "}
             <Link href="/locations" className="underline">
               find a location
             </Link>

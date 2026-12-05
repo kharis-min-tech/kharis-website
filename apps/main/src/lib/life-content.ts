@@ -23,7 +23,6 @@ export type LifeCategory = {
   title: string;
   shortTitle: string;
   badge: string;
-  href: string;
   card: string;
   image: string;
   imageAlt: string;
@@ -85,7 +84,6 @@ export const LIFE_CATEGORIES: readonly LifeCategory[] = [
     title: "Fasting",
     shortTitle: "Fasting",
     badge: "Fasting",
-    href: "/life/fasting",
     card: "We abstain from food to signal dependence on God, fasting joined with prayer, as a church family seeking His purpose.",
     image: "https://images.kharis.org/site-images/main/ffbe5aca25d25b8c/pastor-stage.jpg",
     imageAlt: "Seeking God together in worship",
@@ -119,7 +117,6 @@ export const LIFE_CATEGORIES: readonly LifeCategory[] = [
     title: "Departments",
     shortTitle: "Departments",
     badge: "Serve",
-    href: "/life/departments",
     card: "Serving is part of our worship. From ushers to music to hospitality, every believer has a role in God’s house.",
     image: LIFE_SERVE_IMAGE,
     imageAlt: "Serving together at Kharis",
@@ -162,5 +159,3 @@ export const LIFE_PHOTO_CARDS = LIFE_CATEGORIES.filter(
 export function lifeBySlug(slug: string): LifeCategory | undefined {
   return LIFE_CATEGORIES.find((c) => c.slug === slug);
 }
-
-export const LIFE_SLUGS = LIFE_CATEGORIES.map((c) => c.slug);

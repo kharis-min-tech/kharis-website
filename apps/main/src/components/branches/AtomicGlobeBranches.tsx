@@ -43,6 +43,8 @@ type Props = {
    * we are, and here's where you are" rather than hiding other countries.
    */
   focus?: { lat: number; lng: number } | null;
+  /** Content Studio's photograph per country, keyed by country name. */
+  countryPhotos?: Readonly<Record<string, string>>;
 };
 
 export function AtomicGlobeBranches({
@@ -51,6 +53,7 @@ export function AtomicGlobeBranches({
   country = "world",
   group = "country",
   focus = null,
+  countryPhotos = {},
 }: Props) {
   /* The same theme-aware palette the footer globe uses, so the two globes on
    * the site are one object seen twice. Its backdrop is transparent, which
@@ -86,6 +89,7 @@ export function AtomicGlobeBranches({
       image: globeCountryPhoto(
         name,
         group.map((b) => b.photo),
+        countryPhotos,
       ),
       ctaLabel: "See branches",
       /* The country rides along in the hash so the list it scrolls to is
@@ -93,7 +97,7 @@ export function AtomicGlobeBranches({
        * reads the suffix; a bare "#branches" still just scrolls. */
       ctaLink: `#branches:${encodeURIComponent(name)}`,
     }));
-  }, [branches, country, group, hrefFor]);
+  }, [branches, country, group, hrefFor, countryPhotos]);
 
   /**
    * The component has no fly-to: `tilt`, `startLng` and `zoom` are camera

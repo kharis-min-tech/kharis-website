@@ -117,7 +117,6 @@ When suggesting the app, output [[APP_DOWNLOAD]] to show App Store and Google Pl
 - /messages: Pastor David's messages
 - /give: giving
 - /about: who we are
-- /events: upcoming events
 - /contact: contact the church team
 `);
 

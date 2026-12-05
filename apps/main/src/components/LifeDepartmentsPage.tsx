@@ -7,8 +7,7 @@ import { LifeIcon } from "@/components/LifeIcon";
 import { Reveal } from "@/components/Reveal";
 import { LIFE_DEPARTMENTS_URL, lifeBySlug } from "@/lib/life-content";
 import { DEPARTMENT_PAGES } from "@/data/department-pages";
-
-const DEPT_BANDS = DEPARTMENT_PAGES;
+import type { Department } from "@/lib/department-media";
 
 const WHY_WE_SERVE = [
   {
@@ -36,8 +35,12 @@ const DEPTS_BAND_FALLBACK =
 
 export function LifeDepartmentsPage({
   departmentsBandUrl = DEPTS_BAND_FALLBACK,
+  /* Studio's photographs when the route resolved them, the committed list
+     otherwise - which is what a direct render in a test or story gets. */
+  departments = DEPARTMENT_PAGES,
 }: {
   departmentsBandUrl?: string;
+  departments?: readonly Department[];
 }) {
   const page = lifeBySlug("departments");
   if (!page) return null;
@@ -90,7 +93,7 @@ export function LifeDepartmentsPage({
       </section>
 
       <section className="life-dept-bands" aria-label="Ways to serve">
-        {DEPT_BANDS.map((band, index) => (
+        {departments.map((band, index) => (
           <article className="life-dept-band" key={band.title} style={{ zIndex: index + 1 }}>
             <div className="life-dept-band__media" aria-hidden="true">
               <Image
