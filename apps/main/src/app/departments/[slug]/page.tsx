@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { DEPARTMENT_PAGES } from "@/data/department-pages";
+import { departmentBySlug } from "@/lib/department-media";
+import { fetchSiteContents } from "@/lib/site-contents";
 
 const LEGACY_SLUGS: Record<string, string> = {
   easyworship: "live-visuals",
@@ -19,7 +21,9 @@ export default async function DepartmentPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const canonicalSlug = LEGACY_SLUGS[slug];
   if (canonicalSlug) permanentRedirect(`/departments/${canonicalSlug}`);
-  const department = DEPARTMENT_PAGES.find((item) => item.slug === slug);
+  /* The same photograph the card on /life/departments shows: one Studio
+     slot per department, keyed on slug, feeding both surfaces. */
+  const department = departmentBySlug(slug, await fetchSiteContents("kharis"));
   if (!department) notFound();
 
   return (

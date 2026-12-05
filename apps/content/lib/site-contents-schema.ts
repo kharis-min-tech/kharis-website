@@ -1,5 +1,7 @@
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import { HERO_SLIDES } from "../../../shared/hero-media";
+import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
+import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -75,6 +77,28 @@ export type PageDef = {
  * prepare media before switching one on, and because the slots are keyed,
  * switching one on does not shift anybody else\'s pictures.
  */
+/**
+ * One slot per serving department, keyed on slug.
+ *
+ * Keyed rather than positional for the same reason the Life tunnel is: the
+ * list decides which departments exist, and a positional slot would hand
+ * Music's photograph to Live Visuals the moment one is added above it. The
+ * key survives reordering.
+ *
+ * Both surfaces that show these read the same entry, so one edit changes the
+ * card on /life/departments and the hero on /departments/<slug> together.
+ */
+const DEPARTMENTS_SECTION: SectionDef = {
+  id: "departments",
+  label: "Department photographs",
+  hint: "One per department. Each shows on its card and on its own page.",
+  kind: "fixedList",
+  items: DEPARTMENT_PAGES.map((department) => ({
+    key: department.slug,
+    label: department.title,
+  })),
+};
+
 const TUNNEL_SECTION: SectionDef = {
   id: "tunnel",
   label: "Life tunnel",
@@ -209,7 +233,7 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    hint: "Departments band, and a slot for every Life activity.",
+    hint: "Departments band and photographs, and a slot for every Life activity.",
     sections: [
       {
         id: "departmentsBand",
@@ -221,6 +245,7 @@ export const KHARIS_PAGES: PageDef[] = [
          both are generated from it. Adding an activity is one entry in
          shared/life-activities.ts: its tunnel slot and its gallery section
          appear here on their own. */
+      DEPARTMENTS_SECTION,
       TUNNEL_SECTION,
       ...ACTIVITY_GALLERY_SECTIONS,
     ],
@@ -277,6 +302,23 @@ export const KHARIS_PAGES: PageDef[] = [
         label: "Letter photo",
         hint: "Side photograph on the contact letter.",
         kind: "single",
+      },
+    ],
+  },
+  {
+    id: "quiz",
+    label: "Quiz",
+    hint: "The slideshow behind the department discovery quiz.",
+    sections: [
+      {
+        id: "slideshow",
+        /* A pool that crossfades rather than a fixed set of places, so it is
+           ordered like the home hero: add, remove and reorder freely. */
+        label: "Slideshow",
+        hint: "Photographs that crossfade behind the quiz heading.",
+        kind: "orderedList",
+        minItems: 0,
+        maxItems: Math.max(16, QUIZ_SLIDESHOW_IMAGES.length),
       },
     ],
   },

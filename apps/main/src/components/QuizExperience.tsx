@@ -23,6 +23,7 @@ import { Reveal } from "@/components/Reveal";
 import {
   QUIZ_LANGUAGES,
   QUIZ_SLIDESHOW_IMAGES,
+  type QuizSlide,
   QUIZ_TRANSLATIONS,
   UPCOMING_LANGUAGES,
   type QuizOption,
@@ -76,12 +77,18 @@ type PersistedQuizState = {
   scores?: Record<string, number>;
 };
 
-export function QuizExperience() {
+export function QuizExperience({
+  /* The route hands these down: Studio's slideshow when an editor has saved
+     one, the committed list otherwise. */
+  slides = QUIZ_SLIDESHOW_IMAGES,
+}: {
+  slides?: readonly QuizSlide[];
+} = {}) {
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [screen, setScreen] = useState<"start" | "quiz" | "result">("start");
   const [activeSlide, setActiveSlide] = useState(0);
   const previousSlide =
-    (activeSlide - 1 + QUIZ_SLIDESHOW_IMAGES.length) % QUIZ_SLIDESHOW_IMAGES.length;
+    (activeSlide - 1 + slides.length) % slides.length;
   const hasRotated = useRef(false);
   const [hydrated, setHydrated] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -169,15 +176,17 @@ export function QuizExperience() {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const t = useMemo(() => QUIZ_TRANSLATIONS[lang] ?? QUIZ_TRANSLATIONS.en, [lang]);
-  // Background slideshow rotation (8s per slide, cycles through all 9 mixed slides before repeating)
+  /* Background slideshow rotation: 8s a slide, round the whole list and
+     back to the start. The count is no longer fixed - an editor sets it in
+     Studio - so it is a dependency rather than a constant in a comment. */
   useEffect(() => {
-    if (prefersReducedMotion || QUIZ_SLIDESHOW_IMAGES.length <= 1) return;
+    if (prefersReducedMotion || slides.length <= 1) return;
     const timer = window.setInterval(() => {
       hasRotated.current = true;
-      setActiveSlide((prev) => (prev + 1) % QUIZ_SLIDESHOW_IMAGES.length);
+      setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 8000);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, slides.length]);
 
   // Start quiz
   const handleStart = () => {
@@ -314,7 +323,7 @@ export function QuizExperience() {
       {/* Hero: KP2-style full-bleed photo slideshow header */}
       <header className="quiz-hero">
         <div className="quiz-hero__media">
-          {QUIZ_SLIDESHOW_IMAGES.map((slide, idx) =>
+          {slides.map((slide, idx) =>
             idx === activeSlide ||
             (!prefersReducedMotion &&
               (activeSlide !== 0 || hasRotated.current) &&
