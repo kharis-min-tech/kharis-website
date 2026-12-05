@@ -4,6 +4,11 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### Two people can edit pictures at once
+
+- Saving a **Site contents** page now saves that page alone. Before, it wrote back every page you had loaded, so two people working on different pages quietly undid each other's work. Website admins make that likelier, which is why it is fixed now.
+- If someone else changed the _same_ page while you had it open, the save still goes through and tells you so, rather than failing or going quiet.
+
 ### You only see what you can change
 
 - A branch admin is now shown **only the websites their branches belong to**. Looking after a Kharis branch no longer puts the KP2 website in your sidebar with nothing in it.

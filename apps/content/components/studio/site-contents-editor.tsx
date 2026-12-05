@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   ensurePage,
   getSiteContents,
-  saveSiteContents,
+  saveSitePage,
   type ListSlot,
   type MediaItem,
   type PageContents,
@@ -621,9 +621,18 @@ export function SiteContentsPageEditor({
       : sectionPreviewUrl(workspace, pageId, "home");
   }, [def, workspace, pageId]);
 
+  // What this page held when it was loaded. The save compares against it to
+  // tell "merged alongside another page" from "replaced this page".
+  const baseline = useRef<PageContents | null>(null);
+
   useEffect(() => {
+    baseline.current = null;
     getSiteContents(workspace)
-      .then((loaded) => setContents(ensurePage(loaded, workspace, pageId)))
+      .then((loaded) => {
+        const ready = ensurePage(loaded, workspace, pageId);
+        baseline.current = ready.pages[pageId] ?? null;
+        setContents(ready);
+      })
       .catch((caught) =>
         setError(caught instanceof Error ? caught.message : "Could not load site contents."),
       );
@@ -667,9 +676,14 @@ export function SiteContentsPageEditor({
     if (!contents) return;
     setSaving(true);
     try {
-      const saved = await saveSiteContents(workspace, contents);
-      setContents(saved);
-      toast.success("Site contents saved");
+      const saved = await saveSitePage(workspace, pageId, contents, baseline.current);
+      baseline.current = saved.contents.pages[pageId] ?? null;
+      setContents(saved.contents);
+      if (saved.overwrote) {
+        toast.warning("Saved, but someone else had changed this page. Yours is what's live now.");
+      } else {
+        toast.success("Site contents saved");
+      }
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Could not save site contents.");
     } finally {

@@ -2,6 +2,7 @@ import { publicTransportInfo } from "../../../shared/public-transport";
 import { withBasePath } from "@/lib/base-path";
 import { resolveGivingLink } from "@/lib/giving";
 import { SITE_WORKSPACE } from "@/lib/site";
+import { isKp2Branch } from "../../../shared/branch-family";
 import { siteGet } from "@/lib/kharis-api";
 
 export type BranchService = {
@@ -183,20 +184,15 @@ function pastorDisplay(name?: string | null, role?: string | null) {
   return { pastor: name.trim(), pastorRole: alreadyTitled ? "" : label };
 }
 
-/** KP2 site: Phase 2 branches, or rows explicitly tagged kp2. Never dump the main Kharis network. */
-export function isKp2Location(row: {
-  workspace?: string | null;
-  group?: string | null;
-  slug?: string | null;
-  name?: string | null;
-}): boolean {
-  if (row.workspace === SITE_WORKSPACE) return true;
-  if (row.workspace === "kharis") return false;
-  const group = (row.group ?? "").toLowerCase();
-  const slug = (row.slug ?? "").toLowerCase();
-  const name = (row.name ?? "").toLowerCase();
-  return group.includes("phase 2") || slug.startsWith("kp2-") || name.includes("phase 2");
-}
+/**
+ * KP2 site: Phase 2 branches, or rows explicitly tagged kp2. Never dumps the
+ * main Kharis network.
+ *
+ * The decision lives in shared/ now. This copy used to miss a branch named
+ * "KP2 Manchester" whose slug was plain, because it looked for "phase 2" in the
+ * name rather than a KP2 prefix -- such a row appeared on neither site.
+ */
+export const isKp2Location = isKp2Branch;
 
 const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   barking: { lat: 51.539, lng: 0.0805 },
