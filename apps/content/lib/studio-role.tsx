@@ -2,15 +2,28 @@
 
 import { createContext, useContext } from "react";
 import type { GrantableWorkspace, StudioMe, StudioRole } from "@/lib/studio-api";
+import { WORKSPACE_IDS } from "./workspaces";
+
+/** A row that belongs to a branch, a website, or both. */
+export type OwnedRow = {
+  branchId?: string | null;
+  workspace?: string | null;
+};
 
 export type StudioAccess = {
   email: string;
   role: StudioRole;
   branchIds: string[];
+  /** Websites granted to a website admin. Empty for every other role. */
   workspaces: GrantableWorkspace[];
+  /** Websites the account touches at all, whichever role it holds. */
+  reach: string[];
   isSuperAdmin: boolean;
-  canEditBranch: (id: string | null | undefined) => boolean;
-  canEditWorkspace: (id: string | null | undefined) => boolean;
+  /**
+   * Whether the account may change a row, mirroring the RLS predicate
+   * `can_edit_branch(branch) or studio_can_edit_workspace(workspace)`.
+   */
+  canEdit: (row: OwnedRow) => boolean;
   reload: () => void;
 };
 
@@ -24,6 +37,8 @@ export function studioAccess(
     | (Pick<StudioMe, "role" | "branchIds"> & {
         email?: string;
         workspaces?: GrantableWorkspace[];
+        /** Websites the account's branches belong to. Only a branch admin has any. */
+        branchWorkspaces?: readonly string[];
       })
     | null,
   reload: () => void = () => undefined,
@@ -32,16 +47,29 @@ export function studioAccess(
   const isSuperAdmin = role === "super_admin";
   const branchIds = role === "none" ? [] : (me?.branchIds ?? []);
   const workspaces = role === "workspace_admin" ? (me?.workspaces ?? []) : [];
-  const editable = new Set(role === "branch_admin" ? branchIds : []);
+  const editableBranches = new Set(role === "branch_admin" ? branchIds : []);
   const editableWorkspaces = new Set<string>(workspaces);
+
+  // A branch admin reaches the websites their branches sit on; a website admin
+  // the ones they were granted. Super admins reach all of them, and nobody
+  // asks, because every check short-circuits on the role first.
+  const reach = isSuperAdmin
+    ? [...WORKSPACE_IDS]
+    : role === "branch_admin"
+      ? [...new Set(me?.branchWorkspaces ?? [])]
+      : [...editableWorkspaces];
+
   return {
     email: me?.email ?? "",
     role,
     branchIds,
     workspaces,
+    reach,
     isSuperAdmin,
-    canEditBranch: (id) => Boolean(id) && (isSuperAdmin || editable.has(id as string)),
-    canEditWorkspace: (id) => Boolean(id) && (isSuperAdmin || editableWorkspaces.has(id as string)),
+    canEdit: ({ branchId, workspace }) =>
+      isSuperAdmin ||
+      (Boolean(branchId) && editableBranches.has(branchId as string)) ||
+      (Boolean(workspace) && editableWorkspaces.has(workspace as string)),
     reload,
   };
 }

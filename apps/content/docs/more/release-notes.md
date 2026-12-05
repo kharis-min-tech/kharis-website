@@ -4,6 +4,13 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### You only see what you can change
+
+- A branch admin is now shown **only the websites their branches belong to**. Looking after a Kharis branch no longer puts the KP2 website in your sidebar with nothing in it.
+- **Website admins can see their branches and events again.** The lists were matching on branch, which a website admin has none of, so both came up empty.
+- Overview links now point at a workspace you can actually open, and leave themselves out when there isn't one. Before, some of them bounced you straight back to the overview.
+- Signing in with nothing granted now says **No access yet** instead of showing an empty page.
+
 ### A role for running one website
 
 - New **Website admin** role. Give someone the Kharis Website, the KP2 Website, or the Mobile App, and they run its site contents, events, announcements and branches -- without reaching the others. See [Roles & Permissions](/getting-started/roles-permissions).

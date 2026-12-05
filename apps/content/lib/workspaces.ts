@@ -132,13 +132,18 @@ function listLabels(nav: StudioNavItem[]) {
  * Workspaces and sections the account can open. A workspace with nothing left
  * is hidden.
  *
- * `granted` is the account's own workspace list, which only matters for a
- * website admin. "General" never appears for anyone but a super admin: it holds
- * the shared testimonies, the form tables and the studio accounts themselves.
+ * `reach` is the workspaces the account touches at all: the granted websites
+ * for a website admin, and the websites their branches belong to for a branch
+ * admin. A workspace outside it is not shown, because every list inside it
+ * would come back empty - someone who looks after a Kharis branch has no
+ * business seeing the KP2 website in their sidebar.
+ *
+ * "General" never appears for anyone but a super admin: it holds the shared
+ * testimonies, the form tables and the studio accounts themselves.
  */
 export function workspacesForRole(
   role: StudioRole,
-  granted: readonly string[] = [],
+  reach: readonly string[] = [],
 ): StudioWorkspace[] {
   if (role === "super_admin") return WORKSPACES;
   if (role !== "branch_admin" && role !== "workspace_admin") return [];
@@ -146,7 +151,7 @@ export function workspacesForRole(
   const pages = role === "workspace_admin" ? WORKSPACE_ADMIN_PAGES : BRANCH_ADMIN_PAGES;
   return WORKSPACES.flatMap((workspace) => {
     if (workspace.id === "general") return [];
-    if (role === "workspace_admin" && !granted.includes(workspace.id)) return [];
+    if (!reach.includes(workspace.id)) return [];
     const nav = workspace.nav.filter((item) => pages.includes(item.href));
     if (!nav.length) return [];
     const scope = role === "workspace_admin" ? workspace.name : "your branches";
@@ -154,12 +159,37 @@ export function workspacesForRole(
   });
 }
 
+/**
+ * A workspace the account can open that holds `href`, preferring `wanted`.
+ *
+ * Every link to a section needs a workspace in its query string, and the
+ * studio bounces a workspace the account cannot open back to the overview.
+ * Hard-coding one - "/events?workspace=kharis" on the overview, say - sent a
+ * KP2 admin somewhere they are not allowed. Null means don't offer the link.
+ */
+export function workspaceForHref(
+  role: StudioRole,
+  reach: readonly string[],
+  href: string,
+  wanted?: WorkspaceId,
+): WorkspaceId | null {
+  const options = workspacesForRole(role, reach).filter((workspace) =>
+    workspace.nav.some((item) => item.href === href),
+  );
+  const preferred = options.find((workspace) => workspace.id === wanted);
+  return (preferred ?? options[0])?.id ?? null;
+}
+
 /** Whether the account may open a studio path. Anything else redirects to /. */
-export function canOpenPath(role: StudioRole, pathname: string, granted: readonly string[] = []) {
+export function canOpenPath(role: StudioRole, pathname: string, reach: readonly string[] = []) {
   if (role === "super_admin") return true;
-  const workspaces = workspacesForRole(role, granted);
-  if (!workspaces.length) return false;
+  // The overview is always open to a signed-in account, even one with nothing
+  // granted. It is where they are told so. Refusing it meant the shell
+  // rendered no page at all and redirected to the page it had just refused:
+  // a black screen and a loop, instead of "no access yet".
   if (pathname === "/") return true;
+  const workspaces = workspacesForRole(role, reach);
+  if (!workspaces.length) return false;
   if (pathname.startsWith("/workspace/")) {
     return workspaces.some((workspace) => pathname === `/workspace/${workspace.id}`);
   }
