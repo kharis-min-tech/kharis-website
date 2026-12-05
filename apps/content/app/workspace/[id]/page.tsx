@@ -18,11 +18,21 @@ const COUNTS: Record<
   string,
   (workspace: WorkspaceId, access: StudioAccess) => Promise<number | null>
 > = {
-  "/branches": (_workspace, access) =>
-    access.isSuperAdmin ? countRows("branches", {}) : Promise.resolve(access.branchIds.length),
+  // A website admin reaches branches through the website, so counting their
+  // branch ids gave zero. Count the website's instead, as RLS scopes it.
+  "/branches": (workspace, access) =>
+    access.isSuperAdmin
+      ? countRows("branches", {})
+      : access.role === "workspace_admin"
+        ? countRows("branches", { workspace })
+        : Promise.resolve(access.branchIds.length),
   "/visitors": () => countRows("visitors", {}),
   "/events": (workspace, access) =>
-    countRows("events", { workspace }, access.isSuperAdmin ? undefined : access.branchIds),
+    countRows(
+      "events",
+      { workspace },
+      access.role === "branch_admin" ? access.branchIds : undefined,
+    ),
   "/announcements": (workspace) => countRows("news", { workspace }),
   "/testimonies": (workspace) =>
     workspace === "general"
@@ -47,9 +57,8 @@ export default function WorkspacePage() {
   const access = useStudioRole();
   const workspace = useMemo(
     () =>
-      workspacesForRole(access.role, access.workspaces).find((item) => item.id === params.id) ??
-      null,
-    [access.role, access.workspaces, params.id],
+      workspacesForRole(access.role, access.reach).find((item) => item.id === params.id) ?? null,
+    [access.role, access.reach, params.id],
   );
   const [counts, setCounts] = useState<Record<string, number | null>>({});
 

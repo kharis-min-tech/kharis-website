@@ -28,9 +28,9 @@ export function AdminShell({ email, children }: { email: string; children: React
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
-  const { role, workspaces: granted } = useStudioRole();
-  const workspaces = workspacesForRole(role, granted);
-  const allowed = canOpenPath(role, pathname, granted);
+  const { role, reach } = useStudioRole();
+  const workspaces = workspacesForRole(role, reach);
+  const allowed = canOpenPath(role, pathname, reach);
   const workspaceParam = params.get("workspace");
   const pathWorkspace = pathname.startsWith("/workspace/") ? pathname.split("/")[2] : null;
   const workspace = isWorkspaceId(workspaceParam)
