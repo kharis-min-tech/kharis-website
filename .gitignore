@@ -72,3 +72,9 @@ apps/*/.verify-*/
 # the full-resolution masters, so these are a working copy on the way to R2 and
 # are never committed.
 .media-staging/
+
+# VitePress build output. The docs site is built from apps/content, whose
+# cache is already ignored; a build run from the repo root instead writes
+# here, and that output has been committed by accident once.
+**/.vitepress/dist
+**/.vitepress/cache
