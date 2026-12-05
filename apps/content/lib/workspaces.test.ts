@@ -4,6 +4,7 @@ import {
   WORKSPACES,
   WORKSPACE_ADMIN_PAGES,
   canOpenPath,
+  workspaceForHref,
   workspacesForRole,
 } from "./workspaces";
 
@@ -19,7 +20,7 @@ describe("workspacesForRole", () => {
   });
 
   it("keeps only branch sections for branch admins, and never General", () => {
-    const workspaces = workspacesForRole("branch_admin");
+    const workspaces = workspacesForRole("branch_admin", ["app", "kharis", "kp2"]);
     // "General" holds shared testimonies, the form tables and the studio
     // accounts, so it belongs to super admins alone.
     expect(workspaces.map((workspace) => workspace.id)).toEqual(["app", "kharis", "kp2"]);
@@ -66,12 +67,32 @@ describe("workspacesForRole", () => {
   });
 
   it("does not change the shared workspace list", () => {
-    workspacesForRole("branch_admin");
+    workspacesForRole("branch_admin", ["kharis"]);
     workspacesForRole("workspace_admin", ["kharis"]);
     const general = WORKSPACES.find((workspace) => workspace.id === "general");
     expect(general?.nav.some((item) => item.href === "/sermons")).toBe(false);
     expect(general?.nav.some((item) => item.href === "/newsletter")).toBe(false);
     expect(general?.nav.some((item) => item.href === "/testimonies")).toBe(true);
+  });
+});
+
+describe("workspaceForHref", () => {
+  // Every section link carries a workspace, and the studio bounces one the
+  // account cannot open. These used to be hard-coded on the overview.
+  it("prefers the asked-for workspace when the account can open it", () => {
+    expect(workspaceForHref("super_admin", [], "/events", "kharis")).toBe("kharis");
+    expect(workspaceForHref("super_admin", [], "/branches", "general")).toBe("general");
+  });
+
+  it("falls back to one the account can open", () => {
+    expect(workspaceForHref("workspace_admin", ["kp2"], "/events", "kharis")).toBe("kp2");
+    expect(workspaceForHref("branch_admin", ["kharis"], "/branches", "general")).toBe("kharis");
+  });
+
+  it("gives null when the section is out of reach, so the link is dropped", () => {
+    expect(workspaceForHref("workspace_admin", ["kp2"], "/users", "general")).toBeNull();
+    expect(workspaceForHref("branch_admin", ["kharis"], "/announcements", "kharis")).toBeNull();
+    expect(workspaceForHref("none", [], "/branches", "general")).toBeNull();
   });
 });
 
@@ -81,27 +102,50 @@ describe("canOpenPath", () => {
     expect(canOpenPath("super_admin", "/testimonies")).toBe(true);
   });
 
-  it("blocks every page for accounts with no role", () => {
-    expect(canOpenPath("none", "/")).toBe(false);
+  it("blocks every section for accounts with no role, but not the overview", () => {
     expect(canOpenPath("none", "/branches")).toBe(false);
+    expect(canOpenPath("none", "/events")).toBe(false);
+    expect(canOpenPath("none", "/workspace/kharis")).toBe(false);
+    expect(canOpenPath("none", "/")).toBe(true);
   });
 
   it("lets branch admins open home, their workspaces and branch sections", () => {
-    expect(canOpenPath("branch_admin", "/")).toBe(true);
-    expect(canOpenPath("branch_admin", "/workspace/kp2")).toBe(true);
-    expect(canOpenPath("branch_admin", "/branches")).toBe(true);
-    expect(canOpenPath("branch_admin", "/events")).toBe(true);
+    const reach = ["kharis", "kp2"];
+    expect(canOpenPath("branch_admin", "/", reach)).toBe(true);
+    expect(canOpenPath("branch_admin", "/workspace/kp2", reach)).toBe(true);
+    expect(canOpenPath("branch_admin", "/branches", reach)).toBe(true);
+    expect(canOpenPath("branch_admin", "/events", reach)).toBe(true);
+  });
+
+  // The whole point of `reach`: a branch admin whose branches are all on
+  // kharis.org has no business in the KP2 workspace, where every list they
+  // could open comes back empty.
+  it("keeps a branch admin out of a website none of their branches sit on", () => {
+    expect(workspacesForRole("branch_admin", ["kharis"]).map((w) => w.id)).toEqual(["kharis"]);
+    expect(canOpenPath("branch_admin", "/workspace/kp2", ["kharis"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/workspace/kharis", ["kharis"])).toBe(true);
+  });
+
+  // Signed in with nothing granted still reaches the overview, which is where
+  // it says so. Refusing it left the shell rendering no page at all.
+  it("keeps the overview open to an account with nothing granted", () => {
+    expect(workspacesForRole("branch_admin", [])).toEqual([]);
+    expect(canOpenPath("branch_admin", "/", [])).toBe(true);
+    expect(canOpenPath("workspace_admin", "/", [])).toBe(true);
+    expect(canOpenPath("none", "/")).toBe(true);
+    expect(canOpenPath("branch_admin", "/branches", [])).toBe(false);
+    expect(canOpenPath("none", "/branches")).toBe(false);
   });
 
   it("redirects branch admins away from everything else", () => {
-    expect(canOpenPath("branch_admin", "/users")).toBe(false);
-    expect(canOpenPath("branch_admin", "/sermons")).toBe(false);
-    expect(canOpenPath("branch_admin", "/messages")).toBe(false);
-    expect(canOpenPath("branch_admin", "/visitors")).toBe(false);
-    expect(canOpenPath("branch_admin", "/testimonies")).toBe(false);
-    expect(canOpenPath("branch_admin", "/workspace/general")).toBe(false);
-    expect(canOpenPath("branch_admin", "/workspace/unknown")).toBe(false);
-    expect(canOpenPath("branch_admin", "/branchesx")).toBe(false);
+    expect(canOpenPath("branch_admin", "/users", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/sermons", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/messages", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/visitors", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/testimonies", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/workspace/general", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/workspace/unknown", ["kharis", "kp2"])).toBe(false);
+    expect(canOpenPath("branch_admin", "/branchesx", ["kharis", "kp2"])).toBe(false);
   });
 
   it("confines a website admin to the websites they were granted", () => {
@@ -118,9 +162,13 @@ describe("canOpenPath", () => {
     expect(canOpenPath("workspace_admin", "/testimonies", kp2)).toBe(false);
   });
 
-  it("blocks a website admin with no grant", () => {
+  // This is what a website admin looked like when the API stopped returning
+  // their grant: every section refused, and the overview refused too, so the
+  // shell rendered nothing at all.
+  it("blocks a website admin with no grant, except the overview", () => {
     expect(canOpenPath("workspace_admin", "/site-contents")).toBe(false);
-    expect(canOpenPath("workspace_admin", "/")).toBe(false);
+    expect(canOpenPath("workspace_admin", "/workspace/kharis")).toBe(false);
+    expect(canOpenPath("workspace_admin", "/")).toBe(true);
   });
 
   it("only exposes the app workspace pages an app admin can actually save", () => {

@@ -1,4 +1,4 @@
-import { studioData } from "@/lib/studio-data";
+import { studioData } from "./studio-data";
 import {
   emptyListSlot,
   emptyMediaItem,
@@ -14,7 +14,7 @@ import {
   type SectionDef,
   type SingleSlot,
   type SiteContentsWorkspace,
-} from "@/lib/site-contents-schema";
+} from "./site-contents-schema";
 
 export type {
   ListSlot,
@@ -24,7 +24,7 @@ export type {
   SectionDef,
   SingleSlot,
   SiteContentsWorkspace,
-} from "@/lib/site-contents-schema";
+} from "./site-contents-schema";
 
 export type PageContents = Record<string, SingleSlot | ListSlot>;
 
@@ -166,50 +166,118 @@ function withSlotKeys(items: MediaItem[], section: SectionDef): MediaItem[] {
   });
 }
 
-export async function saveSiteContents(workspace: SiteContentsWorkspace, contents: SiteContents) {
-  const now = new Date().toISOString();
-  const pages: Record<string, PageContents> = {};
-
-  for (const page of pagesForWorkspace(workspace)) {
-    const incoming = contents.pages[page.id] ?? emptyPage(page);
-    const nextPage: PageContents = {};
-    for (const section of page.sections) {
-      if (section.kind === "deferred") {
-        nextPage[section.id] = emptySingleSlot();
-        continue;
-      }
-      if (section.kind === "single") {
-        const slot = (incoming[section.id] as SingleSlot | undefined) ?? emptySingleSlot();
-        nextPage[section.id] = { url: slot.url.trim(), alt: slot.alt.trim() };
-        continue;
-      }
-      const list = (incoming[section.id] as ListSlot | undefined) ?? emptyListSlot();
-      const allowVideo = Boolean(section.allowVideo);
-      let items = list.items.map((item) => cleanMediaItem(item, allowVideo));
-      if (section.kind === "fixedList") {
-        const count = sectionSlotCount(section);
-        items = items.slice(0, count);
-        while (items.length < count) items.push(emptyMediaItem());
-        items = withSlotKeys(items, section);
-      } else {
-        items = items.filter((item) => item.url || item.alt || item.posterUrl);
-        const max = section.maxItems ?? 24;
-        items = items.slice(0, max);
-      }
-      nextPage[section.id] = { items };
+/**
+ * Trim and square up one page against the schema: drop what no section
+ * declares, pad a fixed list back to its slot count, re-stamp its keys.
+ */
+function cleanPage(page: PageDef, incoming: PageContents): PageContents {
+  const nextPage: PageContents = {};
+  for (const section of page.sections) {
+    if (section.kind === "deferred") {
+      nextPage[section.id] = emptySingleSlot();
+      continue;
     }
-    pages[page.id] = nextPage;
+    if (section.kind === "single") {
+      const slot = (incoming[section.id] as SingleSlot | undefined) ?? emptySingleSlot();
+      nextPage[section.id] = { url: slot.url.trim(), alt: slot.alt.trim() };
+      continue;
+    }
+    const list = (incoming[section.id] as ListSlot | undefined) ?? emptyListSlot();
+    const allowVideo = Boolean(section.allowVideo);
+    let items = list.items.map((item) => cleanMediaItem(item, allowVideo));
+    if (section.kind === "fixedList") {
+      const count = sectionSlotCount(section);
+      items = items.slice(0, count);
+      while (items.length < count) items.push(emptyMediaItem());
+      items = withSlotKeys(items, section);
+    } else {
+      items = items.filter((item) => item.url || item.alt || item.posterUrl);
+      const max = section.maxItems ?? 24;
+      items = items.slice(0, max);
+    }
+    nextPage[section.id] = { items };
+  }
+  return nextPage;
+}
+
+/** How many times a conditional save re-reads and re-applies before giving up. */
+const SAVE_ATTEMPTS = 4;
+
+export type SavedSitePage = {
+  /** Everything now stored for the workspace, this page included. */
+  contents: SiteContents;
+  /**
+   * True when this page had itself changed since `baseline` was read, so the
+   * save replaced somebody else's edit to the same page rather than merging
+   * alongside it. Null baseline means the caller didn't ask.
+   */
+  overwrote: boolean;
+};
+
+/**
+ * Save one page without touching the rest of the workspace.
+ *
+ * The whole workspace lives in a single `app_config` row, so writing the
+ * editor's copy back wholesale would undo every other page saved since it
+ * loaded - two editors on entirely different pages used to clobber each other.
+ * This re-reads the row, drops only this page in, and writes conditionally on
+ * the `updatedAt` it just read. If someone slipped in between, it re-reads and
+ * re-applies the same page onto the newer row, so no concurrent save is lost.
+ *
+ * Two editors on the *same* page still can't both win; `overwrote` says so.
+ */
+export async function saveSitePage(
+  workspace: SiteContentsWorkspace,
+  pageId: string,
+  contents: SiteContents,
+  baseline: PageContents | null = null,
+): Promise<SavedSitePage> {
+  const def = pageDef(workspace, pageId);
+  if (!def) throw new Error("That page is not in the site contents map.");
+
+  const key = siteContentsConfigKey(workspace);
+  const page = cleanPage(def, contents.pages[pageId] ?? emptyPage(def));
+
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const [row] = await studioData.list<{ value: unknown }>("app_config", {
+      where: { key },
+      limit: 1,
+    });
+    const stored = parseSiteContents(workspace, row?.value);
+    const next: SiteContents = {
+      pages: { ...stored.pages, [pageId]: page },
+      updatedAt: new Date().toISOString(),
+    };
+    const overwrote = Boolean(
+      baseline && !samePage(def, stored.pages[pageId] ?? emptyPage(def), baseline),
+    );
+
+    // No row yet, or one written before saves were stamped: nothing to compare
+    // against, so write it plainly. That write stamps the timestamp every save
+    // after this one is guarded by.
+    if (!row || !stored.updatedAt) {
+      await studioData.upsert("app_config", { key, value: next });
+      return { contents: next, overwrote };
+    }
+
+    const changed = await studioData.updateWhere(
+      "app_config",
+      { key, updatedAt: stored.updatedAt },
+      { value: next },
+    );
+    if (changed) return { contents: next, overwrote };
   }
 
-  const next: SiteContents = {
-    pages,
-    updatedAt: now,
-  };
-  await studioData.upsert("app_config", {
-    key: siteContentsConfigKey(workspace),
-    value: next,
-  });
-  return next;
+  throw new Error("Site contents are being saved by someone else. Try again in a moment.");
+}
+
+/**
+ * Whether two copies of a page hold the same thing. Both sides are squared up
+ * against the schema first, so the slot order is the schema's either way and a
+ * string compare is enough.
+ */
+function samePage(def: PageDef, left: PageContents, right: PageContents) {
+  return JSON.stringify(cleanPage(def, left)) === JSON.stringify(cleanPage(def, right));
 }
 
 export function sectionValue(

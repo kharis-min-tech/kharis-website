@@ -77,8 +77,13 @@ export const studioData = {
     });
   },
 
+  /** The number of rows the filter matched. 0 means nothing was written. */
   async updateWhere(resource: StudioResource, where: Where, patch: Record<string, unknown>) {
-    await studioRequest(dataPath(resource), { method: "PATCH", body: { where, patch } });
+    const data = (await studioRequest(dataPath(resource), {
+      method: "PATCH",
+      body: { where, patch },
+    })) as { changed?: unknown } | null;
+    return typeof data?.changed === "number" ? data.changed : 0;
   },
 
   async remove(resource: StudioResource, key: string) {

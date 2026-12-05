@@ -21,7 +21,7 @@ function branchChoices(branches: BranchOption[]) {
 }
 
 export default function VisitorsPage() {
-  const { isSuperAdmin, canEditBranch } = useStudioRole();
+  const { isSuperAdmin, canEdit } = useStudioRole();
   const [branches, setBranches] = useState<BranchOption[]>([]);
 
   useEffect(() => {
@@ -48,7 +48,11 @@ export default function VisitorsPage() {
           key: "branch_name",
           label: "Branch",
           kind: "select",
-          options: branchChoices(branches.filter((branch) => canEditBranch(branch.id))),
+          options: branchChoices(
+            branches.filter((branch) =>
+              canEdit({ branchId: branch.id, workspace: branch.workspace }),
+            ),
+          ),
         },
         { key: "message", label: "Message", kind: "textarea" },
       ]}
