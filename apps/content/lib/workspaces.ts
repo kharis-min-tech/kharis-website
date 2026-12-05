@@ -93,8 +93,34 @@ export function workspaceById(id: string | null | undefined) {
   return WORKSPACES.find((workspace) => workspace.id === id) ?? null;
 }
 
-/** The only sections a branch admin can use. RLS scopes their rows to their branches. */
-export const BRANCH_ADMIN_PAGES = ["/branches", "/events", "/messages", "/visitors"];
+/**
+ * The only sections a branch admin can use. RLS scopes their rows to their
+ * branches.
+ *
+ * Messages and visitors are deliberately absent. Both hold what the public
+ * typed into a form -- names, email addresses, phone numbers -- and the
+ * database now keeps them with super admins, so showing the pages here would
+ * only produce an empty list and a refused save.
+ */
+export const BRANCH_ADMIN_PAGES = ["/branches", "/events"];
+
+/**
+ * The sections a website admin can use, within the workspaces they are granted.
+ *
+ * Absent on purpose, because the database keeps each one with super admins:
+ * Testimonies and Messages (shared content and personal data), Live and
+ * Documents (other app_config keys, where only the site_contents_* rows are
+ * workspace-scoped), Plans and Daily Prayers (no workspace column to scope by),
+ * Department Videos and Users.
+ */
+export const WORKSPACE_ADMIN_PAGES = [
+  "/site-contents",
+  "/branches",
+  "/events",
+  "/announcements",
+  "/daily",
+  "/daily-message",
+];
 
 function listLabels(nav: StudioNavItem[]) {
   const labels = nav.map((item) => item.label);
@@ -102,21 +128,36 @@ function listLabels(nav: StudioNavItem[]) {
   return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
 }
 
-/** Workspaces and sections the role can open. A workspace with nothing left is hidden. */
-export function workspacesForRole(role: StudioRole): StudioWorkspace[] {
+/**
+ * Workspaces and sections the account can open. A workspace with nothing left
+ * is hidden.
+ *
+ * `granted` is the account's own workspace list, which only matters for a
+ * website admin. "General" never appears for anyone but a super admin: it holds
+ * the shared testimonies, the form tables and the studio accounts themselves.
+ */
+export function workspacesForRole(
+  role: StudioRole,
+  granted: readonly string[] = [],
+): StudioWorkspace[] {
   if (role === "super_admin") return WORKSPACES;
-  if (role !== "branch_admin") return [];
+  if (role !== "branch_admin" && role !== "workspace_admin") return [];
+
+  const pages = role === "workspace_admin" ? WORKSPACE_ADMIN_PAGES : BRANCH_ADMIN_PAGES;
   return WORKSPACES.flatMap((workspace) => {
-    const nav = workspace.nav.filter((item) => BRANCH_ADMIN_PAGES.includes(item.href));
+    if (workspace.id === "general") return [];
+    if (role === "workspace_admin" && !granted.includes(workspace.id)) return [];
+    const nav = workspace.nav.filter((item) => pages.includes(item.href));
     if (!nav.length) return [];
-    return [{ ...workspace, nav, description: `${listLabels(nav)} for your branches.` }];
+    const scope = role === "workspace_admin" ? workspace.name : "your branches";
+    return [{ ...workspace, nav, description: `${listLabels(nav)} for ${scope}.` }];
   });
 }
 
-/** Whether the role may open a studio path. Anything else redirects to /. */
-export function canOpenPath(role: StudioRole, pathname: string) {
+/** Whether the account may open a studio path. Anything else redirects to /. */
+export function canOpenPath(role: StudioRole, pathname: string, granted: readonly string[] = []) {
   if (role === "super_admin") return true;
-  const workspaces = workspacesForRole(role);
+  const workspaces = workspacesForRole(role, granted);
   if (!workspaces.length) return false;
   if (pathname === "/") return true;
   if (pathname.startsWith("/workspace/")) {

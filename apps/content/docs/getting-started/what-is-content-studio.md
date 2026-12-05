@@ -16,7 +16,7 @@ That's the design principle behind Content Studio, and the verse on its sign-in 
 
 **One place, every surface.** Branches, events, announcements, and testimonies are written once and shown wherever they belong. An event can appear on the main website, the KP2 site, and the app at the same time, from a single entry.
 
-**Role-aware by default.** A branch admin sees their branches and nothing else. They cannot open another branch's messages, because those screens are not available to them.
+**Role-aware by default.** A branch admin sees their branches and nothing else; a website admin sees the sites they run. Neither can open the inbox at all, because those screens are not available to them — and the database would refuse the request even if they were.
 
 **Safe changes.** Branches, venues, and services are deactivated rather than deleted, so nothing is lost by accident. Every delete asks first.
 

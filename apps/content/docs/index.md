@@ -47,7 +47,7 @@ features:
   - icon:
       src: /icons/roles.svg
     title: Roles & Access
-    details: Super admins run everything. Branch admins edit their own branches. Everyone else waits until they are given a role.
+    details: Super admins run everything. Website admins run the sites they are given. Branch admins edit their own branches. Everyone else waits until they are given a role.
     link: /getting-started/roles-permissions
     linkText: View Roles
 ---

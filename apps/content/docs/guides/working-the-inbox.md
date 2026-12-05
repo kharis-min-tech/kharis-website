@@ -30,6 +30,6 @@ Messages can contain private things: health, family, money. Don't forward them m
 - Choose **Read** and archive anything that's been dealt with.
 - Check [Visitors](/studio/visitors) for people planning to come on Sunday, so the welcome team knows to expect them.
 
-## Branch admins
+## Who can work the inbox
 
-You only see messages sent to your branches. If one arrives for another branch by mistake, tell a super admin rather than deleting it.
+Super admins only. Messages carry people's names, email addresses and phone numbers, so the inbox is not opened up per branch or per website. If a branch needs to know about an enquiry, they are emailed it when it arrives -- the notification goes to the branch's own inbox, separately from this page.

@@ -63,7 +63,15 @@ describe("studio API requests", () => {
       reply(200, {
         status: true,
         message: "ok",
-        data: { id: "u1", email: "a@example.com", role: "branch_admin", branchIds: ["b1", 7] },
+        data: {
+          id: "u1",
+          email: "a@example.com",
+          role: "branch_admin",
+          branchIds: ["b1", 7],
+          // "general" is not grantable, so it is dropped like any other
+          // unknown value rather than trusted because the API sent it.
+          workspaces: ["kp2", "general", 7],
+        },
       }),
     );
 
@@ -72,6 +80,7 @@ describe("studio API requests", () => {
       email: "a@example.com",
       role: "branch_admin",
       branchIds: ["b1"],
+      workspaces: ["kp2"],
     });
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.example.org/v1/studio/me",

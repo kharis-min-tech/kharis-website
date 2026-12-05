@@ -36,13 +36,11 @@ create policy "Public can read published plans"
   to anon, authenticated
   using (status = 'published');
 
-drop policy if exists "Authenticated can manage plans" on public.content_plans;
-create policy "Authenticated can manage plans"
-  on public.content_plans
-  for all
-  to authenticated
-  using (true)
-  with check (true);
+-- Writes are NOT defined here. This file once created an "Authenticated can
+-- manage plans" policy with using (true), which let any signed-in account --
+-- including one with no role granted -- create, edit and delete plans. See
+-- 007_studio_workspace_rbac.sql, which replaces it with is_super_admin() and
+-- drops the old name so re-running this file cannot bring it back.
 
 grant select on public.content_plans to anon, authenticated;
 grant insert, update, delete on public.content_plans to authenticated;

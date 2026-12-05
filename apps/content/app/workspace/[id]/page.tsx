@@ -46,8 +46,10 @@ export default function WorkspacePage() {
   const params = useParams<{ id: string }>();
   const access = useStudioRole();
   const workspace = useMemo(
-    () => workspacesForRole(access.role).find((item) => item.id === params.id) ?? null,
-    [access.role, params.id],
+    () =>
+      workspacesForRole(access.role, access.workspaces).find((item) => item.id === params.id) ??
+      null,
+    [access.role, access.workspaces, params.id],
   );
   const [counts, setCounts] = useState<Record<string, number | null>>({});
 

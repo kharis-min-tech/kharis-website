@@ -2,6 +2,20 @@
 
 What's changed in Content Studio, newest first.
 
+## December 2026
+
+### A role for running one website
+
+- New **Website admin** role. Give someone the Kharis Website, the KP2 Website, or the Mobile App, and they run its site contents, events, announcements and branches -- without reaching the others. See [Roles & Permissions](/getting-started/roles-permissions).
+- The **Users** screen now asks which websites a website admin runs, the same way it asks which branches a branch admin looks after.
+- Changing someone's role now clears what the old role reached, so nothing is left granted in the background.
+
+### Messages and visitors are super admin only
+
+- **Messages**, **Visitors** and quiz results now open for super admins alone. They carry names, email addresses and phone numbers, so they are no longer shown per branch.
+- Branches are still emailed every enquiry and planned visit as it arrives, so nobody stops hearing about their own people.
+- Branch admins keep their branches and their branches' events.
+
 ## November 2026
 
 ### Plans
