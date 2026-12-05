@@ -4,6 +4,11 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### Two people can edit pictures at once
+
+- Saving a **Site contents** page now saves that page alone. Before, it wrote back every page you had loaded, so two people working on different pages quietly undid each other's work. Website admins make that likelier, which is why it is fixed now.
+- If someone else changed the _same_ page while you had it open, the save still goes through and tells you so, rather than failing or going quiet.
+
 ### A role for running one website
 
 - New **Website admin** role. Give someone the Kharis Website, the KP2 Website, or the Mobile App, and they run its site contents, events, announcements and branches -- without reaching the others. See [Roles & Permissions](/getting-started/roles-permissions).

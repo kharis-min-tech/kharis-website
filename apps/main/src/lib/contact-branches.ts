@@ -176,16 +176,14 @@ export function isUkBranch(branch: ContactLocation): boolean {
 }
 
 /**
- * KP2 or Kharis, from the workspace set in the content studio. Rows left on the default
- * "general" workspace fall back to their name ("KP2 London").
+ * KP2 or Kharis, from the workspace set in the content studio.
+ *
+ * Re-exported from shared/ rather than defined here: KP2 and the studio decide
+ * the same thing, and this copy used to ignore the slug, so a branch with the
+ * slug `kp2-x` and a plain name showed on this site as well as KP2's.
  */
-export function isKp2Branch(
-  branch: Pick<ContactLocation, "name" | "workspace"> & { group?: string | null },
-): boolean {
-  if (branch.workspace === "kp2") return true;
-  if (branch.workspace === "kharis") return false;
-  return /^KP2\b/i.test(branch.name.trim()) || /phase 2/i.test(branch.group ?? "");
-}
+export { isKp2Branch } from "../../../../shared/branch-family";
+import { isKp2Branch } from "../../../../shared/branch-family";
 
 /** Main Kharis branches first, then KP2, each group keeping the studio's order. */
 export function kharisFirst<T extends Pick<ContactLocation, "name" | "workspace">>(
