@@ -11,7 +11,6 @@ import "./globals.css";
 import "./motion.css";
 import "./mobile.css";
 import "./refresh-overrides.css";
-import "./department-detail.css";
 
 /* Clean Vive / Apple-like type (not bubble Quicksand).
  * Loaded as the variable font (no `weight` key) so body copy can sit at 400

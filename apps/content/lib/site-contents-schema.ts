@@ -85,13 +85,14 @@ export type PageDef = {
  * Music's photograph to Live Visuals the moment one is added above it. The
  * key survives reordering.
  *
- * Both surfaces that show these read the same entry, so one edit changes the
- * card on /life/departments and the hero on /departments/<slug> together.
+ * One surface: the cards on /life/departments. There was a per-department
+ * page behind each too, until it turned out nothing had linked to those
+ * since 19 November and they were removed.
  */
 const DEPARTMENTS_SECTION: SectionDef = {
   id: "departments",
   label: "Department photographs",
-  hint: "One per department. Each shows on its card and on its own page.",
+  hint: "One per department, shown on its card on the departments page.",
   kind: "fixedList",
   items: DEPARTMENT_PAGES.map((department) => ({
     key: department.slug,

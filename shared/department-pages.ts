@@ -3,9 +3,11 @@
  *
  * Shared because Content Studio seeds its Departments slots from this list:
  * one slot per department, keyed on slug, so an editor can change the
- * Evangelism photograph without touching Music's. Both surfaces that render
- * these read the same entry - the cards on /life/departments and the hero on
- * /departments/<slug> - so one edit moves both.
+ * Evangelism photograph without touching Music's.
+ *
+ * There were two surfaces until /departments/<slug> went: the cards here and
+ * a hero on a per-department page that nothing had linked to since 19
+ * November. The cards are the whole of it now.
  *
  * Adding a department is adding an entry here. The Studio slot appears with
  * it, carrying whatever photograph is set below as its default.
