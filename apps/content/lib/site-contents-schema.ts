@@ -1,4 +1,5 @@
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
+import { HERO_SLIDES } from "../../../shared/hero-media";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -99,15 +100,21 @@ export const KHARIS_PAGES: PageDef[] = [
   {
     id: "home",
     label: "Home",
-    hint: "Hero band, Know Us cards, building, testimonies and app screens.",
+    hint: "Hero rail, Know Us cards, building, testimonies and app screens.",
     sections: [
       {
         id: "hero",
         label: "Hero",
-        hint: "Ordered panorama slides. Images or videos with posters.",
+        /* "Panorama slides" described the band hero, which was deleted and
+           replaced by a rail of upright photographs. The wording outlived
+           it, so the panel was describing a hero nobody has seen in months. */
+        hint: "Ordered hero photographs. The rail shows twelve at a time; a video shows its poster.",
         kind: "orderedList",
         minItems: 0,
-        maxItems: 16,
+        /* Never below what the site already ships. The old cap of 16 sat
+           under the nineteen slides in shared/hero-media.ts, so the panel
+           could not have held the hero even once its defaults were right. */
+        maxItems: Math.max(24, HERO_SLIDES.length),
         allowVideo: true,
       },
       {

@@ -48,7 +48,9 @@ const apps = [
   {
     id: "main",
     publicDir: ".media-staging/main/images",
-    sourceDirs: ["apps/main/src"],
+    /* shared/ too: hero-media.ts and life-activities.ts hold main's CDN
+       URLs now, and a rewrite that skipped them would strand those. */
+    sourceDirs: ["apps/main/src", "shared"],
     localPrefix: "/images/",
   },
   {

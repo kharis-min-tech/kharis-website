@@ -1,4 +1,5 @@
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
+import { HERO_SLIDES } from "../../../shared/hero-media";
 import type { MediaItem, SiteContentsWorkspace } from "@/lib/site-contents-schema";
 
 export type DefaultMedia = Pick<MediaItem, "kind" | "url" | "posterUrl" | "alt">;
@@ -34,6 +35,26 @@ const vid = (url: string, posterUrl: string, alt = ""): DefaultMedia => ({
  * site renders. The alternative was copying ~190 CDN URLs into this file and
  * keeping them in step by hand, which would be wrong within a month.
  */
+/**
+ * Homepage hero, generated from the list apps/main actually renders.
+ *
+ * This was eight hand-copied slides against the site's nineteen, and the
+ * gap mattered: `heroSlidesOrFallback` swaps the whole fallback out for
+ * whatever Studio has saved, so the first editor to touch this panel would
+ * have published the stale eight and dropped eleven photographs - the one
+ * the rail opens on among them. Generating it means the panel cannot say
+ * anything the page does not.
+ */
+const HOME_HERO_META = {
+  path: "/",
+  hash: "top",
+  defaults: HERO_SLIDES.map((slide) =>
+    slide.type === "video"
+      ? vid(slide.src, slide.poster ?? "", slide.alt ?? "")
+      : img(slide.src, slide.alt ?? ""),
+  ),
+};
+
 const LIFE_TUNNEL_META: PageMeta = {
   tunnel: {
     path: "/life",
@@ -57,45 +78,7 @@ const LIFE_GALLERY_META: PageMeta = Object.fromEntries(
 
 const KHARIS: WorkspaceMeta = {
   home: {
-    hero: {
-      path: "/",
-      hash: "top",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/main/60262eef48c53cc5/locations/london-sunday-smiles.jpg",
-          "Members of Kharis London smiling during a service",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/72df91d4341c5b55/events/sunday-pastor-open-bible.jpg",
-          "Pastor David preaching with an open Bible at a Kharis service",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/1cd1968f552f6970/hero/worship-altar.jpg",
-          "The congregation worshipping at the altar during a Kharis service",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/00a8e9b517ac4517/hero/easter-bibles-raised.jpg",
-          "The congregation raising their Bibles at the Easter service",
-        ),
-        vid(
-          "https://images.kharis.org/site-images/main/bccc7c3a84bff0b1/Glory%20to%20the%20lamb%20-%20Trim-960w.mp4",
-          "https://images.kharis.org/site-images/main/1cd1968f552f6970/hero/worship-altar.jpg",
-          "Worship to Glory to the Lamb at a Kharis service",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/b8180db67daeb332/hero/preaching-open-bible.jpg",
-          "Preaching with arms outstretched and an open Bible in hand",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/56fc2395a9b23afb/contact/easter-welcome-wave.jpg",
-          "People waving as they arrive for a Kharis Easter service",
-        ),
-        img(
-          "https://images.kharis.org/site-images/main/4ac6c245a7e4d9c2/hero/impartation-celebration.jpg",
-          "Pastor David celebrating with the congregation at the Impartation Service",
-        ),
-      ],
-    },
+    hero: HOME_HERO_META,
     knowUs: {
       path: "/",
       hash: "know",
