@@ -308,17 +308,6 @@ const KHARIS: WorkspaceMeta = {
       ],
     },
   },
-  events: {
-    hero: {
-      path: "/events",
-      defaults: [
-        img(
-          "https://images.kharis.org/site-images/main/4ad6b94f8e2d8cf0/events-hero-banquet.jpg",
-          "Events hero",
-        ),
-      ],
-    },
-  },
 };
 
 const KP2: WorkspaceMeta = {

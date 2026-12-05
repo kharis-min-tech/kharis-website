@@ -280,19 +280,6 @@ export const KHARIS_PAGES: PageDef[] = [
       },
     ],
   },
-  {
-    id: "events",
-    label: "Events",
-    hint: "Events page hero.",
-    sections: [
-      {
-        id: "hero",
-        label: "Hero",
-        hint: "Events page hero photograph.",
-        kind: "single",
-      },
-    ],
-  },
 ];
 
 export const KP2_PAGES: PageDef[] = [
