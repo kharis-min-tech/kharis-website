@@ -16,7 +16,7 @@ import { initials } from "@/lib/studio-dashboard";
 import { StudioRoleProvider, studioAccess } from "@/lib/studio-role";
 import { getSupabase } from "@/lib/supabase";
 
-const PUBLIC_PATHS = ["/cookies", "/set-password"];
+const PUBLIC_PATHS = ["/cookies", "/reset", "/set-password"];
 
 /**
  * The websites a branch admin's branches belong to.
@@ -62,6 +62,7 @@ const APP_TOP_LEVEL = new Set([
   "live",
   "messages",
   "plans",
+  "reset",
   "set-password",
   "site-contents",
   "testimonies",

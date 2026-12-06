@@ -118,13 +118,12 @@ export function SetPasswordForm() {
               {invalidReason || "The link is invalid or has expired."}
             </p>
             <p className="text-sm text-muted-foreground">
-              Ask a super admin to press{" "}
-              <span className="font-semibold text-foreground">Send password reset</span> for your
-              account, then use the newest email.
+              Ask for a new one below, and use the newest email. A super admin can also send one
+              from the Users page.
             </p>
           </div>
-          <Link href="/" className={cn(buttonClasses("default", "default"), "h-10 w-full")}>
-            Back to sign in
+          <Link href="/reset" className={cn(buttonClasses("default", "default"), "h-10 w-full")}>
+            Email me a new link
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
