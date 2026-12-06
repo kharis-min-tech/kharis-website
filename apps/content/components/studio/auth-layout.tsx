@@ -74,7 +74,9 @@ export function AuthLayout({
             </div>
           ) : null}
           {children ? <div className={cn(center && "text-center")}>{children}</div> : null}
-          {footer ? <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div> : null}
+          {footer ? (
+            <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
+          ) : null}
         </div>
       </div>
 
