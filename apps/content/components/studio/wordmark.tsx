@@ -79,11 +79,16 @@ export function Wordmark({ className }: { className?: string }) {
     for (let y = 0; y < height; y += step) {
       for (let x = 0; x < width; x += step) {
         if (pixels[(y * width + x) * 4 + 3]! <= 130) continue;
+        // Each dot starts a little away from where it belongs and fades up
+        // into place. It used to be flung in from beyond the edges of the
+        // canvas, which made loading the screen the loudest thing on it.
+        const angle = Math.random() * Math.PI * 2;
+        const drift = 10 + Math.random() * 26;
         dots.push({
           hx: x,
           hy: y,
-          x: width / 2 + (Math.random() - 0.5) * width * 1.3,
-          y: height / 2 + (Math.random() - 0.5) * height * 2.6,
+          x: x + Math.cos(angle) * drift,
+          y: y + Math.sin(angle) * drift,
           vx: 0,
           vy: 0,
           phase: Math.random() * Math.PI * 2,
@@ -114,9 +119,19 @@ export function Wordmark({ className }: { className?: string }) {
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
 
+    // The words fade up over this long, measured in real time so a slow
+    // machine gets the same entrance rather than a quicker one.
+    const FADE_MS = 2200;
+    const began = performance.now();
+
     let clock = 0;
-    const paint = () => {
+    const paint = (at: number) => {
       clock += 0.007;
+
+      const through = still ? 1 : Math.min(1, (at - began) / FADE_MS);
+      // Smoothstep: no sudden start, no sudden stop.
+      ctx.globalAlpha = through * through * (3 - 2 * through);
+
       ctx.clearRect(0, 0, width, height);
       for (const dot of dots) {
         if (!still) {
@@ -142,7 +157,7 @@ export function Wordmark({ className }: { className?: string }) {
       }
       frameRef.current = requestAnimationFrame(paint);
     };
-    paint();
+    frameRef.current = requestAnimationFrame(paint);
 
     cleanupRef.current = () => {
       el.removeEventListener("pointermove", onMove);
