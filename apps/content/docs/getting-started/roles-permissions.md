@@ -4,9 +4,9 @@ What you can see and do in Content Studio is decided by the **role** on your acc
 
 ## The one thing to understand first
 
-The studio hides what your role cannot use, and the database refuses it as well. Someone who typed the address of a page their role cannot use would be sent back, and a save that slipped through would still be rejected underneath.
+Your role is the whole answer. The studio hides what it doesn't cover, and there is no way round that: typing the address of a page your role doesn't cover sends you back to the overview, and a save you shouldn't be able to make is refused. If you need something you can't reach, the answer is always to ask a super admin rather than to look for another route in.
 
-That is also why a failed access check never falls back to full access. If the studio can't confirm your role, it shows you nothing.
+It also means a role is never guessed at. If the studio can't confirm yours, it shows you nothing until it can.
 
 ## The roles
 

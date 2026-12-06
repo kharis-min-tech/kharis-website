@@ -1,56 +1,66 @@
 /* Content Studio docs theme. */
 
 :root {
-  --studio-purple: #6d28d9;
-  --studio-purple-deep: #451ebb;
-  --studio-gold: #d97706;
+  --studio-purple: #630ed4;
+  --studio-purple-deep: #4a0ba0;
+  --studio-gold: #886910;
 }
 
+/* Kharis Design System, the same values the studio itself uses: one purple,
+   one yellow, Plus Jakarta Sans. The docs had their own purple (#6d28d9),
+   their own gold (#d97706) and Inter, so reading them felt like a different
+   product from the thing they describe. */
 :root {
-  --vp-c-brand-1: #6d28d9;
-  --vp-c-brand-2: #451ebb;
-  --vp-c-brand-3: #5d3fd3;
-  --vp-c-brand-soft: rgba(109, 40, 217, 0.12);
+  --vp-c-brand-1: #630ed4;
+  --vp-c-brand-2: #4a0ba0;
+  --vp-c-brand-3: #a97ae7;
+  --vp-c-brand-soft: rgba(99, 14, 212, 0.1);
   --vp-c-bg: #ffffff;
-  --vp-c-bg-soft: #f9f9f9;
-  --vp-c-bg-mute: #f3f0ff;
-  --vp-c-text-1: #1a1c1c;
-  --vp-c-text-2: #4b5563;
-  --vp-c-text-3: #6b7280;
-  --vp-c-border: #e5e1f0;
-  --vp-c-divider: #ede9fe;
-  --vp-c-tip-1: #6d28d9;
-  --vp-c-tip-2: #451ebb;
-  --vp-c-tip-soft: rgba(109, 40, 217, 0.08);
-  --vp-c-warning-1: #d97706;
-  --vp-c-warning-2: #b45309;
-  --vp-c-warning-soft: rgba(217, 119, 6, 0.08);
-  --vp-c-danger-1: #e11d48;
-  --vp-c-danger-2: #be123c;
-  --vp-c-danger-soft: rgba(225, 29, 72, 0.08);
+  --vp-c-bg-alt: #f5f5f3;
+  --vp-c-bg-soft: #f5f5f3;
+  --vp-c-bg-mute: #ededeb;
+  --vp-c-text-1: #111113;
+  --vp-c-text-2: #5f5f67;
+  --vp-c-text-3: #8c8c95;
+  --vp-c-border: rgba(17, 17, 19, 0.09);
+  --vp-c-divider: rgba(17, 17, 19, 0.07);
+  --vp-c-tip-1: #630ed4;
+  --vp-c-tip-2: #4a0ba0;
+  --vp-c-tip-soft: rgba(99, 14, 212, 0.08);
+  /* Yellow is unreadable as text on white, so warnings take the design
+     system's yellow-text tone and keep the yellow itself as the fill. */
+  --vp-c-warning-1: #886910;
+  --vp-c-warning-2: #6b5208;
+  --vp-c-warning-soft: rgba(247, 190, 29, 0.16);
+  --vp-c-danger-1: #b4231a;
+  --vp-c-danger-2: #8f1b14;
+  --vp-c-danger-soft: rgba(180, 35, 26, 0.08);
   --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vp-font-family-base:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --vp-font-family-mono: "JetBrains Mono", "Fira Code", monospace;
 }
 
 .dark {
-  --vp-c-brand-1: #a78bfa;
-  --vp-c-brand-2: #8b5cf6;
-  --vp-c-brand-3: #7c3aed;
-  --vp-c-brand-soft: rgba(167, 139, 250, 0.1);
-  --vp-c-bg: #0a0a0a;
+  --vp-c-brand-1: #a97ae7;
+  --vp-c-brand-2: #630ed4;
+  --vp-c-brand-3: #a97ae7;
+  --vp-c-brand-soft: rgba(169, 122, 231, 0.12);
+  --vp-c-bg: #0c0c0e;
   --vp-c-bg-alt: #161618;
-  --vp-c-bg-soft: #111111;
-  --vp-c-bg-mute: #1a1a1a;
-  --vp-c-text-1: #f0f0f0;
-  --vp-c-text-2: #a0a0a0;
-  --vp-c-text-3: #606060;
-  --vp-c-border: #222222;
-  --vp-c-divider: #1e1e1e;
-  --vp-c-tip-1: #a78bfa;
-  --vp-c-tip-soft: rgba(167, 139, 250, 0.1);
-  --vp-c-warning-1: #f8b537;
-  --vp-c-warning-soft: rgba(248, 181, 55, 0.1);
+  --vp-c-bg-soft: #161618;
+  --vp-c-bg-mute: #232326;
+  --vp-c-text-1: #f4f4f5;
+  --vp-c-text-2: #a3a3ab;
+  --vp-c-text-3: #71717a;
+  --vp-c-border: rgba(255, 255, 255, 0.09);
+  --vp-c-divider: rgba(255, 255, 255, 0.07);
+  --vp-c-tip-1: #a97ae7;
+  --vp-c-tip-soft: rgba(169, 122, 231, 0.12);
+  --vp-c-warning-1: #f7be1d;
+  --vp-c-warning-soft: rgba(247, 190, 29, 0.12);
+  --vp-c-danger-1: #f58b82;
+  --vp-c-danger-soft: rgba(245, 139, 130, 0.1);
   color-scheme: dark;
 }
 
@@ -97,14 +107,14 @@
   border: 1px solid var(--vp-c-border) !important;
   border-radius: 10px !important;
   box-shadow:
-    rgba(109, 40, 217, 0.12) 0 8px 32px,
+    rgba(99, 14, 212, 0.12) 0 8px 32px,
     rgba(0, 0, 0, 0.08) 0 2px 8px !important;
   background: var(--vp-c-bg) !important;
 }
 .dark .VPFlyout .menu {
   box-shadow:
     rgba(0, 0, 0, 0.4) 0 8px 32px,
-    rgba(109, 40, 217, 0.15) 0 2px 8px !important;
+    rgba(99, 14, 212, 0.15) 0 2px 8px !important;
 }
 .VPFlyout .VPMenuLink a {
   border-radius: 6px;
@@ -268,15 +278,15 @@
   margin: 1.25rem 0;
 }
 .vp-doc .custom-block.tip {
-  border-color: rgba(109, 40, 217, 0.25);
+  border-color: rgba(99, 14, 212, 0.25);
   background: var(--vp-c-tip-soft);
 }
 .vp-doc .custom-block.warning {
-  border-color: rgba(217, 119, 6, 0.25);
+  border-color: rgba(247, 190, 29, 0.45);
   background: var(--vp-c-warning-soft);
 }
 .vp-doc .custom-block.danger {
-  border-color: rgba(225, 29, 72, 0.25);
+  border-color: rgba(180, 35, 26, 0.25);
   background: var(--vp-c-danger-soft);
 }
 .vp-doc .custom-block-title {
@@ -294,7 +304,7 @@
 
 /* Home */
 .VPHero .name {
-  background: linear-gradient(135deg, #6d28d9, #d97706);
+  background: linear-gradient(135deg, #630ed4, #f7be1d);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -331,7 +341,7 @@
   border-color: var(--vp-c-brand-1) !important;
   box-shadow:
     0 0 0 1px var(--vp-c-brand-soft),
-    0 4px 16px #6d28d914 !important;
+    0 4px 16px #630ed414 !important;
 }
 .VPFeature .title {
   font-size: 0.95rem;
@@ -349,8 +359,8 @@
 }
 
 .VPLocalSearchBox {
-  --vp-local-search-highlight-bg: rgba(109, 40, 217, 0.15);
-  --vp-local-search-highlight-text: #6d28d9;
+  --vp-local-search-highlight-bg: rgba(99, 14, 212, 0.15);
+  --vp-local-search-highlight-text: #630ed4;
 }
 
 /* Footer and pager */
@@ -399,7 +409,7 @@
   overflow: hidden;
   border: 1px solid var(--vp-c-border);
   box-shadow:
-    rgba(109, 40, 217, 0.12) 0 8px 30px,
+    rgba(99, 14, 212, 0.12) 0 8px 30px,
     rgba(0, 0, 0, 0.08) 0 2px 6px;
 }
 .screenshot-window::before {

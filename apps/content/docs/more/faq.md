@@ -8,7 +8,7 @@ Ask a super admin. They'll invite you from [Users](/administration/users), and y
 
 ### I forgot my password.
 
-Ask a super admin to press **Send password reset** for your account. Use the link in the newest email.
+Press **Forgotten your password?** on the sign-in screen and type your email address. A reset link is emailed to you. A super admin can also send one from [Users](/administration/users). Either way, use the link in the newest email. See [Signing In](/getting-started/signing-in#forgotten-your-password).
 
 ### I signed in and see "No access".
 

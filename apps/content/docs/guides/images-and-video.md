@@ -1,6 +1,6 @@
 # Images & Video
 
-Every picture and video you upload in the studio is stored in the church's media library and shown on the websites and the app. This page covers the limits and how to get files under them.
+Every picture and video you upload in the studio goes to the church's media library, and from there onto the websites and the app. This page covers the limits, and how to get a file under them.
 
 ## Limits
 
@@ -10,6 +10,8 @@ Every picture and video you upload in the studio is stored in the church's media
 | Videos | .mp4, .mov, .m4v, .webm    | 95 MB        |
 
 Files over the limit are refused before they upload, with a message saying so.
+
+Pictures on the websites' own pages — the photo at the top of About, the hero rail on Home — are chosen in [Site Contents](/studio/site-contents), and upload the same way as everything below.
 
 ## Uploading an image
 
@@ -41,11 +43,12 @@ Photos of people should be ones they'd be happy to see online. For children, che
 
 ## Where uploads appear
 
-| Uploaded on        | Appears                                |
-| ------------------ | -------------------------------------- |
-| Branch             | The branch's page, venues, and gallery |
-| Event cover image  | The event on every site it's shown on  |
-| Announcement image | With the announcement                  |
-| Testimony photo    | With the testimony                     |
-| Sermon thumbnail   | With the sermon record                 |
-| Department video   | The Department Discovery Quiz          |
+| Uploaded on        | Appears                                          |
+| ------------------ | ------------------------------------------------ |
+| Site contents      | The spot you chose, on that page of that website |
+| Branch             | The branch's page, venues, and gallery           |
+| Event cover image  | The event on every site it's shown on            |
+| Announcement image | With the announcement                            |
+| Testimony photo    | With the testimony                               |
+| Sermon thumbnail   | With the sermon record                           |
+| Department video   | The Department Discovery Quiz                    |

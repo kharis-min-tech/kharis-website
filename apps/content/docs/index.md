@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Content Studio
   text: Every Kharis Page, One Place.
-  tagline: Edit the websites and the mobile app from a single studio. Branches, events, messages, and daily content, with each person seeing only what they look after.
+  tagline: Change the words and pictures on the websites and the mobile app from one place. Pages, branches, events, messages, and daily content, with each person seeing only what they look after.
   actions:
     - theme: brand
       text: Get Started
@@ -20,6 +20,12 @@ features:
     details: General, Mobile App, Kharis Website, and KP2 Website. Pick where content belongs and the studio keeps you there.
     link: /studio/workspaces
     linkText: View Workspaces
+  - icon:
+      src: /icons/image.svg
+    title: Words & Pictures
+    details: Every photo on every page of both websites, listed by page in the order a visitor reads them. Find the spot, drop a file in, save.
+    link: /studio/site-contents
+    linkText: View Site Contents
   - icon:
       src: /icons/branches.svg
     title: Branches & Venues

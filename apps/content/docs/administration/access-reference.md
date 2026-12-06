@@ -60,10 +60,8 @@ Never shown to anyone but a super admin. It holds the shared content and the stu
 - Edit testimonies, department videos, documents, plans, daily prayers and the live stream
 - Invite, edit, reset, and delete studio users
 
-## How it's enforced
+## There is no way round the table
 
-Two layers, and the second is the one that counts.
+The sidebar, the workspace list and the overview only offer what your role covers, and opening the address of a section it doesn't cover sends you back to the overview. Beyond that, a read or a save outside your role is refused outright, so a page reached some other way would come back empty and a change wouldn't stick.
 
-The sidebar, the workspace list, and the overview only show what your role can use, and opening the address of a section your role can't use sends you back to the overview. That is the studio being tidy.
-
-Underneath, the database decides every read and write for itself, from your role and the websites or branches attached to it. A request that got past the screen would still come back refused and empty-handed. See [Roles & Permissions](/getting-started/roles-permissions).
+The practical version: if someone needs something this table says they can't have, change their role or their branches under [Users](/administration/users). See [Roles & Permissions](/getting-started/roles-permissions).

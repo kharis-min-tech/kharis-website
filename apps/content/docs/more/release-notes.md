@@ -4,6 +4,18 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### Reset your own password
+
+- **Forgotten your password?** on the sign-in screen emails you a reset link, so being locked out no longer means waiting for a super admin. They can still send one from [Users](/administration/users). See [Signing In](/getting-started/signing-in#forgotten-your-password).
+- An expired or already-used link now offers **Email me a new link** on the spot.
+
+### A quieter studio
+
+- The studio has been redesigned around the thing people actually sign in to do: change a sentence or swap a photo.
+- The **overview** is now a short list of what you look after, with a gold badge where pictures are still missing. The counts, the recent-messages panel, the quick actions and the daily verse are gone -- almost nobody signed in to read a number. Messages and visitors are still in the **General** workspace.
+- **Site contents** now reads down a page in the order a visitor would, with thumbnails of what is in each spot, a search box, and a filter for just the empty ones. See [Site Contents](/studio/site-contents).
+- New sign-in screen, and one typeface throughout.
+
 ### Two people can edit pictures at once
 
 - Saving a **Site contents** page now saves that page alone. Before, it wrote back every page you had loaded, so two people working on different pages quietly undid each other's work. Website admins make that likelier, which is why it is fixed now.
