@@ -8,7 +8,7 @@ The messages you're most likely to see, what they mean, and what to do.
 | ------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | No access                      | This account does not have access to the studio   | Ask a super admin for a role, then press **Check again**               |
 | We couldn't check your access  | The studio couldn't confirm your role just then   | Press **Try again**. If it keeps happening, tell a super admin         |
-| This link doesn't work         | The invite or reset link has expired or been used | Ask a super admin to **Send password reset**, and use the newest email |
+| This link doesn't work         | The invite or reset link has expired or been used | Press **Email me a new link** on that screen, and use the newest email |
 | Sign in again to upload files. | Your session ended while you were working         | Sign out, sign back in, and upload again                               |
 
 ## Saving

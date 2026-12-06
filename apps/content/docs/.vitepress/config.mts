@@ -19,6 +19,7 @@ const groups: { text: string; items: Page[] }[] = [
     items: [
       ["Overview", "/studio/overview", "gauge"],
       ["Workspaces", "/studio/workspaces", "grid"],
+      ["Site Contents", "/studio/site-contents", "image"],
       ["Branches", "/studio/branches", "church"],
       ["Events", "/studio/events", "calendar"],
       ["Announcements", "/studio/announcements", "megaphone"],
@@ -92,8 +93,8 @@ export default defineConfig({
   lastUpdated: false,
   head: [
     ["link", { rel: "icon", type: "image/png", href: "/documentation/favicon.png" }],
-    ["meta", { name: "theme-color", content: "#6D28D9", media: "(prefers-color-scheme: light)" }],
-    ["meta", { name: "theme-color", content: "#0a0a0a", media: "(prefers-color-scheme: dark)" }],
+    ["meta", { name: "theme-color", content: "#630ed4", media: "(prefers-color-scheme: light)" }],
+    ["meta", { name: "theme-color", content: "#0c0c0e", media: "(prefers-color-scheme: dark)" }],
     ["meta", { name: "robots", content: "noindex, nofollow" }],
     ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
     ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
@@ -101,7 +102,7 @@ export default defineConfig({
       "link",
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap",
       },
     ],
   ],

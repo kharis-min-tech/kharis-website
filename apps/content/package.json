@@ -10,6 +10,7 @@
     "docs:dev": "vitepress dev docs --port 3004",
     "docs:build": "vitepress build docs",
     "screenshots": "node docs/scripts/capture-screenshots.mjs",
+    "screenshots:demo": "node docs/scripts/capture-demo.mjs",
     "screenshots:upload": "node --env-file=../../.env.r2.local docs/scripts/upload-screenshots.mjs --upload",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

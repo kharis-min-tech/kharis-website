@@ -4,7 +4,7 @@
  * Branches and department videos stay real: they are already public on the websites.
  */
 
-export const DEMO_EMAIL = "daniel.boateng@kharis.org";
+export const DEMO_EMAIL = "john.doe@kharis.org";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -219,8 +219,8 @@ export function buildFixtures({ branches, now = new Date() }) {
     },
     {
       id: "vis-2",
-      name: "Daniel Okafor",
-      email: "d.okafor@example.com",
+      name: "Samuel Okafor",
+      email: "s.okafor@example.com",
       phone: null,
       branch_name: b1.name,
       message: "Site: KP2\nGathering: KP2 Youth Night\nMay contact: yes",

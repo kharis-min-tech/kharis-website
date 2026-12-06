@@ -13,7 +13,24 @@ import { useCallback, useEffect, useRef } from "react";
  *
  * Deliberately slow: the springs are soft and heavily damped so it settles
  * over a couple of seconds rather than snapping into place.
+ *
+ * The tones are read on every frame rather than captured when the dots are
+ * built, so switching theme recolours them mid-flight instead of restarting
+ * the entrance.
  */
+
+/**
+ * On ink, the design system's purple and yellow, "Content" cool and "Studio"
+ * warm. On white the wordmark is purple throughout: the yellow's text tone is
+ * the only yellow readable there, and drawn as scattered dots rather than
+ * solid type it comes out olive. The gold stays, on the line underneath.
+ */
+function tones() {
+  const dark =
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  return dark ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#630ed4" };
+}
+
 export function Wordmark({ className }: { className?: string }) {
   const hostRef = useRef<HTMLCanvasElement | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -64,7 +81,8 @@ export function Wordmark({ className }: { className?: string }) {
     paintCtx.fillText(WORDS, left, top);
 
     const pixels = paintCtx.getImageData(0, 0, width, height).data;
-    const step = width > 900 ? 3 : 4;
+    // Sampling stride: smaller means more dots, closer together.
+    const step = width > 900 ? 2 : 3;
     const dots: {
       hx: number;
       hy: number;
@@ -133,6 +151,7 @@ export function Wordmark({ className }: { className?: string }) {
       ctx.globalAlpha = through * through * (3 - 2 * through);
 
       ctx.clearRect(0, 0, width, height);
+      const { cool, warm } = tones();
       for (const dot of dots) {
         if (!still) {
           const dx = dot.x - pointer.x;
@@ -152,8 +171,8 @@ export function Wordmark({ className }: { className?: string }) {
           dot.x += dot.vx;
           dot.y += dot.vy;
         }
-        ctx.fillStyle = dot.warm ? "#f7be1d" : "#a97ae7";
-        ctx.fillRect(dot.x, dot.y, 2.1, 2.1);
+        ctx.fillStyle = dot.warm ? warm : cool;
+        ctx.fillRect(dot.x, dot.y, 1.9, 1.9);
       }
       frameRef.current = requestAnimationFrame(paint);
     };

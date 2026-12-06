@@ -48,6 +48,6 @@ Inside a workspace, **Messages** in the sidebar shows how many new messages that
 
 ## Who can open Messages
 
-Super admins only. Website admins and branch admins do not see this page, and the database refuses them the rows as well.
+Super admins only. Website admins and branch admins don't see this page, and can't reach the messages by any other route either.
 
 Branches are still told about their own enquiries: every submission is emailed to the branch's inbox as it arrives. This page is the record, not the notification. See [Working the Inbox](/guides/working-the-inbox) for a routine that keeps it clear.

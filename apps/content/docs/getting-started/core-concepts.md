@@ -17,7 +17,7 @@ Open a workspace from the sidebar and its sections appear underneath it. The wor
 
 ## Sections
 
-A **section** is one kind of content: Events, Announcements, Testimonies, and so on. Some sections appear in more than one workspace. **Events** sits under the Mobile App, Kharis Website, and KP2 Website, and shows each workspace its own list. **Branches** sits under General, Kharis Website, and KP2 Website, and is the same list wherever you open it.
+A **section** is one kind of content: Site contents, Events, Announcements, Testimonies, and so on. Some sections appear in more than one workspace. **Events** sits under the Mobile App, Kharis Website, and KP2 Website, and shows each workspace its own list. **Branches** sits under General, Kharis Website, and KP2 Website, and is the same list wherever you open it.
 
 If you open a section that needs a workspace without choosing one, the studio asks you to pick.
 
@@ -35,7 +35,7 @@ Branches, venues, and service times are never deleted from the studio. They are 
 
 ## Roles
 
-Every account has one role: **Super admin** or **Branch admin**. The role decides which workspaces and sections you see, and the same rule applies to every save. There is no way to switch role from inside the studio. See [Roles & Permissions](/getting-started/roles-permissions).
+Every account has one role: **Super admin**, **Website admin** or **Branch admin** — or none yet. The role decides which workspaces and sections you see, and the same rule applies to every save. There is no way to switch role from inside the studio. See [Roles & Permissions](/getting-started/roles-permissions).
 
 ::: tip Saving is always explicit
 Nothing in the studio saves as you type. Forms have a **Save** button, and you'll see a short confirmation in the corner when the change has gone through. If you close a panel without saving, the change is dropped.
