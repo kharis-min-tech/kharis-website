@@ -3,6 +3,13 @@
  *
  *   npm run screenshots                 all shots
  *   npm run screenshots -- events users only the named shots
+ *   npm run screenshots -- --offline    no Edge, no account, no API
+ *
+ * --offline makes up the session instead of asking you to sign in, and answers
+ * every studio call from fixtures.mjs, using Playwright's own Chromium rather
+ * than a browser channel. It cannot shoot the screens whose rows are real
+ * rather than fixtures - branches, branch-editor and department-videos, which
+ * read the live branch and video records - so it skips them.
  *
  * Needs the studio dev server (STUDIO_URL, default http://localhost:3002) and the Kharis
  * API it points at. The first run opens Microsoft Edge so you can sign in once; the
@@ -24,6 +31,57 @@ const AUTH_FILE = resolve(root, ".auth/studio.json");
 const OUT = resolve(root, "public/screenshots");
 const VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 1.5;
+const OFFLINE = process.argv.includes("--offline");
+/** Served from the real API, not from fixtures.mjs, so offline cannot draw them. */
+const NEEDS_REAL_ROWS = new Set(["branches", "branch-editor", "department-videos"]);
+/** Enough of a branch to name one. The full records the branch editor needs are real. */
+const OFFLINE_BRANCHES = [
+  { id: "br-1", name: "Accra", is_active: true },
+  { id: "br-2", name: "Birmingham", is_active: true },
+  { id: "br-3", name: "Brighton", is_active: true },
+];
+
+/**
+ * A session that was never issued. Offline mode photographs forms rather than
+ * submitting them, and every call the studio makes is answered below, so no
+ * token has to be real. Supabase reads a stored session straight back when it
+ * has not expired.
+ */
+function offlineState() {
+  const now = Math.floor(Date.now() / 1000);
+  const year = 365 * 24 * 60 * 60;
+  const session = {
+    access_token: "screenshot-placeholder",
+    refresh_token: "screenshot-placeholder",
+    token_type: "bearer",
+    expires_in: year,
+    expires_at: now + year,
+    user: {
+      id: "00000000-0000-4000-8000-0000000000aa",
+      aud: "authenticated",
+      role: "authenticated",
+      email: DEMO_EMAIL,
+      app_metadata: {},
+      user_metadata: {},
+      created_at: new Date((now - year) * 1000).toISOString(),
+    },
+  };
+  const ref = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://screenshots.invalid")
+    .replace(/^https?:\/\//, "")
+    .split(".")[0];
+  return {
+    session,
+    state: {
+      cookies: [],
+      origins: [
+        {
+          origin: STUDIO,
+          localStorage: [{ name: `sb-${ref}-auth-token`, value: JSON.stringify(session) }],
+        },
+      ],
+    },
+  };
+}
 
 async function apiBase() {
   if (process.env.KHARIS_API_URL) return process.env.KHARIS_API_URL.replace(/\/+$/, "");
@@ -199,21 +257,33 @@ async function settle(page) {
 }
 
 async function main() {
-  const only = new Set(process.argv.slice(2));
-  const shots = only.size ? SHOTS.filter((shot) => only.has(shot.name)) : SHOTS;
+  const only = new Set(process.argv.slice(2).filter((arg) => !arg.startsWith("--")));
+  let shots = only.size ? SHOTS.filter((shot) => only.has(shot.name)) : SHOTS;
+  if (OFFLINE) {
+    const skipped = shots.filter((shot) => NEEDS_REAL_ROWS.has(shot.name)).map((s) => s.name);
+    if (skipped.length) console.log(`offline: skipping ${skipped.join(", ")} (real rows)`);
+    shots = shots.filter((shot) => !NEEDS_REAL_ROWS.has(shot.name));
+  }
   if (!shots.length) throw new Error(`No shots named ${[...only].join(", ")}.`);
-  const api = await apiBase();
-  const browser = await chromium.launch({ channel: "msedge", headless: existsSync(AUTH_FILE) });
-  if (!existsSync(AUTH_FILE)) {
+  const api = OFFLINE ? "https://api.screenshots.invalid" : await apiBase();
+  const browser = OFFLINE
+    ? await chromium.launch()
+    : await chromium.launch({ channel: "msedge", headless: existsSync(AUTH_FILE) });
+  const offline = OFFLINE ? offlineState() : null;
+  if (!OFFLINE && !existsSync(AUTH_FILE)) {
     await signInOnce(browser);
   }
-  const saved = JSON.parse(await readFile(AUTH_FILE, "utf8"));
-  const realEmail = sessionOf(saved).user?.email ?? "";
+  const saved = offline ? offline.state : JSON.parse(await readFile(AUTH_FILE, "utf8"));
+  const realEmail = offline ? "" : (sessionOf(saved).user?.email ?? "");
   await mkdir(OUT, { recursive: true });
 
   let fixtures = null;
   async function data(authorization) {
     if (fixtures) return fixtures;
+    if (offline) {
+      fixtures = buildFixtures({ branches: OFFLINE_BRANCHES });
+      return fixtures;
+    }
     const response = await fetch(`${api}/v1/studio/data/branches/query`, {
       method: "POST",
       headers: { Authorization: authorization, "Content-Type": "application/json" },
@@ -258,6 +328,12 @@ async function main() {
       );
 
       await context.route(/\/auth\/v1\//, async (route) => {
+        // Supabase checks a stored session against /auth/v1/user. Offline that
+        // host does not resolve, and the failure signs the made-up session
+        // straight back out again.
+        if (offline) {
+          return route.fulfill({ status: 200, json: offline.session.user });
+        }
         const response = await route.fetch();
         const body = swapEmail(await response.text(), realEmail);
         await route.fulfill({ response, body });
@@ -273,11 +349,31 @@ async function main() {
         };
         const reply = (value) =>
           route.fulfill({ status: 200, headers: cors, json: { status: true, data: value } });
-        if (request.method() === "OPTIONS") return route.continue();
+        if (request.method() === "OPTIONS") {
+          if (!offline) return route.continue();
+          return route.fulfill({
+            status: 204,
+            headers: {
+              ...cors,
+              "access-control-allow-headers": "authorization,content-type",
+              "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
+            },
+          });
+        }
 
         if (url.pathname === "/v1/studio/me") {
-          const response = await route.fetch();
-          const payload = JSON.parse(swapEmail(await response.text(), realEmail));
+          const payload = offline
+            ? {
+                status: true,
+                data: {
+                  id: "u-1",
+                  email: DEMO_EMAIL,
+                  role: "super_admin",
+                  branchIds: [],
+                  workspaces: ["app", "kharis", "kp2"],
+                },
+              }
+            : JSON.parse(swapEmail(await (await route.fetch()).text(), realEmail));
           if (me.role) {
             const { users } = await data(request.headers().authorization);
             const branchIds = users
@@ -286,7 +382,7 @@ async function main() {
               .slice(0, me.branches ?? 0);
             payload.data = { ...payload.data, role: me.role, branchIds };
           }
-          return route.fulfill({ response, json: payload });
+          return route.fulfill({ status: 200, headers: cors, json: payload });
         }
 
         if (url.pathname === "/v1/studio/users" && request.method() === "GET") {
@@ -304,6 +400,7 @@ async function main() {
             return reply(body.limit ? found.slice(0, body.limit) : found);
           }
         }
+        if (offline) return reply([]);
         return route.continue();
       });
 
@@ -336,17 +433,22 @@ async function main() {
     for (const shot of shots) {
       me = shot.me ?? {};
       const page = await (shot.signedIn === false ? signedOut : signedIn).newPage();
-      await page.goto(`${STUDIO}${shot.path}`);
-      await page.locator(shot.ready).first().waitFor({ timeout: 30000 });
-      await settle(page);
-      if (shot.act) {
-        await shot.act(page);
+      try {
+        await page.goto(`${STUDIO}${shot.path}`);
+        await page.locator(shot.ready).first().waitFor({ timeout: 30000 });
         await settle(page);
+        if (shot.act) {
+          await shot.act(page);
+          await settle(page);
+        }
+        await page.mouse.move(0, VIEWPORT.height - 1);
+        const file = resolve(OUT, `${shot.name}${theme === "dark" ? "-dark" : ""}.png`);
+        await page.screenshot({ path: file, animations: "disabled" });
+        console.log(`${theme.padEnd(5)} ${shot.name}`);
+      } catch (error) {
+        console.log(`${theme.padEnd(5)} ${shot.name}  FAILED: ${String(error).split("\n")[0]}`);
+        process.exitCode = 1;
       }
-      await page.mouse.move(0, VIEWPORT.height - 1);
-      const file = resolve(OUT, `${shot.name}${theme === "dark" ? "-dark" : ""}.png`);
-      await page.screenshot({ path: file, animations: "disabled" });
-      console.log(`${theme.padEnd(5)} ${shot.name}`);
       await page.close();
     }
 

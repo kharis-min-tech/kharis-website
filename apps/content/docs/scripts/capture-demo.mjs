@@ -91,7 +91,7 @@ const SIGNED_OUT_SHOTS = new Set([
  * not resolve. Supabase reads the stored session straight back when it has not
  * expired, so no token has to be real.
  */
-const DOC_EMAIL = "daniel.boateng@kharis.org";
+const DOC_EMAIL = "john.doe@kharis.org";
 const YEAR = 365 * 24 * 60 * 60;
 
 function fakeSession() {

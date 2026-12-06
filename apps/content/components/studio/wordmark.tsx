@@ -13,7 +13,20 @@ import { useCallback, useEffect, useRef } from "react";
  *
  * Deliberately slow: the springs are soft and heavily damped so it settles
  * over a couple of seconds rather than snapping into place.
+ *
+ * The tones are read on every frame rather than captured when the dots are
+ * built, so switching theme recolours them mid-flight instead of restarting
+ * the entrance.
  */
+
+/** On ink, the design system's purple and yellow. On white both are unreadable,
+    so they drop to the brand purple and the yellow's text tone. */
+function tones() {
+  const dark =
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  return dark ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#886910" };
+}
+
 export function Wordmark({ className }: { className?: string }) {
   const hostRef = useRef<HTMLCanvasElement | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -133,6 +146,7 @@ export function Wordmark({ className }: { className?: string }) {
       ctx.globalAlpha = through * through * (3 - 2 * through);
 
       ctx.clearRect(0, 0, width, height);
+      const { cool, warm } = tones();
       for (const dot of dots) {
         if (!still) {
           const dx = dot.x - pointer.x;
@@ -152,7 +166,7 @@ export function Wordmark({ className }: { className?: string }) {
           dot.x += dot.vx;
           dot.y += dot.vy;
         }
-        ctx.fillStyle = dot.warm ? "#f7be1d" : "#a97ae7";
+        ctx.fillStyle = dot.warm ? warm : cool;
         ctx.fillRect(dot.x, dot.y, 2.1, 2.1);
       }
       frameRef.current = requestAnimationFrame(paint);

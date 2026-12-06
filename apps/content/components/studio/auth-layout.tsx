@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Mark } from "@/components/studio/mark";
+import { ThemeToggle } from "@/components/studio/theme-toggle";
 import { Wordmark } from "@/components/studio/wordmark";
 import { cn } from "@/lib/utils";
 
@@ -13,8 +14,12 @@ import { cn } from "@/lib/utils";
  * identity now, so the form needs no card of its own - just fields on the
  * background, which is also one less border to look at.
  *
- * Always dark, whatever the theme. Signing in is not a place you need a light
- * mode, and the particles only read on ink.
+ * It follows the theme like every other screen. It used to be pinned dark on
+ * the grounds that the particles only read on ink - true of the yellow and the
+ * light purple, so on white the dots take the brand purple and the yellow's
+ * text tone instead. Pinning it meant the docs showed a dark picture on a light
+ * page, and someone who had chosen light mode was thrown into the dark every
+ * time they signed in.
  */
 export function AuthLayout({
   title,
@@ -33,25 +38,28 @@ export function AuthLayout({
   showTitle?: boolean;
 }) {
   return (
-    <div className="dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-14 text-foreground sm:px-8">
-      {/* One soft glow, not a wash of gradients. */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-14 text-foreground sm:px-8">
+      {/* One soft glow, not a wash of gradients. Fainter on white, where the
+          same strength reads as a stain rather than a light. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[14%] h-[28rem] w-[56rem] -translate-x-1/2"
+        className="pointer-events-none absolute left-1/2 top-[14%] h-[28rem] w-[56rem] -translate-x-1/2 opacity-50 dark:opacity-100"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(99,14,212,0.18), rgba(12,12,14,0) 70%)",
+            "radial-gradient(ellipse at center, rgba(99,14,212,0.18), rgba(99,14,212,0) 70%)",
         }}
       />
 
+      <ThemeToggle variant="pill" className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
+
       <div className="relative z-10 flex w-full max-w-[72rem] flex-col items-center">
         {/* The real dove, same one the sidebar and the main site's nav use.
-            onDark because this screen is always ink, whatever the theme. */}
-        <Mark tone="onDark" className="mb-6 h-14 w-14" />
+            auto: ink on white, white on ink. */}
+        <Mark tone="auto" className="mb-6 h-14 w-14" />
 
         <Wordmark className="h-[9rem] w-full sm:h-[12rem] lg:h-[14.5rem]" />
 
-        <p className="studio-eyebrow mt-1 text-[#f7be1d]">Kharis Church</p>
+        <p className="studio-eyebrow mt-1">Kharis Church</p>
 
         <div className="mt-10 w-full max-w-[23.25rem]">
           {showTitle ? (
