@@ -8,7 +8,7 @@ Content Studio lives at **content.kharis.org**. Accounts are created by invitati
 
 Enter the email address you were invited with and your password, then press **Sign in**. The eye icon in the password field shows what you've typed.
 
-The sign-in screen is always dark, whichever theme you use inside the studio. Once you are in, the **Dark mode** / **Light mode** button at the bottom of the sidebar switches themes, and the studio remembers your choice on that device.
+The sign-in screen has a **Dark mode** / **Light mode** button in the top right, and once you are in, the same button sits at the bottom of the sidebar. The studio remembers your choice on that device.
 
 ::: tip Need an account?
 Ask a super admin to invite you. When they send the invite they also set your role, and if you are a branch admin they pick which branches you can edit. See [Users](/administration/users).

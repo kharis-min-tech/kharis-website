@@ -32,7 +32,7 @@ let settle: ReturnType<typeof setTimeout> | null = null;
 let observer: ResizeObserver | null = null;
 
 function tones() {
-  return isDark.value ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#886910" };
+  return isDark.value ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#630ed4" };
 }
 
 function start() {

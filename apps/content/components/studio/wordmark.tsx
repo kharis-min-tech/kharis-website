@@ -19,12 +19,16 @@ import { useCallback, useEffect, useRef } from "react";
  * the entrance.
  */
 
-/** On ink, the design system's purple and yellow. On white both are unreadable,
-    so they drop to the brand purple and the yellow's text tone. */
+/**
+ * On ink, the design system's purple and yellow, "Content" cool and "Studio"
+ * warm. On white the wordmark is purple throughout: the yellow's text tone is
+ * the only yellow readable there, and drawn as scattered dots rather than
+ * solid type it comes out olive. The gold stays, on the line underneath.
+ */
 function tones() {
   const dark =
     typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-  return dark ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#886910" };
+  return dark ? { cool: "#a97ae7", warm: "#f7be1d" } : { cool: "#630ed4", warm: "#630ed4" };
 }
 
 export function Wordmark({ className }: { className?: string }) {
