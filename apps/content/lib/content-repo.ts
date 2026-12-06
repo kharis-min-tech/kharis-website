@@ -261,10 +261,6 @@ export async function listEventSchedule(limit = 80) {
   return studioData.list<EventRow>("events", { order: "-start_time", limit });
 }
 
-export async function listRecentMessages(limit = 5) {
-  return studioData.list<ContactMessage>("contact_messages", { order: "-created_at", limit });
-}
-
 export async function countNewMessages(workspace: WorkspaceId) {
   return studioData.count("contact_messages", { workspace, status: "new" }).catch(() => null);
 }

@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DAILY_VERSES,
-  dailyVerse,
-  displayName,
-  greeting,
-  initials,
-  nextOccurrence,
-  timeAgo,
-  upcomingEvents,
-} from "./studio-dashboard";
+import { displayName, greeting, initials, nextOccurrence, timeAgo } from "./studio-dashboard";
 
 function local(date: string, time = "00:00") {
   return new Date(`${date}T${time}:00`);
@@ -45,15 +36,6 @@ describe("greeting", () => {
     expect(greeting(8)).toBe("Good morning");
     expect(greeting(13)).toBe("Good afternoon");
     expect(greeting(20)).toBe("Good evening");
-  });
-});
-
-describe("dailyVerse", () => {
-  it("is stable through a day and changes the next day", () => {
-    const morning = dailyVerse(local("2026-11-12", "07:00"));
-    expect(dailyVerse(local("2026-11-12", "22:00"))).toBe(morning);
-    expect(dailyVerse(local("2026-11-13", "07:00"))).not.toBe(morning);
-    expect(DAILY_VERSES).toContain(morning);
   });
 });
 
@@ -106,19 +88,6 @@ describe("nextOccurrence", () => {
 
   it("returns null for a bad date", () => {
     expect(nextOccurrence(event({ start_time: "nope" }), now)).toBeNull();
-  });
-});
-
-describe("upcomingEvents", () => {
-  it("sorts by next date and drops past events", () => {
-    const now = local("2026-11-12", "12:00");
-    const rows = [
-      { id: "past", ...event() },
-      { id: "later", ...event({ start_time: local("2026-11-30", "10:00").toISOString() }) },
-      { id: "sunday", ...event({ recurrence: "weekly", recurrence_days: [0] }) },
-    ];
-    expect(upcomingEvents(rows, now).map((item) => item.row.id)).toEqual(["sunday", "later"]);
-    expect(upcomingEvents(rows, now, 1)).toHaveLength(1);
   });
 });
 

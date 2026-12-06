@@ -1,7 +1,5 @@
 import type { EventRow } from "./types";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /** "daniel.boateng@kharis.org" → "Daniel". Falls back to "there". */
 export function displayName(email: string | null | undefined) {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -22,52 +20,6 @@ export function greeting(hour: number) {
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
-}
-
-/** King James Version, which is public domain. */
-export const DAILY_VERSES = [
-  { text: "Be still, and know that I am God.", reference: "Psalm 46:10" },
-  { text: "The Lord is my shepherd; I shall not want.", reference: "Psalm 23:1" },
-  { text: "Let all things be done decently and in order.", reference: "1 Corinthians 14:40" },
-  {
-    text: "Trust in the Lord with all thine heart; and lean not unto thine own understanding.",
-    reference: "Proverbs 3:5",
-  },
-  {
-    text: "This is the day which the Lord hath made; we will rejoice and be glad in it.",
-    reference: "Psalm 118:24",
-  },
-  {
-    text: "Whatsoever ye do, do it heartily, as to the Lord, and not unto men.",
-    reference: "Colossians 3:23",
-  },
-  {
-    text: "Let your light so shine before men, that they may see your good works.",
-    reference: "Matthew 5:16",
-  },
-  {
-    text: "Thy word is a lamp unto my feet, and a light unto my path.",
-    reference: "Psalm 119:105",
-  },
-  { text: "The joy of the Lord is your strength.", reference: "Nehemiah 8:10" },
-  {
-    text: "Commit thy works unto the Lord, and thy thoughts shall be established.",
-    reference: "Proverbs 16:3",
-  },
-  {
-    text: "Serve the Lord with gladness: come before his presence with singing.",
-    reference: "Psalm 100:2",
-  },
-  {
-    text: "I can do all things through Christ which strengtheneth me.",
-    reference: "Philippians 4:13",
-  },
-] as const;
-
-/** The same verse all day, a different one each calendar day. */
-export function dailyVerse(date: Date) {
-  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
-  return DAILY_VERSES[day % DAILY_VERSES.length]!;
 }
 
 type Schedule = Pick<
@@ -103,15 +55,6 @@ export function nextOccurrence(event: Schedule, now: Date): Date | null {
     return candidate;
   }
   return null;
-}
-
-/** Events in the order they next happen, soonest first. */
-export function upcomingEvents<T extends Schedule>(rows: T[], now: Date, limit = 5) {
-  return rows
-    .map((row) => ({ row, when: nextOccurrence(row, now) }))
-    .filter((item): item is { row: T; when: Date } => item.when !== null)
-    .sort((a, b) => a.when.getTime() - b.when.getTime())
-    .slice(0, limit);
 }
 
 /** "just now", "5m ago", "3h ago", "2d ago", then a short date. */
