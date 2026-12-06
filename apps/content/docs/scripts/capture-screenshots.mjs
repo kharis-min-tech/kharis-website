@@ -7,9 +7,8 @@
  *
  * --offline makes up the session instead of asking you to sign in, and answers
  * every studio call from fixtures.mjs, using Playwright's own Chromium rather
- * than a browser channel. It cannot shoot the screens whose rows are real
- * rather than fixtures - branches, branch-editor and department-videos, which
- * read the live branch and video records - so it skips them.
+ * than a browser channel. It can shoot every screen: branches, the branch
+ * editor and department videos read invented records like everything else.
  *
  * Needs the studio dev server (STUDIO_URL, default http://localhost:3002) and the Kharis
  * API it points at. The first run opens Microsoft Edge so you can sign in once; the
@@ -22,7 +21,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { DEMO_EMAIL, buildFixtures, matches } from "./fixtures.mjs";
+import {
+  DEMO_BRANCHES,
+  DEMO_BRANCH_OPTIONS,
+  DEMO_EMAIL,
+  buildFixtures,
+  matches,
+} from "./fixtures.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -33,17 +38,6 @@ const VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 1.5;
 const OFFLINE = process.argv.includes("--offline");
 /** Served from the real API, not from fixtures.mjs, so offline cannot draw them. */
-const NEEDS_REAL_ROWS = new Set(["branches", "branch-editor", "department-videos"]);
-/**
- * Enough of a branch to name one and to tick one. The whole records the branch
- * list and editor draw are real, which is why those two are skipped above.
- */
-const OFFLINE_BRANCHES = [
-  { id: "br-1", name: "Accra", is_active: true },
-  { id: "br-2", name: "Birmingham", is_active: true },
-  { id: "br-3", name: "Brighton", is_active: true },
-];
-
 /**
  * A session that was never issued. Offline mode photographs forms rather than
  * submitting them, and every call the studio makes is answered below, so no
@@ -135,7 +129,8 @@ export const SHOTS = [
     ready: "main ul li button",
     act: async (page) => {
       await page.locator("main ul li button").first().click();
-      await page.getByRole("button", { name: "Save branch" }).waitFor();
+      // "Save branch" on a new one, "Save changes" on an existing one.
+      await page.getByRole("button", { name: /Save (branch|changes)/ }).waitFor();
     },
   },
   { name: "events", path: "/events?workspace=kharis", ready: "text=Night of Worship" },
@@ -256,11 +251,6 @@ async function settle(page) {
 async function main() {
   const only = new Set(process.argv.slice(2).filter((arg) => !arg.startsWith("--")));
   let shots = only.size ? SHOTS.filter((shot) => only.has(shot.name)) : SHOTS;
-  if (OFFLINE) {
-    const skipped = shots.filter((shot) => NEEDS_REAL_ROWS.has(shot.name)).map((s) => s.name);
-    if (skipped.length) console.log(`offline: skipping ${skipped.join(", ")} (real rows)`);
-    shots = shots.filter((shot) => !NEEDS_REAL_ROWS.has(shot.name));
-  }
   if (!shots.length) throw new Error(`No shots named ${[...only].join(", ")}.`);
   const api = OFFLINE ? "https://api.screenshots.invalid" : await apiBase();
   const browser = OFFLINE
@@ -278,11 +268,12 @@ async function main() {
   async function data(authorization) {
     if (fixtures) return fixtures;
     if (offline) {
-      fixtures = buildFixtures({ branches: OFFLINE_BRANCHES });
+      fixtures = buildFixtures({ branches: DEMO_BRANCH_OPTIONS });
       // Serve them as a table too. Without it the branches query comes back
       // empty, every branch id fails to resolve, and the Users table reports
       // a row of "Removed branch" - a bug in the picture, not in the studio.
-      fixtures.tables.branches = OFFLINE_BRANCHES;
+      // The whole records go in, so the branch editor has venues and services.
+      fixtures.tables.branches = DEMO_BRANCHES;
       return fixtures;
     }
     const response = await fetch(`${api}/v1/studio/data/branches/query`, {
