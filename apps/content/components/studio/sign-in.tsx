@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { AuthLayout } from "@/components/studio/auth-layout";
 import { TextField } from "@/components/studio/fields";
@@ -32,7 +33,14 @@ export function SignIn() {
     <AuthLayout
       title="Welcome back"
       description="Sign in to manage Kharis content."
-      footer="Need an account? Ask a super admin to invite you."
+      footer={
+        <>
+          <Link href="/reset" className="font-semibold text-brand hover:underline">
+            Forgotten your password?
+          </Link>
+          <span className="mt-1.5 block">Need an account? Ask a super admin to invite you.</span>
+        </>
+      }
       showTitle={false}
     >
       {configured ? null : (
