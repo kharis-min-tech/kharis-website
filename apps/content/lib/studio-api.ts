@@ -47,8 +47,18 @@ export function workspaceLabel(workspace: GrantableWorkspace) {
   return "Mobile App";
 }
 
-/** The Kharis backend origin, without /v1 or a trailing slash. */
+/**
+ * The Kharis backend origin, without /v1 or a trailing slash.
+ *
+ * The browser goes through this app's own /api, which forwards to the API over
+ * a Cloudflare service binding (app/api/v1/[...path]/route.ts). Same origin, so
+ * no CORS preflight, and nothing depends on the API's *.workers.dev address
+ * being reachable from the editor's network - which, on a filtered one, it is
+ * often not. On the server there is no such problem and no reason to loop back
+ * through ourselves, so that keeps calling the API directly.
+ */
 export function kharisApiUrl() {
+  if (typeof window !== "undefined") return "/api";
   return (process.env.NEXT_PUBLIC_KHARIS_API_URL ?? "").trim().replace(/\/+$/, "");
 }
 

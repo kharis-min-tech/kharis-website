@@ -331,9 +331,14 @@ async function main() {
         await route.fulfill({ response, body });
       });
 
-      await context.route(`${api}/v1/studio/**`, async (route) => {
+      // Origin-agnostic: the studio calls the API through its own /api now
+      // (app/api/v1/[...path]), so the request goes to STUDIO, not to `api`.
+      // Both shapes end in /v1/studio/..., which is what this matches.
+      await context.route("**/v1/studio/**", async (route) => {
         const request = route.request();
         const url = new URL(request.url());
+        // Strip the proxy prefix so the paths below read the same either way.
+        const path = url.pathname.replace(/^\/api(?=\/v1\/)/, "");
         const origin = request.headers().origin ?? STUDIO;
         const cors = {
           "access-control-allow-origin": origin,
@@ -353,7 +358,7 @@ async function main() {
           });
         }
 
-        if (url.pathname === "/v1/studio/me") {
+        if (path === "/v1/studio/me") {
           const payload = offline
             ? {
                 status: true,
@@ -383,11 +388,11 @@ async function main() {
           return route.fulfill({ status: 200, headers: cors, json: payload });
         }
 
-        if (url.pathname === "/v1/studio/users" && request.method() === "GET") {
+        if (path === "/v1/studio/users" && request.method() === "GET") {
           return reply((await data(request.headers().authorization)).users);
         }
 
-        const match = url.pathname.match(/^\/v1\/studio\/data\/([a-z_]+)\/(query|count)$/);
+        const match = path.match(/^\/v1\/studio\/data\/([a-z_]+)\/(query|count)$/);
         if (match) {
           const { tables } = await data(request.headers().authorization);
           const rows = tables[match[1]];

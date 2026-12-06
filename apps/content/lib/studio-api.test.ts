@@ -40,6 +40,12 @@ describe("kharisApiUrl", () => {
     vi.stubEnv("NEXT_PUBLIC_KHARIS_API_URL", "  https://api.example.org// ");
     expect(kharisApiUrl()).toBe("https://api.example.org");
   });
+
+  it("uses this app's own /api in the browser", () => {
+    vi.stubEnv("NEXT_PUBLIC_KHARIS_API_URL", "https://api.example.org");
+    vi.stubGlobal("window", {});
+    expect(kharisApiUrl()).toBe("/api");
+  });
 });
 
 describe("apiErrorMessage", () => {

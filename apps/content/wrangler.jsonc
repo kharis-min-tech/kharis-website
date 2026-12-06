@@ -23,6 +23,14 @@
     "R2_PUBLIC_URL": "https://images.kharis.org",
   },
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kharis-images", "jurisdiction": "eu" }],
+  // The Kharis API, bound rather than fetched. The studio's browser calls go to
+  // /api on this origin and are forwarded over this binding, so they never
+  // touch the API's *.workers.dev address - which sits on the blocklists that
+  // DNS filters and privacy extensions use, the domain being shared by every
+  // Cloudflare tenant. Bound calls add "zero overhead or added latency" and
+  // "do not incur additional request fees".
+  // https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/
+  "services": [{ "binding": "KHARIS_API", "service": "kharis-web-backend" }],
   // The studio's own hostname. This app has no basePath: the subdomain is the
   // whole site, unlike kharis.org/kp2 which is a path on the apex zone.
   //
