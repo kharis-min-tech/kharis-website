@@ -1,7 +1,12 @@
 /**
  * Demo rows served in place of real studio data while capturing screenshots, so no
  * visitor, message, subscriber or account details end up in the published docs.
- * Branches and department videos stay real: they are already public on the websites.
+ *
+ * Branches and department videos used to be left real, on the grounds that both
+ * are already public on the websites. That made three screens impossible to
+ * shoot without a signed-in session against the live project, so they are
+ * invented here too. The branch pastors are made up; the department video URLs
+ * are real public files, so the player draws a frame rather than a black box.
  */
 
 export const DEMO_EMAIL = "john.doe@kharis.org";
@@ -27,6 +32,215 @@ function lastWeekday(now, weekday, hours, minutes = 0) {
   date.setHours(hours, minutes, 0, 0);
   return date.toISOString();
 }
+
+function branch(row) {
+  return {
+    // The branches table has no country column: the editor's "Country" field
+    // reads and writes `subtitle`. Setting a tagline here puts it in that box.
+    subtitle: "United Kingdom",
+    group: null,
+    short_description: null,
+    description: null,
+    hero_image_url: null,
+    pastor_name: null,
+    pastor_role: "pastor",
+    pastor_image_url: null,
+    pastor_bio: null,
+    contact_email: null,
+    contact_phone: null,
+    instagram: null,
+    giving_link: null,
+    sort_order: 0,
+    is_active: true,
+    venues: [],
+    services: [],
+    ...row,
+  };
+}
+
+function venue(row) {
+  return {
+    name: null,
+    address_line1: null,
+    address_line2: null,
+    city: null,
+    postcode: null,
+    country: "United Kingdom",
+    latitude: null,
+    longitude: null,
+    parking_info: null,
+    public_transport_info: null,
+    is_active: true,
+    ...row,
+  };
+}
+
+function service(row) {
+  return {
+    name: null,
+    type: "service",
+    day: null,
+    start_time: null,
+    description: null,
+    sort_order: 0,
+    is_active: true,
+    venue_id: null,
+    ...row,
+  };
+}
+
+/**
+ * Whole branch records, enough for the branch list and the branch editor: the
+ * editor reads venues and services off the same row, and renders an empty form
+ * section for each one it does not find.
+ */
+export const DEMO_BRANCHES = [
+  branch({
+    id: "00000000-0000-4000-8000-00000000b001",
+    slug: "london",
+    name: "Kharis London",
+    workspace: "kharis",
+    short_description: "Sunday services in Bermondsey, midweek online.",
+    description:
+      "Kharis London has met in Bermondsey since 2015. Sunday gatherings run twice in the morning, with Children's Church alongside both.",
+    pastor_name: "Pastor Grace Adeyemi",
+    pastor_role: "lead",
+    pastor_bio: "Leads the London branch and oversees the Kharis church plants.",
+    contact_email: "london@kharis.org",
+    contact_phone: "020 7946 0101",
+    instagram: "kharislondon",
+    sort_order: 1,
+    venues: [
+      venue({
+        id: "00000000-0000-4000-8000-00000000c001",
+        name: "Bermondsey Hall",
+        address_line1: "14 Tanner Street",
+        city: "London",
+        postcode: "SE1 3LE",
+        parking_info: "Free on-street parking on Sundays.",
+        public_transport_info: "Five minutes from London Bridge station.",
+      }),
+    ],
+    services: [
+      service({
+        id: "00000000-0000-4000-8000-00000000d001",
+        name: "First Service",
+        day: "sunday",
+        start_time: "09:00:00",
+        sort_order: 0,
+      }),
+      service({
+        id: "00000000-0000-4000-8000-00000000d002",
+        name: "Second Service",
+        day: "sunday",
+        start_time: "11:30:00",
+        sort_order: 1,
+      }),
+      service({
+        id: "00000000-0000-4000-8000-00000000d003",
+        name: "Midweek Prayer",
+        type: "prayer",
+        day: "wednesday",
+        start_time: "19:00:00",
+        sort_order: 2,
+      }),
+    ],
+  }),
+  branch({
+    id: "00000000-0000-4000-8000-00000000b002",
+    slug: "birmingham",
+    name: "Kharis Birmingham",
+    workspace: "kharis",
+    short_description: "Sunday mornings in Digbeth.",
+    pastor_name: "Pastor Daniel Mensah",
+    contact_email: "birmingham@kharis.org",
+    sort_order: 2,
+    venues: [
+      venue({
+        id: "00000000-0000-4000-8000-00000000c002",
+        name: "Digbeth Centre",
+        address_line1: "90 Floodgate Street",
+        city: "Birmingham",
+        postcode: "B5 5SR",
+      }),
+    ],
+    services: [
+      service({
+        id: "00000000-0000-4000-8000-00000000d004",
+        name: "Sunday Service",
+        day: "sunday",
+        start_time: "10:30:00",
+        sort_order: 0,
+      }),
+    ],
+  }),
+  branch({
+    id: "00000000-0000-4000-8000-00000000b003",
+    slug: "brighton",
+    name: "Kharis Brighton",
+    workspace: "kp2",
+    short_description: "A young church on the south coast.",
+    pastor_name: "Pastor Ruth Kyeremeh",
+    contact_email: "brighton@kharis.org",
+    sort_order: 3,
+    venues: [
+      venue({
+        id: "00000000-0000-4000-8000-00000000c003",
+        name: "The Old Market",
+        address_line1: "11a Upper Market Street",
+        city: "Hove",
+        postcode: "BN3 1AS",
+      }),
+    ],
+    services: [
+      service({
+        id: "00000000-0000-4000-8000-00000000d005",
+        name: "Sunday Gathering",
+        day: "sunday",
+        start_time: "16:00:00",
+        sort_order: 0,
+      }),
+    ],
+  }),
+  branch({
+    id: "00000000-0000-4000-8000-00000000b004",
+    slug: "accra",
+    name: "Kharis Accra",
+    workspace: "kharis",
+    short_description: "Meeting in East Legon.",
+    pastor_name: "Pastor Kofi Boateng",
+    contact_email: "accra@kharis.org",
+    subtitle: "Ghana",
+    sort_order: 4,
+    venues: [
+      venue({
+        id: "00000000-0000-4000-8000-00000000c004",
+        name: "East Legon Hall",
+        address_line1: "7 Lagos Avenue",
+        city: "Accra",
+        postcode: null,
+        country: "Ghana",
+      }),
+    ],
+    services: [
+      service({
+        id: "00000000-0000-4000-8000-00000000d006",
+        name: "Sunday Service",
+        day: "sunday",
+        start_time: "09:30:00",
+        sort_order: 0,
+      }),
+    ],
+  }),
+];
+
+/** Branch rows as the options view returns them, for pickers and filters. */
+export const DEMO_BRANCH_OPTIONS = DEMO_BRANCHES.map(({ id, name, is_active, workspace }) => ({
+  id,
+  name,
+  is_active,
+  workspace,
+}));
 
 export function buildFixtures({ branches, now = new Date() }) {
   const pick = (index) => branches[index % Math.max(branches.length, 1)] ?? { id: null, name: "" };
@@ -508,9 +722,48 @@ export function buildFixtures({ branches, now = new Date() }) {
     },
   ];
 
+  /**
+   * Department videos live in `media` under owner_type "department-video", keyed
+   * to the department by `folder`. Three of the twenty-four are filled so the
+   * screen shows both states. The URLs are real public website videos.
+   */
+  const media = [
+    {
+      id: "m-dept-1",
+      owner_type: "department-video",
+      owner_id: "00000000-0000-4000-8000-000000000001",
+      branch_id: null,
+      folder: "Administration",
+      storage_path: "department-videos/administration.mp4",
+      url: "https://images.kharis.org/site-images/main/bccc7c3a84bff0b1/Glory%20to%20the%20lamb%20-%20Trim-960w.mp4",
+      sort_order: 0,
+    },
+    {
+      id: "m-dept-2",
+      owner_type: "department-video",
+      owner_id: "00000000-0000-4000-8000-000000000002",
+      branch_id: null,
+      folder: "Children's Department",
+      storage_path: "department-videos/childrens-department.mp4",
+      url: "https://images.kharis.org/site-images/main/ca64a6f0dd627bfe/Glory%20to%20the%20lamb%20-%20Trim%202-960w.mp4",
+      sort_order: 0,
+    },
+    {
+      id: "m-dept-3",
+      owner_type: "department-video",
+      owner_id: "00000000-0000-4000-8000-000000000004",
+      branch_id: null,
+      folder: "Drama",
+      storage_path: "department-videos/drama.mp4",
+      url: "https://images.kharis.org/site-images/main/909c123ea907fe99/Glory%20to%20the%20lamb%20-%20Trim%203-960w.mp4",
+      sort_order: 0,
+    },
+  ];
+
   return {
     tables: {
       events,
+      media,
       contact_messages,
       visitors,
       news,
