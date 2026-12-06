@@ -152,7 +152,28 @@ export function Wordmark({ className }: { className?: string }) {
 
   useEffect(() => {
     start();
+
+    // The letterforms are rasterised at one width, so a resize has to redraw
+    // them - otherwise the bitmap is simply stretched and the words blur.
+    // Debounced, because a drag fires this continuously.
+    const host = hostRef.current;
+    let settle: ReturnType<typeof setTimeout> | null = null;
+    const observer =
+      host && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (settle) clearTimeout(settle);
+            settle = setTimeout(() => {
+              if (frameRef.current) cancelAnimationFrame(frameRef.current);
+              cleanupRef.current?.();
+              start();
+            }, 180);
+          })
+        : null;
+    observer?.observe(host!);
+
     return () => {
+      if (settle) clearTimeout(settle);
+      observer?.disconnect();
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
       cleanupRef.current?.();
     };

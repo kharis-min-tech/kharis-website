@@ -151,6 +151,16 @@ h3,
   color: var(--gold);
 }
 
+/* A table's column heading. Shaped like the overline but kept neutral: a
+   row of yellow headings reads as a warning rather than as a label. */
+.studio-column {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
 .studio-panel {
   animation: studio-panel-in 180ms ease-out;
 }

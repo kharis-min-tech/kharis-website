@@ -1038,7 +1038,7 @@ export function SiteContentsPageEditor({
 
       {/* The only fixed furniture on the screen. A page can be long, and the
           save covers all of it, so it should never be scrolled away from. */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3 sm:px-6 md:left-[17.5rem] md:px-10">
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3 sm:px-6 md:left-64 md:px-10">
         <p className="text-[13px] text-muted-foreground">
           {saving ? "Saving…" : "Changes are not live until you save."}
         </p>
