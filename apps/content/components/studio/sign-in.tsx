@@ -33,6 +33,7 @@ export function SignIn() {
       title="Welcome back"
       description="Sign in to manage Kharis content."
       footer="Need an account? Ask a super admin to invite you."
+      showTitle={false}
     >
       {configured ? null : (
         <p className="mb-4 rounded-lg border border-gold-line bg-gold-soft px-3 py-2 text-sm text-gold">

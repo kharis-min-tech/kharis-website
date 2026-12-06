@@ -132,14 +132,6 @@ export function SectionCard({
   );
 }
 
-export function SectionLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="text-xs font-semibold text-brand hover:underline">
-      {children}
-    </Link>
-  );
-}
-
 /** Weekday and day number in a tinted square, like an agenda entry. */
 export function DateTile({ date, className }: { date: Date; className?: string }) {
   return (

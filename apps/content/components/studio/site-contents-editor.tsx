@@ -1,21 +1,21 @@
 "use client";
 
 import {
+  AlertCircle,
   ChevronDown,
+  ChevronRight,
   ExternalLink,
   GripVertical,
-  Images,
   Pencil,
   Plus,
+  Search,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { IconTile } from "@/components/studio/blocks";
 import { ImageDrop, VideoDrop } from "@/components/studio/image-drop";
 import { TextField } from "@/components/studio/fields";
-import { PageHeader } from "@/components/studio/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -41,9 +41,11 @@ import {
   pageDef,
   pagesForWorkspace,
   sectionSlotCount,
+  type MediaKind,
   type SectionDef,
 } from "@/lib/site-contents-schema";
-import { hrefWithWorkspace } from "@/lib/workspaces";
+import { fillSummary, pageFill, sectionFill } from "@/lib/site-contents-fill";
+import { hrefWithWorkspace, workspaceById } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 
 function uploadSubfolder(workspace: SiteContentsWorkspace, pageId: string, sectionId: string) {
@@ -246,6 +248,107 @@ function SectionPreview({
 }
 
 /**
+ * A closed section's pictures, small.
+ *
+ * Shows at most eight so a long list does not push the next section off the
+ * screen, and draws an empty slot as a dashed outline rather than leaving it
+ * out - a missing picture is the thing most worth noticing on this screen.
+ */
+function SlotStrip({
+  workspace,
+  pageId,
+  section,
+  value,
+}: {
+  workspace: SiteContentsWorkspace;
+  pageId: string;
+  section: SectionDef;
+  value: SingleSlot | ListSlot;
+}) {
+  if (section.kind === "deferred") return null;
+
+  const defaults = sectionDefaults(workspace, pageId, section.id);
+  const LIMIT = 8;
+
+  const tiles: { src: string; kind: MediaKind; alt: string; own: boolean }[] = [];
+  if (section.kind === "single") {
+    const slot = value as SingleSlot;
+    if (slot.url.trim()) tiles.push({ src: slot.url, kind: "image", alt: slot.alt, own: true });
+    else if (defaults[0]?.url)
+      tiles.push({
+        src: defaults[0].posterUrl || defaults[0].url,
+        kind: defaults[0].kind,
+        alt: defaults[0].alt,
+        own: false,
+      });
+    else tiles.push({ src: "", kind: "image", alt: "", own: false });
+  } else {
+    const items = (value as ListSlot).items;
+    const count =
+      section.kind === "fixedList"
+        ? Math.max(sectionSlotCount(section), items.length, defaults.length)
+        : items.length || defaults.length;
+    for (let index = 0; index < count; index += 1) {
+      const own = items[index];
+      const fallback = defaults[index];
+      if (own?.url.trim())
+        tiles.push({
+          src: own.posterUrl || own.url,
+          kind: own.kind,
+          alt: own.alt,
+          own: true,
+        });
+      else if (fallback?.url)
+        tiles.push({
+          src: fallback.posterUrl || fallback.url,
+          kind: fallback.kind,
+          alt: fallback.alt,
+          own: false,
+        });
+      else tiles.push({ src: "", kind: "image", alt: "", own: false });
+    }
+  }
+
+  if (!tiles.length) return null;
+  const extra = tiles.length - LIMIT;
+
+  return (
+    <span className="mt-3 flex flex-wrap items-center gap-2">
+      {tiles.slice(0, LIMIT).map((tile, index) =>
+        tile.src ? (
+          <span
+            key={`${tile.src}-${index}`}
+            className="relative block h-11 w-[3.875rem] shrink-0 overflow-hidden rounded-md bg-muted"
+          >
+            <img
+              src={tile.src}
+              alt={tile.alt || slotLabel(section, index)}
+              className="h-full w-full object-cover"
+            />
+            {tile.kind === "video" ? (
+              <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[9px] font-bold text-white">
+                Video
+              </span>
+            ) : null}
+          </span>
+        ) : (
+          <span
+            key={`gap-${index}`}
+            title={`${slotLabel(section, index)} — nothing in it yet`}
+            className="flex h-11 w-[3.875rem] shrink-0 items-center justify-center rounded-md border border-dashed border-gold-line"
+          >
+            <Plus className="h-3.5 w-3.5 text-gold" />
+          </span>
+        ),
+      )}
+      {extra > 0 ? (
+        <span className="text-[13px] font-semibold text-muted-foreground">+{extra} more</span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
  * What a slot is called. A section that declares `items` is keyed: its slots
  * stand for named things rather than positions, so show the name. The count
  * comes from `sectionSlotCount`, shared with the server.
@@ -436,19 +539,48 @@ function SectionEditor({
     setActiveSlotIndex(to);
   }
 
+  const fill = sectionFill(workspace, pageId, section, value);
+
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border transition",
+        open ? "border-border bg-card" : "border-transparent hover:bg-card",
+      )}
+    >
+      {/* Closed, a section reads rather than lists: what it is called, what it
+          says, and the pictures themselves - including a dashed outline where
+          one is missing, so a gap is something you see and not something you
+          read a count of. */}
       <button
         type="button"
-        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+        className="flex w-full items-start gap-4 px-3.5 py-3.5 text-left"
         onClick={onToggle}
         aria-expanded={open}
       >
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{section.label}</p>
-          <p className="truncate text-xs text-muted-foreground">{section.hint}</p>
-        </div>
-        <ChevronDown className={cn("h-4 w-4 transition", open && "rotate-180")} />
+        <span className="studio-eyebrow hidden w-[6.125rem] shrink-0 pt-1.5 sm:block">
+          {section.label}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading text-base font-extrabold sm:hidden">
+            {section.label}
+          </span>
+          <span className="block text-[15px] leading-relaxed text-muted-foreground">
+            {section.hint}
+          </span>
+          {open ? null : (
+            <SlotStrip workspace={workspace} pageId={pageId} section={section} value={value} />
+          )}
+          {fill.empty && !open ? (
+            <span className="mt-2 block text-[13px] font-bold text-gold">
+              {fill.empty} of {fill.slots} still empty
+            </span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-2 pt-1">
+          <span className="text-sm font-extrabold text-brand">{open ? "Done" : "Change"}</span>
+          <ChevronDown className={cn("h-4 w-4 transition", open && "rotate-180")} />
+        </span>
       </button>
       {open ? (
         <div className="grid gap-4 border-t border-border p-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -573,30 +705,135 @@ function SectionEditor({
   );
 }
 
+/**
+ * The pages of one website, as rows.
+ *
+ * This was a grid of tiles saying "7 sections", which is a number nobody
+ * arrives wanting. An editor arrives knowing the page and roughly what is
+ * wrong with it, so each row says what the page is for, how many pictures it
+ * holds, and - the only number worth acting on - how many slots are empty.
+ */
 export function SiteContentsIndex({ workspace }: { workspace: SiteContentsWorkspace }) {
   const pages = pagesForWorkspace(workspace);
+  const site = workspaceById(workspace);
+  const [contents, setContents] = useState<SiteContents | null>(null);
+  const [query, setQuery] = useState("");
+  const [onlyGaps, setOnlyGaps] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getSiteContents(workspace)
+      .then((loaded) => {
+        if (!cancelled) setContents(loaded);
+      })
+      // A failed load is not worth a screen of its own here: the rows still
+      // open, they just cannot say what is in them yet.
+      .catch(() => {
+        if (!cancelled) setContents({ pages: {}, updatedAt: "" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspace]);
+
+  const rows = useMemo(
+    () =>
+      pages.map((page) => ({
+        page,
+        fill: pageFill(workspace, page, contents?.pages[page.id] ?? null),
+      })),
+    [pages, workspace, contents],
+  );
+
+  const gaps = rows.reduce((total, row) => total + row.fill.empty, 0);
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return rows.filter(({ page, fill }) => {
+      if (onlyGaps && !fill.empty) return false;
+      if (!needle) return true;
+      // Section labels are searchable too, so "pastor" finds the About page
+      // without anyone having to know which page a picture sits on.
+      return (
+        page.label.toLowerCase().includes(needle) ||
+        page.hint.toLowerCase().includes(needle) ||
+        page.sections.some((section) => section.label.toLowerCase().includes(needle))
+      );
+    });
+  }, [rows, query, onlyGaps]);
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Site contents"
-        description="Edit images and videos for each page section. Empty slots keep the site’s built-in defaults."
-        icon={<IconTile icon={Images} />}
-      />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {pages.map((page) => (
-          <Link
-            key={page.id}
-            href={hrefWithWorkspace(`/site-contents/${page.id}`, workspace)}
-            className="rounded-xl border border-border bg-card p-4 transition hover:border-brand hover:shadow-sm"
-          >
-            <p className="font-semibold">{page.label}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{page.hint}</p>
-            <p className="mt-3 text-xs font-medium text-brand">
-              {page.sections.length} section{page.sections.length === 1 ? "" : "s"}
-            </p>
-          </Link>
-        ))}
+    <div className="max-w-5xl">
+      <p className="studio-eyebrow">{workspace === "kp2" ? "kharis.org/kp2" : "kharis.org"}</p>
+      <h1 className="mt-1.5 font-heading text-[2rem] font-extrabold md:text-[2.375rem]">
+        {site?.name ?? "Site contents"}
+      </h1>
+      <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">
+        {pages.length} pages. Open one to read down it and change any picture. A slot you leave
+        alone keeps the picture built into the site.
+      </p>
+
+      <div className="relative mt-6 max-w-[32.5rem]">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-muted-foreground" />
+        <label htmlFor="site-contents-search" className="sr-only">
+          Search the pages and sections you can change
+        </label>
+        <input
+          id="site-contents-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search: “hero”, “pastor”, “testimony”"
+          className="h-[2.875rem] w-full rounded-lg border border-border bg-card pl-11 pr-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
       </div>
+
+      {gaps ? (
+        <div className="mt-6 flex flex-wrap items-center gap-2.5 rounded-lg border border-gold-line bg-gold-soft px-4 py-3">
+          <AlertCircle className="h-[1.0625rem] w-[1.0625rem] shrink-0 text-gold" />
+          <span className="text-[13px] font-bold text-gold">
+            {gaps} slot{gaps === 1 ? " has" : "s have"} nothing in {gaps === 1 ? "it" : "them"} yet
+          </span>
+          <button
+            type="button"
+            onClick={() => setOnlyGaps((value) => !value)}
+            className="text-[13px] font-extrabold text-gold underline-offset-2 hover:underline"
+          >
+            {onlyGaps ? "Show every page" : "Show me"}
+          </button>
+        </div>
+      ) : null}
+
+      <h2 className="studio-eyebrow mt-9">Pages</h2>
+      <ul className="mt-0.5">
+        {shown.map(({ page, fill }) => (
+          <li key={page.id}>
+            <Link
+              href={hrefWithWorkspace(`/site-contents/${page.id}`, workspace)}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-border px-1.5 py-3.5 transition-colors hover:bg-card sm:grid-cols-[9.25rem_minmax(0,1fr)_auto_auto_1.125rem]"
+            >
+              <span className="font-heading text-base font-extrabold">{page.label}</span>
+              <span className="truncate text-[15px] text-muted-foreground">{page.hint}</span>
+              <span className="whitespace-nowrap text-[13px] text-muted-foreground">
+                {contents ? fillSummary(fill) : null}
+              </span>
+              <span>
+                {fill.empty ? (
+                  <span className="inline-flex h-[1.375rem] items-center rounded-md bg-gold-soft px-2 text-[11px] font-bold text-gold">
+                    {fill.empty} empty
+                  </span>
+                ) : null}
+              </span>
+              <ChevronRight className="hidden h-[1.0625rem] w-[1.0625rem] text-muted-foreground sm:block" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {shown.length ? null : (
+        <p className="border-t border-border px-1.5 py-8 text-sm text-muted-foreground">
+          {onlyGaps ? "Every slot has something in it." : `Nothing matches “${query.trim()}”.`}
+        </p>
+      )}
     </div>
   );
 }
@@ -612,7 +849,8 @@ export function SiteContentsPageEditor({
   const [contents, setContents] = useState<SiteContents | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [openSection, setOpenSection] = useState<string | null>(def?.sections[0]?.id ?? null);
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  const [onlyGaps, setOnlyGaps] = useState(false);
   const pagePreviewHref = useMemo(() => {
     if (!def) return null;
     const first = def.sections.find((section) => section.kind !== "deferred");
@@ -691,42 +929,80 @@ export function SiteContentsPageEditor({
     }
   }
 
+  const gaps = pageContents
+    ? def.sections.reduce(
+        (total, section) =>
+          total + sectionFill(workspace, pageId, section, pageContents[section.id] ?? null).empty,
+        0,
+      )
+    : 0;
+
+  const sections = onlyGaps
+    ? def.sections.filter(
+        (section) =>
+          sectionFill(workspace, pageId, section, pageContents?.[section.id] ?? null).empty,
+      )
+    : def.sections;
+
   return (
-    <form className="space-y-6" onSubmit={onSave}>
-      <PageHeader
-        title={def.label}
-        description={def.hint}
-        icon={<IconTile icon={Images} />}
-        back={{ href: hrefWithWorkspace("/site-contents", workspace), label: "All pages" }}
-        action={
-          <div className="flex flex-wrap items-center gap-2">
+    <form onSubmit={onSave}>
+      {/* The page read down, so the header stays with you rather than
+          scrolling away on a page with a dozen sections. */}
+      <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/90 px-4 pb-4 pt-5 backdrop-blur sm:-mx-6 sm:px-6 md:-mx-10 md:px-10">
+        <div className="max-w-[55rem]">
+          <p className="text-[13px] text-muted-foreground">
+            <Link
+              href={hrefWithWorkspace("/site-contents", workspace)}
+              className="font-bold text-foreground hover:underline"
+            >
+              {workspaceById(workspace)?.name ?? "Site contents"}
+            </Link>
+            <span className="px-1.5 text-muted-foreground/60">/</span>
+            {def.label}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="font-heading text-[1.875rem] font-extrabold">{def.label}</h1>
             {pagePreviewHref ? (
               <a
                 href={pagePreviewHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
+                className="ml-auto inline-flex items-center gap-1.5 text-sm font-extrabold text-brand hover:underline"
               >
-                <ExternalLink className="h-4 w-4" />
-                Preview page
+                See it on the site
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             ) : null}
-            <Button type="submit" disabled={!contents || saving}>
-              {saving ? "Saving…" : "Save page"}
-            </Button>
           </div>
-        }
-      />
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="text-[13px] text-muted-foreground">{def.hint}</p>
+            {gaps ? (
+              <button
+                type="button"
+                onClick={() => setOnlyGaps((value) => !value)}
+                className={cn(
+                  "inline-flex h-7 items-center rounded-md border px-2.5 text-[12px] font-bold transition-colors",
+                  onlyGaps
+                    ? "border-gold-line bg-gold text-[#111113]"
+                    : "border-gold-line bg-gold-soft text-gold",
+                )}
+              >
+                {onlyGaps ? `Showing ${gaps} empty` : `${gaps} empty`}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="mt-5 text-sm text-destructive">{error}</p> : null}
       {!contents || !pageContents ? (
-        <div className="space-y-3">
+        <div className="mt-6 max-w-[55rem] space-y-3">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
       ) : (
-        <div className="space-y-3">
-          {def.sections.map((section) => {
+        <div className="mt-5 max-w-[55rem] divide-y divide-border pb-28">
+          {sections.map((section) => {
             return (
               <SectionEditor
                 key={section.id}
@@ -751,8 +1027,43 @@ export function SiteContentsPageEditor({
               />
             );
           })}
+          {sections.length ? null : (
+            <p className="py-8 text-sm text-muted-foreground">
+              Every slot on this page has something in it.
+            </p>
+          )}
+          <NextPage workspace={workspace} pageId={pageId} />
         </div>
       )}
+
+      {/* The only fixed furniture on the screen. A page can be long, and the
+          save covers all of it, so it should never be scrolled away from. */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-wrap items-center gap-3 border-t border-border bg-card px-4 py-3 sm:px-6 md:left-64 md:px-10">
+        <p className="text-[13px] text-muted-foreground">
+          {saving ? "Saving…" : "Changes are not live until you save."}
+        </p>
+        <Button type="submit" className="ml-auto" disabled={!contents || saving}>
+          {saving ? "Saving…" : "Save and publish"}
+        </Button>
+      </div>
     </form>
+  );
+}
+
+/** Where to go when this page is done, so reading the site is a straight line. */
+function NextPage({ workspace, pageId }: { workspace: SiteContentsWorkspace; pageId: string }) {
+  const pages = pagesForWorkspace(workspace);
+  const next = pages[pages.findIndex((page) => page.id === pageId) + 1];
+  if (!next) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-5">
+      <span className="text-[13px] text-muted-foreground">Next page</span>
+      <Link
+        href={hrefWithWorkspace(`/site-contents/${next.id}`, workspace)}
+        className="font-heading text-base font-extrabold text-brand hover:underline"
+      >
+        {next.label} &rarr;
+      </Link>
+    </div>
   );
 }

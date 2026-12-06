@@ -23,6 +23,8 @@
 
 alter table public.app_config enable row level security;
 
+-- 011 dropped 'liveStream' from this list and deleted the row: nothing read
+-- it. The list below is the current one, so a re-run cannot put it back.
 drop policy if exists "app_config website keys are public" on public.app_config;
 create policy "app_config website keys are public"
   on public.app_config
@@ -33,7 +35,6 @@ create policy "app_config website keys are public"
       'site_contents_kharis',
       'site_contents_kp2',
       'site_documents',
-      'liveStream',
       'live_stream'
     )
   );
@@ -44,7 +45,7 @@ grant select on public.app_config to anon;
 
 -- Confirming it worked
 -- --------------------
--- As the anon role, the five website keys are readable and nothing else is:
+-- As the anon role, the website keys are readable and nothing else is:
 --
 --   set local role anon;
 --   select key from public.app_config order by key;

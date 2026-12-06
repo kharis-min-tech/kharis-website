@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
-import { StudioAtmosphere } from "@/components/studio/studio-atmosphere";
-import { ThemeToggle } from "@/components/studio/theme-toggle";
+import { Wordmark } from "@/components/studio/wordmark";
 import { cn } from "@/lib/utils";
 
 /**
- * Split screen for sign-in, password and access screens: a dark verse panel on
- * the left (large screens only) and the form card on the right.
+ * One centred column on ink, under a particle "Content Studio".
+ *
+ * This replaced a split screen: a dark verse panel on the left, a form card on
+ * the right, and five animated layers behind both. The wordmark is the whole
+ * identity now, so the form needs no card of its own - just fields on the
+ * background, which is also one less border to look at.
+ *
+ * Always dark, whatever the theme. Signing in is not a place you need a light
+ * mode, and the particles only read on ink.
  */
 export function AuthLayout({
   title,
@@ -16,76 +21,73 @@ export function AuthLayout({
   children,
   footer,
   center = false,
+  showTitle = true,
 }: {
   title: string;
   description?: React.ReactNode;
   children?: React.ReactNode;
   footer?: React.ReactNode;
   center?: boolean;
+  /** Off for sign-in, where the fields speak for themselves. */
+  showTitle?: boolean;
 }) {
-  const bannerRef = useRef<HTMLElement>(null);
-
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside
-        ref={bannerRef}
-        className="relative hidden overflow-hidden bg-[#071018] text-white lg:flex lg:flex-col lg:justify-center lg:p-10 xl:p-12"
-      >
-        <StudioAtmosphere tone="authDark" className="z-0" containerRef={bannerRef} />
-        <div
-          aria-hidden
-          className="auth-orbit pointer-events-none absolute -left-24 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full border border-white/10"
-        />
-        <div
-          aria-hidden
-          className="auth-orbit auth-orbit-delayed pointer-events-none absolute -left-10 top-1/2 h-[20rem] w-[20rem] -translate-y-1/2 rounded-full border border-[#5ec8ff]/18"
-        />
-        <figure className="relative z-10 max-w-md">
-          <p className="studio-eyebrow mb-4 text-white/45">Content Studio</p>
-          <blockquote className="font-heading text-[2rem] font-medium leading-snug tracking-tight text-white/90 xl:text-[2.35rem]">
-            The house that is to be built for the Lord must be{" "}
-            <span className="font-bold text-[#7dd3fc]">exceedingly</span>{" "}
-            <span className="font-bold text-[#f6b54e]">magnificent</span>.
-          </blockquote>
-          <figcaption className="mt-6 flex items-center gap-3 text-[11px] font-semibold tracking-[0.2em] text-white/50">
-            <span className="h-px w-8 bg-white/30" />1 CHRONICLES 22:5
-          </figcaption>
-        </figure>
-      </aside>
+    <div className="dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-14 text-foreground sm:px-8">
+      {/* One soft glow, not a wash of gradients. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[14%] h-[28rem] w-[56rem] -translate-x-1/2"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(99,14,212,0.18), rgba(12,12,14,0) 70%)",
+        }}
+      />
 
-      <main className="relative flex flex-col items-center justify-center overflow-hidden bg-background px-4 py-16 sm:px-8">
-        <StudioAtmosphere tone="auth" reactive={false} className="z-0" />
-        <ThemeToggle variant="pill" className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
-        <div className="auth-form-enter relative z-10 w-full max-w-[25rem]">
-          <div className="mb-6 flex flex-col items-center text-center">
-            <h1 className="font-heading text-2xl font-bold tracking-tight">{title}</h1>
-            {description ? (
-              <div className="mt-1.5 text-sm text-muted-foreground">{description}</div>
-            ) : null}
-          </div>
-          {children ? (
-            <div
-              className={cn(
-                "auth-form-card rounded-2xl border border-border bg-card/95 p-6 shadow-pop backdrop-blur-sm sm:p-7",
-                center && "text-center",
-              )}
-            >
-              {children}
+      <div className="relative z-10 flex w-full max-w-[72rem] flex-col items-center">
+        <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-[#630ed4]">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className="h-6 w-6"
+          >
+            <path d="M3 13c4-7 10-9 18-9-2 9-8 14-14 15l-2 3" />
+            <path d="M5 19c2-3 5-5 9-6" />
+          </svg>
+        </div>
+
+        <Wordmark className="h-[9rem] w-full sm:h-[12rem] lg:h-[14.5rem]" />
+
+        <p className="studio-eyebrow mt-1 text-[#f7be1d]">Kharis Church</p>
+
+        <div className="mt-10 w-full max-w-[23.25rem]">
+          {showTitle ? (
+            <div className="mb-5 text-center">
+              <h2 className="font-heading text-xl font-extrabold">{title}</h2>
+              {description ? (
+                <div className="mt-1.5 text-sm text-muted-foreground">{description}</div>
+              ) : null}
             </div>
           ) : null}
+          {children ? <div className={cn(center && "text-center")}>{children}</div> : null}
           {footer ? (
             <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
           ) : null}
         </div>
-        <p className="absolute bottom-5 z-10 flex gap-4 text-xs text-muted-foreground">
-          <a href="/documentation" className="hover:text-foreground hover:underline">
-            Help
-          </a>
-          <Link href="/cookies" className="hover:text-foreground hover:underline">
-            Cookie policy
-          </Link>
-        </p>
-      </main>
+      </div>
+
+      <p className="absolute bottom-5 z-10 flex gap-4 text-xs text-muted-foreground">
+        <a href="/documentation" className="hover:text-foreground hover:underline">
+          Help
+        </a>
+        <Link href="/cookies" className="hover:text-foreground hover:underline">
+          Cookie policy
+        </Link>
+      </p>
     </div>
   );
 }

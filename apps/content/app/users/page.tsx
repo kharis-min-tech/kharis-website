@@ -311,10 +311,10 @@ export default function UsersPage() {
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-border">
               <tr>
-                <th className="studio-eyebrow px-5 py-3">User</th>
-                <th className="studio-eyebrow px-5 py-3">Role</th>
-                <th className="studio-eyebrow px-5 py-3">Branches</th>
-                <th className="studio-eyebrow px-5 py-3">Last sign-in</th>
+                <th className="studio-column px-5 py-3">User</th>
+                <th className="studio-column px-5 py-3">Role</th>
+                <th className="studio-column px-5 py-3">Branches</th>
+                <th className="studio-column px-5 py-3">Last sign-in</th>
                 <th className="px-5 py-3">
                   <span className="sr-only">Actions</span>
                 </th>
