@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mark } from "@/components/studio/mark";
 import { Wordmark } from "@/components/studio/wordmark";
 import { cn } from "@/lib/utils";
 
@@ -44,21 +45,9 @@ export function AuthLayout({
       />
 
       <div className="relative z-10 flex w-full max-w-[72rem] flex-col items-center">
-        <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-[#630ed4]">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-            className="h-6 w-6"
-          >
-            <path d="M3 13c4-7 10-9 18-9-2 9-8 14-14 15l-2 3" />
-            <path d="M5 19c2-3 5-5 9-6" />
-          </svg>
-        </div>
+        {/* The real dove, same one the sidebar and the main site's nav use.
+            onDark because this screen is always ink, whatever the theme. */}
+        <Mark tone="onDark" className="mb-6 h-14 w-14" />
 
         <Wordmark className="h-[9rem] w-full sm:h-[12rem] lg:h-[14.5rem]" />
 
