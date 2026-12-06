@@ -39,6 +39,12 @@ async function apiBase() {
 const SHOTS = [
   { name: "sign-in", path: "/", signedIn: false, ready: "form button[type=submit]" },
   { name: "set-password", path: "/set-password", ready: "text=Save password" },
+  {
+    name: "forgot-password",
+    path: "/reset",
+    signedIn: false,
+    ready: "text=Email me a reset link",
+  },
   { name: "waiting-for-access", path: "/", me: { role: "none" }, ready: "text=Check again" },
   { name: "overview", path: "/", ready: "h1:has-text('Good')" },
   {
@@ -48,6 +54,22 @@ const SHOTS = [
     ready: "h1:has-text('Good')",
   },
   { name: "workspace", path: "/workspace/general", ready: "text=Department Videos" },
+  {
+    name: "site-contents",
+    path: "/site-contents?workspace=kharis",
+    ready: "#site-contents-search",
+  },
+  {
+    name: "site-contents-page",
+    path: "/site-contents/home?workspace=kharis",
+    ready: "text=Save and publish",
+    act: async (page) => {
+      // Open the first section so the shot shows the slots, not just
+      // the collapsed rows.
+      await page.getByRole("button", { name: /Hero/ }).first().click();
+      await page.getByText("Alt text").first().waitFor();
+    },
+  },
   { name: "pick-workspace", path: "/events", ready: "text=Choose a workspace" },
   { name: "branches", path: "/branches?workspace=general", ready: "main ul li button" },
   {
