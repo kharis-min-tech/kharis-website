@@ -81,7 +81,8 @@ export function Wordmark({ className }: { className?: string }) {
     paintCtx.fillText(WORDS, left, top);
 
     const pixels = paintCtx.getImageData(0, 0, width, height).data;
-    const step = width > 900 ? 3 : 4;
+    // Sampling stride: smaller means more dots, closer together.
+    const step = width > 900 ? 2 : 3;
     const dots: {
       hx: number;
       hy: number;
@@ -171,7 +172,7 @@ export function Wordmark({ className }: { className?: string }) {
           dot.y += dot.vy;
         }
         ctx.fillStyle = dot.warm ? warm : cool;
-        ctx.fillRect(dot.x, dot.y, 2.1, 2.1);
+        ctx.fillRect(dot.x, dot.y, 1.9, 1.9);
       }
       frameRef.current = requestAnimationFrame(paint);
     };
