@@ -8,6 +8,8 @@ It sits at the top of the **Kharis Website** and **KP2 Website** workspaces. Eac
 
 Opening **Site contents** lists every page you can edit, with a line saying what is on it and how much of it has been filled in.
 
+<Screenshot name="site-contents" alt="The Site contents page list for the Kharis Website, with a search box and a row for each page showing how many pictures it holds" />
+
 | Website        | Pages                                                       |
 | -------------- | ----------------------------------------------------------- |
 | Kharis Website | Home, About, Life, Messages, Give, Contact, Locations, Quiz |
@@ -38,6 +40,8 @@ Open a page and you read down it in the same order a visitor would. The header s
 - The gold **N empty** button. Press it to hide everything that is already filled in and work through just the gaps.
 
 Below that is one row per spot on the page. Each row names the spot, says where it appears, shows small thumbnails of what is in it now, and tells you how many of its slots are still empty. Click the row to open it.
+
+<Screenshot name="site-contents-page" alt="The Home page open in Site contents, with the Hero section expanded to show its slots and a preview beside them" />
 
 ### Changing a picture
 

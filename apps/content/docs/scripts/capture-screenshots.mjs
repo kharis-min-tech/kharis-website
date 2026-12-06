@@ -36,7 +36,7 @@ async function apiBase() {
 }
 
 /** Each shot is captured twice: name.png (light) and name-dark.png. */
-const SHOTS = [
+export const SHOTS = [
   { name: "sign-in", path: "/", signedIn: false, ready: "form button[type=submit]" },
   { name: "set-password", path: "/set-password", ready: "text=Save password" },
   {
@@ -64,10 +64,12 @@ const SHOTS = [
     path: "/site-contents/home?workspace=kharis",
     ready: "text=Save and publish",
     act: async (page) => {
-      // Open the first section so the shot shows the slots, not just
-      // the collapsed rows.
-      await page.getByRole("button", { name: /Hero/ }).first().click();
-      await page.getByText("Alt text").first().waitFor();
+      // Open the first section, so the shot shows the slots and the preview
+      // rather than a column of collapsed rows. Case-insensitive because the
+      // label is upper-cased by CSS, and an accessible name is computed after
+      // text-transform.
+      await page.getByRole("button", { name: /hero/i }).first().click();
+      await page.getByText("Add slide").first().waitFor();
     },
   },
   { name: "pick-workspace", path: "/events", ready: "text=Choose a workspace" },
@@ -357,7 +359,11 @@ async function main() {
   await browser.close();
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+// Only when run directly: capture-demo.mjs imports SHOTS from here, and
+// importing a module must not open a browser.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

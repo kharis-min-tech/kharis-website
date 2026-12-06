@@ -33,6 +33,8 @@ You don't need to ask anyone. Press **Forgotten your password?** under the sign-
 
 The email contains a link to the **Choose a password** screen. Pick a new password and you are signed in.
 
+<Screenshot name="forgot-password" alt="The Reset your password screen, with one email field and an Email me a reset link button" />
+
 ::: tip The screen never says whether an account exists
 Whatever address you type, you get the same answer: _if that address has a studio account, a reset link is on its way_. That is deliberate — it means nobody can use this screen to find out who has an account. If no email arrives, check the spelling and your spam folder.
 :::
