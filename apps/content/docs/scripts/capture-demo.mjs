@@ -12,6 +12,8 @@
  * so none of that machinery applies - there is nothing to sign in to and
  * nothing to intercept. What is left is small enough to say plainly.
  *
+ * Two screens do need a session, and they get a made-up one. See NEEDS_SESSION.
+ *
  * It uses Playwright's own Chromium (npx playwright-core install chromium),
  * not a channel, so it runs on a machine with no browser installed.
  *
@@ -46,9 +48,16 @@ const SCALE = 1.5;
  *   demo on  (NEXT_PUBLIC_STUDIO_DEMO=1):  DEMO_SHOTS
  *   demo off (an ordinary dev server):     SIGNED_OUT_SHOTS
  *
- * set-password is in neither: it needs a live recovery link to show the
- * "Choose a password" form, and without one it only ever renders the expired
- * screen.
+ * Start the plain server with placeholder public values, or the sign-in screen
+ * renders a "Supabase is not configured" warning and a disabled button:
+ *
+ *   NEXT_PUBLIC_SUPABASE_URL=https://screenshots.invalid \
+ *   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_screenshots_placeholder \
+ *   NEXT_PUBLIC_KHARIS_API_URL=https://api.screenshots.invalid \
+ *   npm run dev -w @kharis/content
+ *
+ * Neither hostname resolves, which is the point: every call either goes
+ * nowhere or is answered below.
  */
 const DEMO_SHOTS = new Set([
   "overview",
@@ -62,7 +71,66 @@ const DEMO_SHOTS = new Set([
   "grace",
 ]);
 
-const SIGNED_OUT_SHOTS = new Set(["sign-in", "forgot-password"]);
+const SIGNED_OUT_SHOTS = new Set([
+  "sign-in",
+  "forgot-password",
+  "set-password",
+  "waiting-for-access",
+]);
+
+/**
+ * Two screens only exist for somebody who is signed in, and neither can be
+ * reached in demo mode - demo mode is always a super admin, and it answers
+ * /v1/studio/me itself.
+ *
+ *   set-password       needs a session, or it renders the expired-link screen
+ *   waiting-for-access needs a session AND a role of "none"
+ *
+ * So the session is made up here. It is never sent anywhere: the form is
+ * photographed, not submitted, and the studio is pointed at hostnames that do
+ * not resolve. Supabase reads the stored session straight back when it has not
+ * expired, so no token has to be real.
+ */
+const DOC_EMAIL = "daniel.boateng@kharis.org";
+const YEAR = 365 * 24 * 60 * 60;
+
+function fakeSession() {
+  const now = Math.floor(Date.now() / 1000);
+  return {
+    access_token: "screenshot-placeholder",
+    refresh_token: "screenshot-placeholder",
+    token_type: "bearer",
+    expires_in: YEAR,
+    expires_at: now + YEAR,
+    user: {
+      id: "00000000-0000-4000-8000-0000000000aa",
+      aud: "authenticated",
+      role: "authenticated",
+      email: DOC_EMAIL,
+      app_metadata: {},
+      user_metadata: {},
+      created_at: new Date((now - YEAR) * 1000).toISOString(),
+    },
+  };
+}
+
+/**
+ * Supabase stores its session under sb-<project ref>-auth-token, and the ref is
+ * the first label of the project hostname. With the placeholder URL below that
+ * is "screenshots". Override it if you point the studio somewhere else.
+ */
+const STORAGE_KEY = process.env.SUPABASE_STORAGE_KEY ?? "sb-screenshots-auth-token";
+
+const NEEDS_SESSION = new Set(["set-password", "waiting-for-access"]);
+
+function cors() {
+  return {
+    "access-control-allow-origin": STUDIO,
+    "access-control-allow-headers": "authorization,content-type,apikey,x-client-info",
+    "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
+    "access-control-allow-credentials": "true",
+  };
+}
 
 /**
  * Demo mode serves its own rows, so the selectors written against the signed-in
@@ -175,6 +243,48 @@ async function main() {
       const file = `${shot.name}${theme === "dark" ? "-dark" : ""}.png`;
       const page = await context.newPage();
       try {
+        if (NEEDS_SESSION.has(shot.name)) {
+          const session = fakeSession();
+          await page.addInitScript(
+            ({ key, value }) => {
+              try {
+                localStorage.setItem(key, JSON.stringify(value));
+              } catch {}
+            },
+            { key: STORAGE_KEY, value: session },
+          );
+          // Supabase checks a stored session against /auth/v1/user. The
+          // placeholder host does not resolve, so the check fails and it
+          // signs the made-up session straight back out again.
+          await page.route("**/auth/v1/user*", (route) =>
+            route.fulfill({ status: 200, headers: cors(), json: session.user }),
+          );
+        }
+        // "No access" is the studio's answer to a role of "none". Nothing is
+        // running behind the API here, so say so on its behalf.
+        if (shot.name === "waiting-for-access") {
+          await page.route("**/v1/studio/me", (route) => {
+            // The studio sends an Authorization header, so some browsers send
+            // a preflight first. Answer it, or the request never happens.
+            if (route.request().method() === "OPTIONS") {
+              return route.fulfill({ status: 204, headers: cors() });
+            }
+            return route.fulfill({
+              status: 200,
+              headers: cors(),
+              json: {
+                status: true,
+                data: {
+                  id: "u-none",
+                  email: DOC_EMAIL,
+                  role: "none",
+                  branchIds: [],
+                  workspaces: [],
+                },
+              },
+            });
+          });
+        }
         await page.goto(`${STUDIO}${shot.path}`, { waitUntil: "domcontentloaded" });
         if (shot.ready) await page.locator(shot.ready).first().waitFor({ timeout: 20000 });
         if (shot.act) await shot.act(page);
