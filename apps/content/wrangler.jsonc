@@ -23,10 +23,13 @@
     "R2_PUBLIC_URL": "https://images.kharis.org",
   },
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kharis-images", "jurisdiction": "eu" }],
-  // Cutover switch: uncomment to take content.kharis.org/* live on Cloudflare.
-  // This app has no basePath: the subdomain is the whole site, unlike
-  // kharis.org/kp2 which is a path on the apex zone.
-  // Until then `wrangler deploy` only publishes to *.workers.dev and
-  // leaves the current production host untouched.
-  // "routes": [{ "pattern": "content.kharis.org/*", "zone_name": "kharis.org" }]
+  // The studio's own hostname. This app has no basePath: the subdomain is the
+  // whole site, unlike kharis.org/kp2 which is a path on the apex zone.
+  //
+  // custom_domain rather than a zone route, because content.kharis.org had no
+  // DNS record at all. A zone route only attaches a worker to a hostname that
+  // already resolves; a custom domain has wrangler create the record and the
+  // certificate on deploy, so the cutover needs no dashboard step. It does
+  // need the CI token to carry Zone:DNS edit on kharis.org.
+  "routes": [{ "pattern": "content.kharis.org", "custom_domain": true }],
 }
