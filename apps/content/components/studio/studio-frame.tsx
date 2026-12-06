@@ -14,9 +14,13 @@ import { listBranchOptions } from "@/lib/branches-repo";
 import { getStudioMe, type StudioMe } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { StudioRoleProvider, studioAccess } from "@/lib/studio-role";
+import { DEMO_EMAIL, isDemo } from "@/lib/studio-demo";
 import { getSupabase } from "@/lib/supabase";
 
 const PUBLIC_PATHS = ["/cookies", "/set-password"];
+
+/** Stands in for a signed-in user id while demo mode is on. */
+const DEMO_ME_ID = "00000000-0000-4000-8000-000000000001";
 
 /**
  * The websites a branch admin's branches belong to.
@@ -112,6 +116,7 @@ function AccountScreen({
 }
 
 function signOut() {
+  if (isDemo()) return;
   void getSupabase().auth.signOut();
 }
 
@@ -131,6 +136,13 @@ export function StudioFrame({ children }: { children: React.ReactNode }) {
   const userId = user?.id ?? null;
 
   useEffect(() => {
+    // Demo mode stands in for the session, so the screens open without
+    // Supabase keys and without anybody signing in.
+    if (isDemo()) {
+      setUser({ id: DEMO_ME_ID, email: DEMO_EMAIL } as User);
+      setStatus("authed");
+      return;
+    }
     const supabase = getSupabase();
     let active = true;
     supabase.auth

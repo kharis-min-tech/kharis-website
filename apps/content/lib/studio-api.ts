@@ -1,3 +1,4 @@
+import { demoRequest, isDemo } from "./studio-demo";
 import { getSupabase } from "./supabase";
 
 export const STUDIO_ROLES = ["none", "branch_admin", "workspace_admin", "super_admin"] as const;
@@ -75,6 +76,9 @@ export async function studioRequest(
   path: string,
   init: { method?: string; body?: unknown; token?: string } = {},
 ) {
+  // Demo mode answers every call itself, so neither the API address nor a
+  // session is needed - and nothing can reach real content.
+  if (isDemo()) return demoRequest(path, init);
   const base = kharisApiUrl();
   if (!base) {
     throw new Error("The Kharis API address is not set. Add NEXT_PUBLIC_KHARIS_API_URL.");

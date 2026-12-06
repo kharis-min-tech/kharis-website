@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/studio/blocks";
 import { Mark } from "@/components/studio/mark";
+import { isDemo } from "@/lib/studio-demo";
 import { WORKSPACE_ICONS, sectionIcon } from "@/components/studio/nav-meta";
 import { ThemeToggle } from "@/components/studio/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -215,6 +216,11 @@ export function AdminShell({ email, children }: { email: string; children: React
             <Mark className="h-8 w-8" />
             <span className="font-heading text-sm font-bold">Content Studio</span>
           </header>
+          {isDemo() ? (
+            <p className="relative z-20 bg-gold px-4 py-1.5 text-center text-[12px] font-bold text-[#111113] sm:px-6 md:px-10">
+              Demo mode &middot; made-up content, nothing here is saved
+            </p>
+          ) : null}
           <main className="relative z-10 mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6 md:px-10 md:py-9">
             {allowed ? children : null}
           </main>
