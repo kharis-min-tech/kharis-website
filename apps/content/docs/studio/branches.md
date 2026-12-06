@@ -24,16 +24,16 @@ Each step says how it is doing: **Looks good** when there is nothing to fix, **D
 
 ### Step 1: Basics
 
-| Field                                             | Required | Notes                                                                 |
-| ------------------------------------------------- | -------- | --------------------------------------------------------------------- |
-| Which site is this branch on?                     | Yes      | **Kharis Church** lists it on kharis.org/locations. **KP2** lists it on the KP2 site |
-| Branch name                                       | Yes      | The web address fills itself in from the name until you edit it       |
-| Country                                           | No       | Shown with the branch, and used to group the locations list           |
-| Web address                                       | Yes      | The last part of the address, for example `london` in kharis.org/locations/london |
-| Short description                                 | No       | The one-liner on cards and lists                                      |
-| Welcome text                                      | No       | The longer introduction on the branch page                            |
-| Show on the websites as soon as it is saved       | No       | Off keeps the branch hidden until you are ready                       |
-| List position                                     | No       | Lower numbers appear first                                            |
+| Field                                       | Required | Notes                                                                                |
+| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| Which site is this branch on?               | Yes      | **Kharis Church** lists it on kharis.org/locations. **KP2** lists it on the KP2 site |
+| Branch name                                 | Yes      | The web address fills itself in from the name until you edit it                      |
+| Country                                     | No       | Shown with the branch, and used to group the locations list                          |
+| Web address                                 | Yes      | The last part of the address, for example `london` in kharis.org/locations/london    |
+| Short description                           | No       | The one-liner on cards and lists                                                     |
+| Welcome text                                | No       | The longer introduction on the branch page                                           |
+| Show on the websites as soon as it is saved | No       | Off keeps the branch hidden until you are ready                                      |
+| List position                               | No       | Lower numbers appear first                                                           |
 
 ### Step 2: Pastor
 

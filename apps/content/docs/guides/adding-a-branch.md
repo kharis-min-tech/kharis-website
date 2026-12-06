@@ -1,6 +1,6 @@
 # Adding a Branch
 
-This walks through setting up a new branch from start to finish. You need to be a super admin, or a workspace admin creating it on a site you run. Branch admins can follow steps 3 to 7 to update a branch they look after.
+This walks through setting up a new branch from start to finish. You need to be a super admin, or a workspace admin creating it on a site you run. Branch admins can follow steps 3 to 7 to update a branch they look after, apart from the parts only a super admin can change.
 
 ## 1. Open Branches
 
@@ -10,32 +10,38 @@ From the overview, open **General** and choose **Branches**. Press **New branch*
 
 Press **Branch template**. It fills in a starting set of venues, service times, and the usual parking and public transport wording, so you're editing rather than typing from scratch.
 
-## 3. Fill in the details
+## 3. Basics
 
-<Screenshot name="branch-editor" alt="The branch editor with details, pastor, contact, photos, venues and service times" />
+<Screenshot name="branch-editor" alt="The branch editor on step one, with the five steps across the top and a preview of the branch page beside the form" />
 
-At minimum, give the branch:
+The editor works in five steps. On the first, give the branch:
 
-- A **Name** and **City**. The **Slug** fills itself in from the name and becomes the web address, for example kharis.org/locations/london
+- **Which site is this branch on?** Kharis Church or KP2
+- A **Branch name**. The **Web address** fills itself in from it, so `Kharis London` becomes kharis.org/locations/london
+- The **Country**
 - A **Short description** for cards and lists
-- The pastor's **Name** and **Role**
-- An **Email** and **Phone** people can use
 
-## 4. Set the venue
+Leave **Show on the websites as soon as it is saved** off while you are still filling it in.
 
-Under **Venues**, give the venue a name and address. Then search for it, or press **Look up address**, and choose the right result. That sets the pin on the map, which is what puts the venue on the websites' maps and directions.
+## 4. Pastor
 
-## 5. Add service times
+**Name** and **Role**, then the **Bio** and **Pastor photo** if you have them.
 
-Under **Services**, add each regular meeting: the **Day**, **Time**, a **Label** such as **Sunday Service**, and the **Venue** it's at.
+## 5. Venues & times
 
-## 6. Add photos
+Give the venue a **Venue name** and address. Then search for it, or press **Look up address**, and choose the right result. That sets the pin on the map, which is what puts the venue on the websites' maps and directions.
 
-Add the **Hero image**, the **Pastor photo**, venue photos, and gallery images. See [Images & Video](/guides/images-and-video) for sizes. On a new branch they're held until you save.
+Underneath, add each regular meeting: the **Day**, the **Time**, an optional **Name** such as `Sunday Service`, and the **Venue** it is at.
 
-## 7. Save
+## 6. Photos & video
 
-Press **Save branch**. Saving keeps the branch details and uploads any photos you chose.
+Add the **Main photo**, the branch video if there is one, and gallery images. Venue and pastor photos sit on their own steps. See [Images & Video](/guides/images-and-video) for sizes. On a new branch they are held until you save.
+
+## 7. Contact & giving, then save
+
+Add an **Email** and **Phone** people can use, plus **Instagram** and a **Giving link** if the branch has them. Then press **Save branch**. One save covers all five steps, not just the one you are on, and it uploads any photos you chose.
+
+When you are ready for it to go live, turn on **Show on the websites as soon as it is saved** back on step 1 and save again.
 
 ## 8. Give someone access
 

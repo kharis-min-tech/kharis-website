@@ -19,7 +19,6 @@ The messages you're most likely to see, what they mean, and what to do.
 | Choose a date and time.                              | Fill in the event's **Date** and **Start**                     |
 | Add a title.                                         | Daily Reading and Daily Prayers entries need a **Title**       |
 | Choose a sermon from the catalogue.                  | On Daily Message, search and choose a sermon before scheduling |
-| Add a video URL.                                     | A featured video needs a **Video URL**                         |
 | A visitor needs a name.                              | Add the visitor's **Name**                                     |
 | Choose at least one branch for a branch admin.       | Tick a branch in the invite, or choose a different role        |
 | Choose at least one workspace for a workspace admin. | Tick a workspace in the invite, or choose a different role     |
@@ -31,7 +30,7 @@ The messages you're most likely to see, what they mean, and what to do.
 | Images need to be 8MB or smaller.                                       | Resize or export the image smaller. See [Images & Video](/guides/images-and-video) |
 | Videos need to be 95MB or smaller. Export a smaller copy and try again. | Export at 1080p or 720p and try again                                              |
 | Choose an image file.                                                   | Use a JPEG, PNG, WebP, GIF, or AVIF                                                |
-| Choose a video file (.mp4, .mov, or .webm).                             | Convert the video to one of those formats                                          |
+| Choose a video file (.mp4, .mov, .m4v, or .webm).                       | Convert the video to one of those formats                                          |
 
 ## Something's missing
 

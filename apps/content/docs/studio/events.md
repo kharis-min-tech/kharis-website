@@ -67,11 +67,11 @@ Press **Delete** on the card. The studio asks first. Deleting removes the event 
 
 ## Who can do what
 
-| Action                      | Super admin | Workspace admin | Branch admin   |
-| --------------------------- | ----------- | --------------- | -------------- |
+| Action                      | Super admin | Workspace admin  | Branch admin   |
+| --------------------------- | ----------- | ---------------- | -------------- |
 | See events                  | All         | Their workspaces | Their branches |
 | Add an event for a branch   | Yes         | Their workspaces | Their branches |
-| Add an event with no branch | Yes         | No              | No             |
+| Add an event with no branch | Yes         | No               | No             |
 | Edit or delete              | Yes         | Their workspaces | Their branches |
 
 An event with no branch is shown in more than one workspace, so only a super admin can add or change one.

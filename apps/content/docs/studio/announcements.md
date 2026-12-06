@@ -6,7 +6,7 @@ Announcements are news and notices. Each workspace has its own list, so an annou
 
 ## The list
 
-Each card shows the title and whether it's **Published** or a **Draft**. Use the search box to find one by title or body. The count beside the search shows how many there are, or how many match.
+Each card shows the title and whether it's **Published** or a **Draft**. Use the search box to find one by title or body. The count beside it reads **12 total**, or **3 of 12** while you are searching.
 
 ## Adding an announcement
 

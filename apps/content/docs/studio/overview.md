@@ -20,7 +20,7 @@ A row for each workspace you can open. You only see workspaces you have been giv
 | **8 pages**           | How many pages of that website you can edit in [Site contents](/studio/site-contents) |
 | **12 empty slots**    | Pictures nobody has chosen yet. Click it to go straight to them                       |
 | A line of description | What the workspace holds, narrowed to what your role can use                          |
-| The section chips     | Branches, Events, Site contents and so on. A shortcut straight into one              |
+| The section chips     | Branches, Events, Site contents and so on. A shortcut straight into one               |
 
 The **empty slots** badge is gold, and it only appears when there is something to do. An empty slot is one where nobody has chosen a picture, so the page is showing whichever picture was built into the website. Nothing is broken; it is a suggestion of where to look next. See [Site contents](/studio/site-contents).
 

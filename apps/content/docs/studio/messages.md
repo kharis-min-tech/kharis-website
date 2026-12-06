@@ -44,7 +44,7 @@ The studio doesn't send email itself. **Reply** opens a new message in your usua
 
 ## The unread count
 
-Inside a workspace, **Messages** in the sidebar shows how many new messages that workspace has. The **New messages** card on the [Overview](/studio/overview) shows the total across every inbox you can see.
+Inside a workspace, **Messages** in the sidebar shows how many new messages that workspace has. The overview does not carry a total; it is a list of what you look after rather than a report. See [Overview](/studio/overview).
 
 ## Who can open Messages
 

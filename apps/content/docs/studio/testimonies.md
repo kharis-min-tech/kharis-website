@@ -6,7 +6,9 @@ Testimonies are stories of what God has done, told by members of the church. **G
 
 ## Testimony cards
 
-Each card shows the name, then (on General) the site, the branch, the **featured slot**, and whether it's **Published** or a **Draft**.
+Each card shows the photo if there is one, the name, then (on General) the site, the branch, the **featured slot**, and whether it's **Published** or a **Draft**.
+
+Above the list, the **All** / **Published** / **Draft** tabs narrow it to one of those, and the search box matches the name and the story.
 
 ## Adding a testimony
 

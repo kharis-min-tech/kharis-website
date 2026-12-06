@@ -32,4 +32,4 @@ Messages can contain private things: health, family, money. Don't forward them m
 
 ## Who can work the inbox
 
-Super admins only. Messages carry people's names, email addresses and phone numbers, so the inbox is not opened up per branch or per website. If a branch needs to know about an enquiry, they are emailed it when it arrives -- the notification goes to the branch's own inbox, separately from this page.
+Super admins only. Messages carry people's names, email addresses and phone numbers, so the inbox is not opened up per branch or per website. If a branch needs to know about an enquiry, they are emailed it when it arrives. That notification goes to the branch's own inbox, separately from this page.

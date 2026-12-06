@@ -6,7 +6,7 @@ Daily Reading sets the Bible passage the Kharis app opens for each day. You choo
 
 ## How it works
 
-The studio stores only the reference, for example **Romans 8:1-11**. When someone opens the reading in the app, the phone loads the passage from YouVersion and shows it in the Bible reader. The default translation is NIV.
+The studio stores only the reference, for example **Romans 8:1-11**. When someone opens the reading in the app, the phone loads the passage from YouVersion and shows it in the Bible reader, in whichever translation the reader uses.
 
 ::: tip Why the verses aren't stored here
 Keeping only the reference means there's nothing to copy or proofread, and the app always shows the reader's own translation choice.
@@ -16,12 +16,12 @@ Keeping only the reference means there's nothing to copy or proofread, and the a
 
 Press **New** and fill in:
 
-| Field   | Notes                                                                       |
-| ------- | --------------------------------------------------------------------------- |
-| Date    | The day the reading appears in the app                                      |
-| Title   | Required. A short heading, for example **Life in the Spirit**               |
-| Passage | Choose a book, then a chapter. **Verse from** and **Verse to** are optional |
-| Body    | A few lines of reflection shown with the reading                            |
+| Field   | Notes                                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Date    | The day the reading appears in the app                                                                                               |
+| Title   | Required. A short heading, for example **Life in the Spirit**                                                                        |
+| Passage | **Chapter** stores a whole chapter. Switch to **Verses** for a range, then fill in **Verse from** and, if you want one, **Verse to** |
+| Body    | A few lines of reflection shown with the reading                                                                                     |
 
 Under the passage, the studio confirms what the app will open, for example **Opens Romans 8:1-11 in the Bible reader.** If the reference can't be read, the message tells you what's wrong, and the reading won't save until it's fixed.
 

@@ -6,12 +6,12 @@ Five ideas explain almost everything in Content Studio. If a screen ever surpris
 
 A **workspace** is where content belongs. There are four:
 
-| Workspace      | Publishes to                         |
-| -------------- | ------------------------------------ |
+| Workspace      | Publishes to                                |
+| -------------- | ------------------------------------------- |
 | General        | Content shared by both websites and the app |
-| Mobile App     | The Kharis app                       |
-| Kharis Website | kharis.org                           |
-| KP2 Website    | kharis.org/kp2                       |
+| Mobile App     | The Kharis app                              |
+| Kharis Website | kharis.org                                  |
+| KP2 Website    | kharis.org/kp2                              |
 
 Open a workspace from the sidebar and its sections appear underneath it. The workspace you are in travels with you as `?workspace=` in the address, so an announcement you add while inside **KP2 Website** is a KP2 announcement. See [Workspaces](/studio/workspaces).
 
