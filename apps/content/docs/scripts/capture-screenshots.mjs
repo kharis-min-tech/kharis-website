@@ -34,7 +34,10 @@ const SCALE = 1.5;
 const OFFLINE = process.argv.includes("--offline");
 /** Served from the real API, not from fixtures.mjs, so offline cannot draw them. */
 const NEEDS_REAL_ROWS = new Set(["branches", "branch-editor", "department-videos"]);
-/** Enough of a branch to name one. The full records the branch editor needs are real. */
+/**
+ * Enough of a branch to name one and to tick one. The whole records the branch
+ * list and editor draw are real, which is why those two are skipped above.
+ */
 const OFFLINE_BRANCHES = [
   { id: "br-1", name: "Accra", is_active: true },
   { id: "br-2", name: "Birmingham", is_active: true },
@@ -105,12 +108,6 @@ export const SHOTS = [
   },
   { name: "waiting-for-access", path: "/", me: { role: "none" }, ready: "text=Check again" },
   { name: "overview", path: "/", ready: "h1:has-text('Good')" },
-  {
-    name: "overview-branch-admin",
-    path: "/",
-    me: { role: "branch_admin", branches: 1 },
-    ready: "h1:has-text('Good')",
-  },
   { name: "workspace", path: "/workspace/general", ready: "text=Department Videos" },
   {
     name: "site-contents",
@@ -282,6 +279,10 @@ async function main() {
     if (fixtures) return fixtures;
     if (offline) {
       fixtures = buildFixtures({ branches: OFFLINE_BRANCHES });
+      // Serve them as a table too. Without it the branches query comes back
+      // empty, every branch id fails to resolve, and the Users table reports
+      // a row of "Removed branch" - a bug in the picture, not in the studio.
+      fixtures.tables.branches = OFFLINE_BRANCHES;
       return fixtures;
     }
     const response = await fetch(`${api}/v1/studio/data/branches/query`, {
@@ -381,6 +382,12 @@ async function main() {
               .flatMap((user) => user.branchIds)
               .slice(0, me.branches ?? 0);
             payload.data = { ...payload.data, role: me.role, branchIds };
+            // A branch admin reaches the websites their branches sit on. The
+            // API works that out; offline, say so, or workspacesForRole comes
+            // back empty and the overview renders "No access yet" instead.
+            if (offline && me.role === "branch_admin") {
+              payload.data.branchWorkspaces = ["kharis"];
+            }
           }
           return route.fulfill({ status: 200, headers: cors, json: payload });
         }
@@ -452,9 +459,16 @@ async function main() {
       await page.close();
     }
 
-    // Keep a refreshed token for the next run, with the real email back in place.
-    const refreshed = JSON.stringify(await signedIn.storageState());
-    await writeFile(AUTH_FILE, realEmail ? refreshed.split(DEMO_EMAIL).join(realEmail) : refreshed);
+    // Keep a refreshed token for the next run, with the real email back in
+    // place. Offline there is no saved session to keep, and writing one would
+    // leave a made-up token where the next real run expects a real one.
+    if (!offline) {
+      const refreshed = JSON.stringify(await signedIn.storageState());
+      await writeFile(
+        AUTH_FILE,
+        realEmail ? refreshed.split(DEMO_EMAIL).join(realEmail) : refreshed,
+      );
+    }
     await signedIn.close();
     await signedOut.close();
   }
