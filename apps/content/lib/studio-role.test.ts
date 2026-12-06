@@ -51,9 +51,9 @@ describe("studioAccess", () => {
     expect(access.reach).toEqual(["kharis"]);
   });
 
-  // The bug this replaced: a website admin carries no branch ids, so the old
+  // The bug this replaced: a workspace admin carries no branch ids, so the old
   // branch-only check said they could edit nothing at all.
-  it("lets a website admin edit their website's rows", () => {
+  it("lets a workspace admin edit their website's rows", () => {
     const access = studioAccess({
       role: "workspace_admin",
       branchIds: [],

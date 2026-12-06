@@ -11,7 +11,7 @@ Every picture and video you upload in the studio goes to the church's media libr
 
 Files over the limit are refused before they upload, with a message saying so.
 
-Pictures on the websites' own pages — the photo at the top of About, the hero rail on Home — are chosen in [Site Contents](/studio/site-contents), and upload the same way as everything below.
+Pictures on the websites' own pages, such as the photo at the top of About or the hero rail on Home, are chosen in [Site Contents](/studio/site-contents), and upload the same way as everything below.
 
 ## Uploading an image
 

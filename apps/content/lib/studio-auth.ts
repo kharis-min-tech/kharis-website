@@ -19,7 +19,7 @@ export async function studioUserFromRequest(request: Request): Promise<StudioSes
 /**
  * R2 is outside RLS, so upload routes check the account's role before writing.
  *
- * A website admin reaches a branch through its workspace, which the account
+ * A workspace admin reaches a branch through its workspace, which the account
  * does not carry -- so this reads the branch row to find out. Every studio role
  * but "none" may read `branches`, and the lookup runs as the caller, so a
  * refused read is the same answer as a workspace mismatch.
@@ -43,7 +43,7 @@ export async function studioIsSuperAdmin(studio: StudioSession) {
  *
  * Uploading is not publishing. The bytes land in R2 under a generated key; what
  * puts a file on a site is the site_contents_* row in app_config, and RLS
- * scopes that by key. So a website admin uploading into a shared folder cannot
+ * scopes that by key. So a workspace admin uploading into a shared folder cannot
  * reach a site they were not granted.
  */
 export async function studioCanEditWorkspace(studio: StudioSession, workspace: string) {

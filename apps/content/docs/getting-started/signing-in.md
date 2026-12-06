@@ -36,7 +36,7 @@ The email contains a link to the **Choose a password** screen. Pick a new passwo
 <Screenshot name="forgot-password" alt="The Reset your password screen, with one email field and an Email me a reset link button" />
 
 ::: tip The screen never says whether an account exists
-Whatever address you type, you get the same answer: _if that address has a studio account, a reset link is on its way_. That is deliberate — it means nobody can use this screen to find out who has an account. If no email arrives, check the spelling and your spam folder.
+Whatever address you type, you get the same answer: _if that address has a studio account, a reset link is on its way_. That is deliberate. It means nobody can use this screen to find out who has an account. If no email arrives, check the spelling and your spam folder.
 :::
 
 A super admin can also send you one from [Users](/administration/users), which is useful if you no longer have access to the inbox the account was invited with.
@@ -45,7 +45,7 @@ If you press the button several times in quick succession you'll be asked to wai
 
 ## If the link doesn't work
 
-Links expire, and each one can only be used once. An old or already-used link shows **This link doesn't work**, with **Email me a new link** underneath — press it and ask for a fresh one. Always use the newest email.
+Links expire, and each one can only be used once. An old or already-used link shows **This link doesn't work**, with **Email me a new link** underneath. Press it to ask for a fresh one. Always use the newest email.
 
 ## No access
 

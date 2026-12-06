@@ -47,12 +47,12 @@ When you're inside a workspace, **Messages** in the sidebar shows a count of new
 
 A workspace shrinks to the sections your role can use, and a workspace with nothing left in it is hidden altogether.
 
-| Role          | Sections they see in a workspace they can open                               |
-| ------------- | ---------------------------------------------------------------------------- |
-| Super admin   | All of them, in all four workspaces                                          |
-| Website admin | Site contents, Branches, Events, Announcements, Daily Reading, Daily Message |
-| Branch admin  | Branches and Events, for their own branches                                  |
+| Role            | Sections they see in a workspace they can open                               |
+| --------------- | ---------------------------------------------------------------------------- |
+| Super admin     | All of them, in all four workspaces                                          |
+| Workspace admin | Site contents, Branches, Events, Announcements, Daily Reading, Daily Message |
+| Branch admin    | Branches and Events, for their own branches                                  |
 
-**General** is only ever shown to super admins — it holds the shared content and the studio accounts.
+**General** is only ever shown to super admins. It holds the shared content and the studio accounts.
 
 You also only see the websites you actually touch. Someone who looks after a Kharis branch isn't shown the KP2 website, because every list in it would be empty. See [Roles & Permissions](/getting-started/roles-permissions).

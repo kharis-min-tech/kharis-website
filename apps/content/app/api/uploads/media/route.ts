@@ -27,7 +27,7 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Folders a website admin may use, because their own pages upload into them:
+ * Folders a workspace admin may use, because their own pages upload into them:
  * Site contents and Announcements. Both are shared between the websites, which
  * is safe -- an upload only stores bytes, and what publishes them is the
  * app_config row, scoped per workspace by RLS.
@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
 const WORKSPACE_ADMIN_FOLDERS = new Set(["site-contents", "news"]);
 
 /**
- * Super admins can use any folder. Branch and website admins only folders tied
+ * Super admins can use any folder. Branch and workspace admins only folders tied
  * to a branch they edit, plus the two folders their own pages write to.
  */
 async function forbiddenMedia(

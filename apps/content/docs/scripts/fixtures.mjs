@@ -713,7 +713,17 @@ export function buildFixtures({ branches, now = new Date() }) {
       lastSignInAt: at(now, -6, 8),
     },
     {
+      // Every role appears once, so the Users screenshot illustrates all four.
       id: "u-5",
+      email: "kp2.editor@kharis.org",
+      role: "workspace_admin",
+      branchIds: [],
+      workspaces: ["kp2"],
+      createdAt: at(now, -30),
+      lastSignInAt: at(now, -3, 14),
+    },
+    {
+      id: "u-6",
       email: "new.volunteer@kharis.org",
       role: "none",
       branchIds: [],

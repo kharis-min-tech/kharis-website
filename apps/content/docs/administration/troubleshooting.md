@@ -13,16 +13,16 @@ The messages you're most likely to see, what they mean, and what to do.
 
 ## Saving
 
-| You see                                          | What to do                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| An event needs a title.                          | Add a **Title**                                                |
-| Choose a date and time.                          | Fill in the event's **Date** and **Start**                     |
-| Add a title.                                     | Daily Reading and Daily Prayers entries need a **Title**       |
-| Choose a sermon from the catalogue.              | On Daily Message, search and choose a sermon before scheduling |
-| Add a video URL.                                 | A featured video needs a **Video URL**                         |
-| A visitor needs a name.                          | Add the visitor's **Name**                                     |
-| Choose at least one branch for a branch admin.   | Tick a branch in the invite, or choose a different role        |
-| Choose at least one website for a website admin. | Tick a website in the invite, or choose a different role       |
+| You see                                              | What to do                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| An event needs a title.                              | Add a **Title**                                                |
+| Choose a date and time.                              | Fill in the event's **Date** and **Start**                     |
+| Add a title.                                         | Daily Reading and Daily Prayers entries need a **Title**       |
+| Choose a sermon from the catalogue.                  | On Daily Message, search and choose a sermon before scheduling |
+| Add a video URL.                                     | A featured video needs a **Video URL**                         |
+| A visitor needs a name.                              | Add the visitor's **Name**                                     |
+| Choose at least one branch for a branch admin.       | Tick a branch in the invite, or choose a different role        |
+| Choose at least one workspace for a workspace admin. | Tick a workspace in the invite, or choose a different role     |
 
 ## Uploading
 
@@ -37,7 +37,7 @@ The messages you're most likely to see, what they mean, and what to do.
 
 **A section isn't in my sidebar.** Your role doesn't include it. Check the [Access Reference](/administration/access-reference). If you need it, ask a super admin.
 
-**A workspace is missing from the overview.** For branch admins, a workspace with neither Branches nor Events is hidden, and **General** is never shown. For website admins, only the websites on their account appear at all.
+**A workspace is missing from the overview.** For branch admins, a workspace with neither Branches nor Events is hidden, and **General** is never shown. For workspace admins, only the workspaces on their account appear at all.
 
 **My change isn't on the website yet.** Refresh the page on the website. If it still hasn't appeared, check that the item is **Published** or **Active**, that it was saved in the right workspace, and, for events, that the right sites are ticked under **Show on**. [Where Content Appears](/guides/where-content-appears) shows which screen feeds which page.
 

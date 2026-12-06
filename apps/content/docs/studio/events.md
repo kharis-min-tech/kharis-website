@@ -1,6 +1,6 @@
 # Events
 
-Events are services, gatherings, conferences, and camps. Each workspace has its own list: the Mobile App, Kharis Website, and KP2 Website. One event can be shown on any combination of sites.
+Events are services, gatherings, conferences, and camps. Each workspace has its own list: the Mobile App, Kharis Website, and KP2 Website. One event can be shown in any combination of the three.
 
 <Screenshot name="events" alt="Events page showing event cards with date tiles, category badges, a Weekly badge and a Hidden badge" />
 
@@ -13,9 +13,9 @@ Each card shows:
 - The branch, or the location, or **All branches**
 - The **category** badge
 - **Weekly** for repeating events
-- **Hidden** for events that aren't shown on any site
+- **Hidden** for events that are not shown anywhere
 
-Branch admins only see events for their branches, and website admins only events on the sites they run.
+Branch admins only see events for their branches, and workspace admins only events in the workspaces they run.
 
 ## Adding an event
 
@@ -36,7 +36,7 @@ Press **New event**. The panel opens on the right.
 | Repeats     | Yes           | **Does not repeat** or **Weekly**                                                |
 | Show on     | No            | Kharis website, KP2 website, Mobile app. The current workspace is ticked for you |
 | Published   | No            | Off clears **Show on** and hides the event everywhere                            |
-| Featured    | No            | Puts the event forward where a site highlights events                            |
+| Featured    | No            | Marks the event as one to put forward. See the note below                        |
 | Cover image | No            | See [Images & Video](/guides/images-and-video)                                   |
 
 Press **Save event**.
@@ -49,23 +49,29 @@ A weekly event only needs to be entered once. The overview, the websites, and th
 
 ## Show on and Published
 
-**Show on** is the list of sites that display the event. **Published** is a shortcut: turning it off empties that list when you save, so the event is shown nowhere and its card is marked **Hidden**. Turn it back on and tick the sites again to bring it back.
+**Show on** is where the event appears. **Published** is a shortcut: turning it off empties that list when you save, so the event is shown nowhere and its card is marked **Hidden**. Turn it back on and tick the sites again to bring it back.
 
 ::: tip One event, three places
-You don't need to copy an event into each workspace. Write it once and tick every site under **Show on**. See [Publishing an Event](/guides/publishing-an-event).
+You don't need to copy an event into each workspace. Write it once and tick every place under **Show on**. See [Publishing an Event](/guides/publishing-an-event).
+:::
+
+::: warning Featured does nothing yet
+**Featured** is saved on the event, but neither website currently shows featured
+events any differently from the rest. Tick it if you want to mark an event as
+important, but do not expect it to change what a visitor sees.
 :::
 
 ## Deleting an event
 
-Press **Delete** on the card. The studio asks first. Deleting removes the event from every site it was shown on. If you only want to take it down for now, turn **Published** off instead.
+Press **Delete** on the card. The studio asks first. Deleting removes the event from everywhere it was shown. If you only want to take it down for now, turn **Published** off instead.
 
 ## Who can do what
 
-| Action                      | Super admin | Website admin | Branch admin   |
-| --------------------------- | ----------- | ------------- | -------------- |
-| See events                  | All         | Their sites   | Their branches |
-| Add an event for a branch   | Yes         | Their sites   | Their branches |
-| Add an event with no branch | Yes         | No            | No             |
-| Edit or delete              | Yes         | Their sites   | Their branches |
+| Action                      | Super admin | Workspace admin | Branch admin   |
+| --------------------------- | ----------- | --------------- | -------------- |
+| See events                  | All         | Their workspaces | Their branches |
+| Add an event for a branch   | Yes         | Their workspaces | Their branches |
+| Add an event with no branch | Yes         | No              | No             |
+| Edit or delete              | Yes         | Their workspaces | Their branches |
 
-An event with no branch spans more than one site, so only a super admin can add or change one.
+An event with no branch is shown in more than one workspace, so only a super admin can add or change one.

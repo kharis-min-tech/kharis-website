@@ -105,7 +105,7 @@ export function workspaceById(id: string | null | undefined) {
 export const BRANCH_ADMIN_PAGES = ["/branches", "/events"];
 
 /**
- * The sections a website admin can use, within the workspaces they are granted.
+ * The sections a workspace admin can use, within the workspaces they are granted.
  *
  * Absent on purpose, because the database keeps each one with super admins:
  * Testimonies and Messages (shared content and personal data), Live and
@@ -133,7 +133,7 @@ function listLabels(nav: StudioNavItem[]) {
  * is hidden.
  *
  * `reach` is the workspaces the account touches at all: the granted websites
- * for a website admin, and the websites their branches belong to for a branch
+ * for a workspace admin, and the websites their branches belong to for a branch
  * admin. A workspace outside it is not shown, because every list inside it
  * would come back empty - someone who looks after a Kharis branch has no
  * business seeing the KP2 website in their sidebar.

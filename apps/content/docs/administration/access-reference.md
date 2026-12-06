@@ -2,55 +2,55 @@
 
 Every section of the studio, by workspace, and who can open it.
 
-A **website admin** only sees the workspaces they were granted. The columns below say what they can do _in a workspace they run_ — a KP2 admin sees nothing at all under Kharis Website.
+A **workspace admin** only sees the workspaces they were granted. The columns below say what they can do _in a workspace they run_. A KP2 admin sees nothing at all under Kharis Website.
 
 ## General
 
 Never shown to anyone but a super admin. It holds the shared content and the studio accounts themselves.
 
-| Section           | Super admin | Website admin | Branch admin |
-| ----------------- | ----------- | ------------- | ------------ |
-| Branches          | ✓           |               |              |
-| Department Videos | ✓           |               |              |
-| Documents         | ✓           |               |              |
-| Testimonies       | ✓           |               |              |
-| Visitors          | ✓           |               |              |
-| Messages          | ✓           |               |              |
-| Users             | ✓           |               |              |
+| Section           | Super admin | Workspace admin | Branch admin |
+| ----------------- | ----------- | --------------- | ------------ |
+| Branches          | ✓           |                 |              |
+| Department Videos | ✓           |                 |              |
+| Documents         | ✓           |                 |              |
+| Testimonies       | ✓           |                 |              |
+| Visitors          | ✓           |                 |              |
+| Messages          | ✓           |                 |              |
+| Users             | ✓           |                 |              |
 
 ## Mobile App
 
-| Section       | Super admin | Website admin | Branch admin              |
-| ------------- | ----------- | ------------- | ------------------------- |
-| Events        | ✓           | ✓             | Events for their branches |
-| Announcements | ✓           | ✓             |                           |
-| Daily Reading | ✓           | ✓             |                           |
-| Daily Message | ✓           | ✓             |                           |
-| Daily Prayers | ✓           |               |                           |
-| Plans         | ✓           |               |                           |
-| Live          | ✓           |               |                           |
+| Section       | Super admin | Workspace admin | Branch admin              |
+| ------------- | ----------- | --------------- | ------------------------- |
+| Events        | ✓           | ✓               | Events for their branches |
+| Announcements | ✓           | ✓               |                           |
+| Daily Reading | ✓           | ✓               |                           |
+| Daily Message | ✓           | ✓               |                           |
+| Daily Prayers | ✓           |                 |                           |
+| Plans         | ✓           |                 |                           |
+| Live          | ✓           |                 |                           |
 
 ## Kharis Website
 
-| Section       | Super admin | Website admin | Branch admin              |
-| ------------- | ----------- | ------------- | ------------------------- |
-| Site contents | ✓           | ✓             |                           |
-| Branches      | ✓           | Its branches  | Their branches            |
-| Events        | ✓           | ✓             | Events for their branches |
-| Announcements | ✓           | ✓             |                           |
-| Testimonies   | ✓           |               |                           |
-| Messages      | ✓           |               |                           |
+| Section       | Super admin | Workspace admin | Branch admin              |
+| ------------- | ----------- | --------------- | ------------------------- |
+| Site contents | ✓           | ✓               |                           |
+| Branches      | ✓           | Its branches    | Their branches            |
+| Events        | ✓           | ✓               | Events for their branches |
+| Announcements | ✓           | ✓               |                           |
+| Testimonies   | ✓           |                 |                           |
+| Messages      | ✓           |                 |                           |
 
 ## KP2 Website
 
-| Section       | Super admin | Website admin | Branch admin              |
-| ------------- | ----------- | ------------- | ------------------------- |
-| Site contents | ✓           | ✓             |                           |
-| Branches      | ✓           | Its branches  | Their branches            |
-| Events        | ✓           | ✓             | Events for their branches |
-| Announcements | ✓           | ✓             |                           |
-| Testimonies   | ✓           |               |                           |
-| Messages      | ✓           |               |                           |
+| Section       | Super admin | Workspace admin | Branch admin              |
+| ------------- | ----------- | --------------- | ------------------------- |
+| Site contents | ✓           | ✓               |                           |
+| Branches      | ✓           | Its branches    | Their branches            |
+| Events        | ✓           | ✓               | Events for their branches |
+| Announcements | ✓           | ✓               |                           |
+| Testimonies   | ✓           |                 |                           |
+| Messages      | ✓           |                 |                           |
 
 ## Actions only super admins can take
 

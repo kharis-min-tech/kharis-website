@@ -1,6 +1,6 @@
 # Adding a Branch
 
-This walks through setting up a new branch from start to finish. You need to be a super admin, or a website admin creating it on a site you run. Branch admins can follow steps 3 to 7 to update a branch they look after.
+This walks through setting up a new branch from start to finish. You need to be a super admin, or a workspace admin creating it on a site you run. Branch admins can follow steps 3 to 7 to update a branch they look after.
 
 ## 1. Open Branches
 
