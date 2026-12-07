@@ -587,30 +587,6 @@ const ALL_EXTRA_ISSUES: ExtraIssue[] = [
     ],
   },
   {
-    id: "outreach",
-    title: "Jesus Campaign",
-    line: "The Gospel on our streets.",
-    cover: p(
-      `${PICKS}/af6114c87c7ccc08/life-picks/jesus-campaign/00-main-passionate-outreach.jpg`,
-      "Sharing the Gospel on the street",
-    ),
-    gallery: [
-      p(
-        `${PICKS}/af6114c87c7ccc08/life-picks/jesus-campaign/00-main-passionate-outreach.jpg`,
-        "Sharing the Gospel on the street",
-      ),
-      p(
-        `${PICKS}/1ecc159356293775/life-picks/jesus-campaign/04-bench-conversation.jpg`,
-        "A conversation on a bench",
-      ),
-      p(`${PICKS}/38698af4162d2e1e/life-picks/jesus-campaign/15-fist-bump.jpg`, "A fist bump"),
-      p(
-        `${PICKS}/913afa5a001db19d/life-picks/jesus-campaign/11-prayer-huddle.jpg`,
-        "A prayer huddle",
-      ),
-    ],
-  },
-  {
     id: "baptism",
     title: "Baptism",
     line: "Buried with Him, raised to new life.",
