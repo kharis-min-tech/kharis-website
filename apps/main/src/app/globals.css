@@ -1302,9 +1302,10 @@ html[data-theme="dark"] .testimony-card__read {
 }
 
 .testimony-viewport {
+  --testimony-bleed: min(var(--gutter), 5.5vw, 3.25rem);
   position: relative;
   overflow: hidden;
-  margin-inline: calc(-1 * min(5.5vw, 3.25rem));
+  margin-inline: calc(-1 * var(--testimony-bleed));
 }
 
 .testimony-viewport::before,
@@ -1313,7 +1314,7 @@ html[data-theme="dark"] .testimony-card__read {
   position: absolute;
   top: 0;
   bottom: 0.35rem;
-  width: min(5.5vw, 3.25rem);
+  width: var(--testimony-bleed);
   z-index: 2;
   pointer-events: none;
 }
@@ -1339,7 +1340,7 @@ html[data-theme="dark"] .testimony-card__read {
   -webkit-overflow-scrolling: touch;
   cursor: grab;
   padding-bottom: 0.5rem;
-  padding-inline: min(5.5vw, 3.25rem);
+  padding-inline: var(--testimony-bleed);
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
@@ -7800,7 +7801,11 @@ html[data-theme="dark"] .locations-empty a {
 .footer-strap__track {
   display: flex;
   width: max-content;
-  animation: footer-strap-run var(--cycle, 52s) linear infinite;
+  animation: footer-strap-run var(--cycle, 52s) linear infinite paused;
+}
+
+.footer-strap[data-in-view] .footer-strap__track {
+  animation-play-state: running;
 }
 
 /* Each pair is half the track, so translating by -50% lands the second pair
@@ -7860,10 +7865,32 @@ html[data-theme="dark"] .locations-empty a {
   }
 }
 
-/* The globe component stops itself under reduced motion; this only needs to
- * hold the strapline still. */
 @media (prefers-reduced-motion: reduce) {
+  .footer-strap {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
   .footer-strap__track {
+    display: block;
+    width: 100%;
     animation: none;
+  }
+
+  .footer-strap__pair {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .footer-strap__line {
+    display: block;
+    white-space: normal;
+  }
+
+  .footer-strap__pair[data-copy],
+  .footer-strap__dot {
+    display: none;
   }
 }
