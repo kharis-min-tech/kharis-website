@@ -165,15 +165,25 @@ html[data-theme="dark"] .about-book {
 /* A single page uses flat layers so the cover and endpaper cannot trade
    depth in Safari. The turning leaf folds across the page in two dimensions. */
 .about-book--single {
-  --leaf-h: min(clamp(23rem, 73svh, 46rem), 150vw);
+  --book-top-gap: clamp(0.75rem, 2vw, 1.25rem);
+  --book-controls: 3.25rem;
+  --leaf-h: min(
+    46rem,
+    calc(
+      100dvh - 4.5rem - var(--book-top-gap) - var(--book-controls) -
+        max(0.75rem, env(safe-area-inset-bottom))
+    )
+  );
   --leaf-w: min(100%, 36rem);
-  padding-top: calc(4.5rem + clamp(0.75rem, 2vw, 1.25rem));
-  padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  padding-top: calc(4.5rem + var(--book-top-gap));
+  --book-gutter: clamp(0.75rem, 3vw, 1.25rem);
+  padding-inline: max(var(--book-gutter), env(safe-area-inset-left))
+    max(var(--book-gutter), env(safe-area-inset-right));
 }
 
 .about-book--single .about-book__scene {
   perspective: none;
-  padding-bottom: 3.25rem;
+  padding-bottom: var(--book-controls);
 }
 
 .about-book__book {
@@ -393,6 +403,102 @@ html[data-theme="dark"] .about-book {
 .about-book__face:not(:has(.about-book__cover, .about-book__plate)) .about-book__col {
   overflow-y: auto;
   overflow-wrap: anywhere;
+}
+
+/* Text flows horizontally into page-sized columns on a single leaf. */
+.about-book--single .about-book__face .about-book__col:has(.about-book__flow) {
+  display: block;
+  /* Only the page-turn controls change the visible column. */
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.about-book__flow {
+  --page-gap: 1.5rem;
+  height: 100%;
+  /* WebKit only fragments when the layout has room for a second column. */
+  width: calc(200% + var(--page-gap));
+  column-count: 2;
+  column-gap: var(--page-gap);
+  column-fill: auto;
+}
+
+.about-book__flow :is(h3, h4, dt) {
+  break-after: avoid;
+}
+
+.about-book__flow :is(.about-book__points, .about-book__pillars, .about-book__beats) {
+  display: block;
+}
+
+.about-book__flow
+  :is(
+    .about-book__points li,
+    .about-book__pillars li,
+    .about-book__beats > div,
+    .about-book__faith > div,
+    figure
+  ) {
+  break-inside: avoid;
+}
+
+.about-book__flow .about-book__points li + li {
+  margin-top: 0.6rem;
+}
+
+.about-book__flow .about-book__pillars li + li {
+  margin-top: 0.85rem;
+}
+
+.about-book__flow .about-book__beats > div + div,
+.about-book__flow .about-book__greek + .about-book__greek {
+  margin-top: 1.4rem;
+}
+
+.about-book__flow .about-book__inset {
+  height: clamp(4.5rem, 19vw, 10rem);
+}
+
+.about-book__flow .about-book__portrait {
+  height: clamp(9rem, 42vw, 16rem);
+}
+
+@media (max-height: 500px) {
+  .about-book--single .about-book__face {
+    padding-block: 0.75rem 1.65rem;
+  }
+
+  .about-book--single .about-book__folio {
+    bottom: 0.6rem;
+  }
+
+  .about-book__flow .about-book__greek {
+    display: block;
+    padding: 0.65rem;
+    break-inside: avoid;
+  }
+
+  .about-book__flow .about-book__portrait {
+    height: 6rem;
+    min-height: 0;
+    margin-bottom: 0.65rem;
+  }
+
+  .about-book__flow
+    :is(
+      .about-book__pillars li,
+      .about-book__points li,
+      .about-book__beats > div,
+      .about-book__faith > div
+    ) {
+    display: block;
+    break-inside: auto;
+  }
+
+  .about-book__flow :is(.about-book__pillar-icon, .about-book__points .about-book__num) {
+    float: left;
+    margin-right: 0.6rem;
+  }
 }
 
 /* A flex item may be squeezed below its own content, which on a column of
@@ -864,7 +970,7 @@ html[data-theme="dark"] .about-book {
   margin: 0;
 }
 
-@media (max-width: 359px), (max-height: 640px) {
+@media (max-width: 480px), (max-height: 640px) {
   .about-book__swipe-hint {
     display: none;
   }
