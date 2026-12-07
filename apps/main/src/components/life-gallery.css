@@ -471,6 +471,77 @@ body:has(.life-gallery[data-view="gallery"]) .site-header--solid {
   pointer-events: none;
 }
 
+/* Touch gallery. The controls and labels sit on the page around the photos. */
+.life-gallery__compact {
+  width: min(var(--page-max), 100%);
+  margin-inline: auto;
+  padding: calc(4.5rem + clamp(1.25rem, 3vw, 2rem)) var(--gutter) var(--pad-md);
+}
+
+.life-gallery__compact-hint {
+  margin: 1.25rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.life-gallery__compact-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(81%, 21rem);
+  gap: clamp(0.65rem, 1.8vw, 1.25rem);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0.25rem var(--gutter) 0.65rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: inline mandatory;
+  list-style: none;
+}
+
+.life-gallery__compact-track li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.life-gallery__compact-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.life-gallery__compact-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.life-gallery__compact-card span {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.65rem 0.85rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.life-gallery__compact-card:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .life-gallery__compact-card:focus-visible {
+  outline-color: var(--yellow);
+}
+
 /* —— The list ————————————————————————————————————————————————— */
 
 .life-gallery__list {
@@ -484,6 +555,15 @@ body:has(.life-gallery[data-view="gallery"]) .site-header--solid {
    of the page - which is underneath that header, not below it. */
 .life-gallery[data-view="list"] .life-gallery__list {
   padding-top: calc(4.5rem + 1.75rem);
+}
+
+.life-gallery[data-view="gallery"] .life-gallery__list {
+  padding-top: 0;
+  padding-bottom: var(--pad-md);
+}
+
+.life-gallery[data-view="gallery"] .life-gallery__collections {
+  margin-top: 1.15rem;
 }
 
 .life-gallery__list[hidden] {

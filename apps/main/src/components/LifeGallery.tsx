@@ -44,7 +44,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHURCH_VALUES } from "@/lib/church-values";
 import { cdnImage } from "@/lib/image-cdn";
 import type { LifeActivity, LifeActivitySlug } from "@/lib/life-activities";
-import { allWorks, galleryWorks } from "@/lib/life-gallery";
+import { allWorks, galleryWorks, LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gallery";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ActivityDetail, type FastingDocument } from "./life-gallery/ActivityDetail";
 import "./life-gallery.css";
@@ -179,6 +180,7 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   const featured = galleryWorks(activities);
   const everything = allWorks(activities);
   const reduced = usePrefersReducedMotion();
+  const wideGallery = useMediaQuery(LIFE_GALLERY_WIDE_QUERY);
 
   const [view, setView] = useState<"gallery" | "list">("gallery");
   /* Once somebody has pressed GALLERY themselves, a motion preference stops
@@ -190,11 +192,13 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   const [entered, setEntered] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
+  const compactTitle = useRef<HTMLHeadingElement>(null);
 
   /* A rail that moves on its own and cannot be stopped or walked is the
      wrong thing to open with under a motion preference, so the list is what
      that asks for - until the visitor says otherwise. */
-  const showStage = (!reduced || chosen) && view === "gallery";
+  const showGalleryView = view === "gallery" && (!wideGallery || !reduced || chosen);
+  const showWalkthrough = showGalleryView && wideGallery;
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("moment");
@@ -227,6 +231,7 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
        it from halfway down the list would show its lower half and nothing
        else. */
     window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => compactTitle.current?.focus({ preventScroll: true }));
   }, []);
 
   const activitiesBySlug = new Map(activities.map((activity) => [activity.slug, activity]));
@@ -239,19 +244,19 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   /* Whichever of the two is on screen carries the page heading, and they are
      never both on screen - so there is never more than one h1 in the
      accessibility tree. In the gallery it is the invitation. */
-  const ListHeading = showStage ? "h2" : "h1";
+  const ListHeading = showGalleryView ? "h2" : "h1";
   /* And the collections sit one level under whichever that was. */
-  const CollectionHeading = showStage ? "h3" : "h2";
+  const CollectionHeading = showGalleryView ? "h3" : "h2";
 
   return (
     <>
       <section
         className="life-gallery"
-        data-view={showStage ? "gallery" : "list"}
+        data-view={showGalleryView ? "gallery" : "list"}
         data-entered={entered ? "true" : "false"}
-        aria-labelledby={showStage ? "life-gallery-title" : "life-gallery-list-title"}
+        aria-labelledby={showGalleryView ? "life-gallery-title" : "life-gallery-list-title"}
       >
-        {showStage ? (
+        {showWalkthrough ? (
           <div className="life-gallery__shell">
             <PerspectiveStage
               works={featured}
@@ -289,10 +294,65 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
           </div>
         ) : null}
 
+        {showGalleryView && !wideGallery ? (
+          <div className="life-gallery__compact">
+            <div className="life-gallery__list-head">
+              <div>
+                <h1
+                  id="life-gallery-title"
+                  className="life-gallery__list-title"
+                  ref={compactTitle}
+                  tabIndex={-1}
+                >
+                  Life at Kharis
+                </h1>
+                <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
+              </div>
+              <ViewSwitch
+                view="gallery"
+                onGallery={showGallery}
+                onList={showList}
+                className="life-gallery__switch life-gallery__switch--list"
+              />
+            </div>
+
+            <p className="life-gallery__compact-hint">
+              Swipe to browse. Tap a photo to learn more.
+            </p>
+            <ul className="life-gallery__compact-track" aria-label="Featured activities">
+              {featured.map(({ activity }, index) => (
+                <li key={activity.slug}>
+                  <button
+                    className="life-gallery__compact-card"
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={(event) => {
+                      event.currentTarget.focus({ preventScroll: true });
+                      setOpen(activity.slug);
+                    }}
+                  >
+                    {/* The title below the photograph names the activity. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={cdnImage(activity.image, { width: 640 })}
+                      alt=""
+                      width={640}
+                      height={480}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                    <span>{activity.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         {/* Always in the markup, whichever view is showing: this is the page
             a crawler reads, and the page anyone who cannot use a moving rail
             is given instead. */}
-        <div className="life-gallery__list" id="life-everything" hidden={showStage}>
+        <div className="life-gallery__list" id="life-everything" hidden={showWalkthrough}>
           {/* The name and its line are one block, with the way back beside
               them. They were two, with the switch between: on a phone the
               title and the switch do not fit on one line, so the switch
@@ -305,16 +365,20 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
                 className="life-gallery__list-title"
                 id="life-gallery-list-title"
               >
-                Life at Kharis
+                {showGalleryView ? "Explore by collection" : "Life at Kharis"}
               </ListHeading>
-              <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
+              {showGalleryView ? null : (
+                <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
+              )}
             </div>
-            <ViewSwitch
-              view="list"
-              onGallery={showGallery}
-              onList={showList}
-              className="life-gallery__switch life-gallery__switch--list"
-            />
+            {showGalleryView ? null : (
+              <ViewSwitch
+                view="list"
+                onGallery={showGallery}
+                onList={showList}
+                className="life-gallery__switch life-gallery__switch--list"
+              />
+            )}
           </div>
 
           {/* The same four collections the rail is drawn from, as panes of
