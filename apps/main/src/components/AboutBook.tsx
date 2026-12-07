@@ -654,6 +654,17 @@ export function AboutBook({
   const place = [...contents].reverse().find((c) => c.turn <= turned) ?? contents[0];
   const nextButton = useRef<HTMLButtonElement>(null);
 
+  const soundToggle = (
+    <button
+      type="button"
+      aria-label="Page-turn sound"
+      aria-pressed={soundOn}
+      onClick={() => setSoundOn(!soundOn)}
+    >
+      {soundOn ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
+    </button>
+  );
+
   return (
     <section
       className={`about-book${single ? " about-book--single" : ""}`}
@@ -747,38 +758,36 @@ export function AboutBook({
           ) : null}
         </div>
 
-        <button
-          type="button"
-          className="about-book__turn about-book__turn--prev"
-          onClick={() => go(turned - 1)}
-          disabled={turned === 0}
-          aria-label="Previous pages"
-        >
-          &larr;
-        </button>
-        <button
-          type="button"
-          ref={nextButton}
-          className="about-book__turn about-book__turn--next"
-          onClick={() => go(turned + 1)}
-          disabled={turned === maxTurn}
-          aria-label="Next pages"
-        >
-          &rarr;
-        </button>
+        <div className="about-book__turn-controls">
+          <button
+            type="button"
+            className="about-book__turn about-book__turn--prev"
+            onClick={() => go(turned - 1)}
+            disabled={turned === 0}
+            aria-label="Previous pages"
+          >
+            &larr;
+          </button>
+          <button
+            type="button"
+            ref={nextButton}
+            className="about-book__turn about-book__turn--next"
+            onClick={() => go(turned + 1)}
+            disabled={turned === maxTurn}
+            aria-label="Next pages"
+          >
+            &rarr;
+          </button>
+          {single ? (
+            <div className="about-book__reading-tools">
+              {soundToggle}
+              <span className="about-book__swipe-hint">Swipe to turn pages</span>
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      <div className="about-book__reading-tools">
-        {single ? <span>Swipe to turn pages</span> : null}
-        <button
-          type="button"
-          aria-label="Page-turn sound"
-          aria-pressed={soundOn}
-          onClick={() => setSoundOn(!soundOn)}
-        >
-          {soundOn ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
-        </button>
-      </div>
+      {single ? null : <div className="about-book__reading-tools">{soundToggle}</div>}
 
       {/* A visible contents. A book with no sense of its length is a page turn
           with no end in sight, and it doubles as the way to reach a spread

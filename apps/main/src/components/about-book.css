@@ -165,14 +165,15 @@ html[data-theme="dark"] .about-book {
 /* A single page uses flat layers so the cover and endpaper cannot trade
    depth in Safari. The turning leaf folds across the page in two dimensions. */
 .about-book--single {
-  --leaf-h: min(clamp(23rem, 63svh, 42rem), 145vw);
-  --leaf-w: min(100%, 32rem);
-  padding-top: calc(4.5rem + var(--pad-sm));
+  --leaf-h: min(clamp(23rem, 73svh, 46rem), 150vw);
+  --leaf-w: min(100%, 36rem);
+  padding-top: calc(4.5rem + clamp(0.75rem, 2vw, 1.25rem));
+  padding-inline: clamp(0.75rem, 3vw, 1.25rem);
 }
 
 .about-book--single .about-book__scene {
   perspective: none;
-  padding-bottom: 3.5rem;
+  padding-bottom: 3.25rem;
 }
 
 .about-book__book {
@@ -840,18 +841,33 @@ html[data-theme="dark"] .about-book {
   left: calc(50% + var(--leaf-w) + 1.25rem);
 }
 
-.about-book--single .about-book__turn {
-  top: auto;
+.about-book__turn-controls {
+  display: contents;
+}
+
+.about-book--single .about-book__turn-controls {
+  position: absolute;
+  inset-inline: 0;
   bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.about-book--single .about-book__turn {
+  position: static;
   transform: none;
 }
 
-.about-book--single .about-book__turn--prev {
-  right: calc(50% + 0.25rem);
+.about-book--single .about-book__reading-tools {
+  margin: 0;
 }
 
-.about-book--single .about-book__turn--next {
-  left: calc(50% + 0.25rem);
+@media (max-width: 359px), (max-height: 640px) {
+  .about-book__swipe-hint {
+    display: none;
+  }
 }
 
 .about-book__turn:is(:hover, :focus-visible) {
