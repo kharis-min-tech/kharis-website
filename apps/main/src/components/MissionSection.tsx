@@ -1,20 +1,16 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Fragment, useRef, useSyncExternalStore } from "react";
+import { Fragment, useRef, useSyncExternalStore, type RefObject } from "react";
 import { Reveal } from "@/components/Reveal";
 import { getSiteTheme, subscribeSiteTheme } from "@/lib/theme";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 const WORDS = ["Changing", "our", "world", "with", "a", "touch", "of", "His", "Grace"] as const;
 
 export function MissionSection() {
   const ref = useRef<HTMLElement>(null);
-  const theme = useSyncExternalStore(subscribeSiteTheme, getSiteTheme, () => "light" as const);
-  const isDark = theme === "dark";
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 0.85", "center 0.35"],
-  });
+  const reduced = usePrefersReducedMotion();
 
   return (
     <section ref={ref} className="mission-strip section band band--0 relative overflow-hidden">
@@ -27,23 +23,38 @@ export function MissionSection() {
           aria-label={WORDS.join(" ")}
           className="section-title mission-section-title mx-auto max-w-none text-center text-[clamp(1.5rem,4.4vw,4rem)]"
         >
-          {WORDS.map((word, i) => (
-            <Fragment key={`${word}-${i}`}>
-              <MissionWord
-                word={word}
-                index={i}
-                total={WORDS.length}
-                progress={scrollYProgress}
-                isDark={isDark}
-                quoteBefore={i === 0 ? "\u201C" : undefined}
-                quoteAfter={i === WORDS.length - 1 ? "\u201D" : undefined}
-              />
-              {i < WORDS.length - 1 ? " " : null}
-            </Fragment>
-          ))}
+          {reduced ? `“${WORDS.join(" ")}”` : <AnimatedMission target={ref} />}
         </h2>
       </div>
     </section>
+  );
+}
+
+function AnimatedMission({ target }: { target: RefObject<HTMLElement | null> }) {
+  const theme = useSyncExternalStore(subscribeSiteTheme, getSiteTheme, () => "light" as const);
+  const isDark = theme === "dark";
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start 0.85", "center 0.35"],
+  });
+
+  return (
+    <>
+      {WORDS.map((word, i) => (
+        <Fragment key={`${word}-${i}`}>
+          <MissionWord
+            word={word}
+            index={i}
+            total={WORDS.length}
+            progress={scrollYProgress}
+            isDark={isDark}
+            quoteBefore={i === 0 ? "\u201C" : undefined}
+            quoteAfter={i === WORDS.length - 1 ? "\u201D" : undefined}
+          />
+          {i < WORDS.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
   );
 }
 

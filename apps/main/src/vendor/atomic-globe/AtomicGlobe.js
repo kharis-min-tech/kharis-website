@@ -1516,7 +1516,9 @@ const CloseGlyph = () =>
  * Component
  * ------------------------------------------------------------------ */ const usePrefersCalm =
   () => {
-    const [calm, setCalm] = useState(false);
+    const [calm, setCalm] = useState(
+      () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    );
     useEffect(() => {
       if (typeof window === "undefined" || !window.matchMedia) return;
       const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1842,6 +1844,7 @@ const CloseGlyph = () =>
                               style: { position: "relative", width: 11, height: 11, flexShrink: 0 },
                               children: [
                                 !open &&
+                                  !calm &&
                                   /*#__PURE__*/ _jsxs(_Fragment, {
                                     children: [
                                       /*#__PURE__*/ _jsx("span", {

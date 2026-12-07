@@ -30,7 +30,7 @@ const PANELS: Panel[] = [
     id: "grow",
     word: "Grow",
     title: "In the Word",
-    copy: "Teaching, Bible study and prayer that changes how you live on a Monday, not just a Sunday.",
+    copy: "Every day, every gathering. The Word is at the centre of everything we do.",
     bubble: "Turn with me to John 15…",
     photo: KP2_PHOTOS.serviceBible,
     drift: -60,
@@ -39,8 +39,8 @@ const PANELS: Panel[] = [
   {
     id: "serve",
     word: "Serve",
-    title: "With your gifts",
-    copy: "Music, media, drama, welcome and more. There's a place on the team with your name on it.",
+    title: "Service is a lifestyle",
+    copy: "We will serve the Lord. Serving is who we are, and there's a place for you in it.",
     bubble: "Mic check… one, two!",
     photo: KP2_PHOTOS.serviceSaxophone,
     drift: 40,
@@ -123,7 +123,7 @@ export function OriginPages() {
   const burstScale = useTransform(progress, [0.05, 0.3], still ? [1, 1] : [0.4, 1]);
   const lineX = useTransform(progress, [0, 1], still ? ["0%", "0%"] : ["8%", "-22%"]);
 
-  const words = ["What's", "Kharis", "Life", "really", "about?"];
+  const words = ["What's", "KP2", "really", "about?"];
 
   return (
     <section
@@ -134,9 +134,7 @@ export function OriginPages() {
       data-chapter="The origin story"
       aria-labelledby="lb-origin-title"
     >
-      <p className="lb-caption lb-origin__narration">
-        Every hero has an origin story. Ours starts with a family…
-      </p>
+      <p className="lb-caption lb-origin__narration">Much more than meets the eye.</p>
 
       <h2 id="lb-origin-title" className="lb-origin__title">
         {words.map((word, i) => (

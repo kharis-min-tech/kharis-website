@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { lockPageScroll } from "./lock-page-scroll";
 
 export type PolicyPdfModalProps = {
   title: string;
@@ -19,8 +20,7 @@ export function PolicyPdfModal({ title, pdfUrl, onClose }: PolicyPdfModalProps) 
 
   useEffect(() => {
     const trigger = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockPageScroll();
     panelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -30,7 +30,7 @@ export function PolicyPdfModal({ title, pdfUrl, onClose }: PolicyPdfModalProps) 
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = overflow;
+      unlockScroll();
       window.removeEventListener("keydown", onKeyDown);
       if (trigger?.isConnected) trigger.focus();
     };

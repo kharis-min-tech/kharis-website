@@ -173,18 +173,38 @@ export function QuizExperience({
   const [exploreFilter, setExploreFilter] = useState("");
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
   const t = useMemo(() => QUIZ_TRANSLATIONS[lang] ?? QUIZ_TRANSLATIONS.en, [lang]);
-  /* Background slideshow rotation: 8s a slide, round the whole list and
-     back to the start. The count is no longer fixed - an editor sets it in
-     Studio - so it is a dependency rather than a constant in a comment. */
   useEffect(() => {
-    if (prefersReducedMotion || slides.length <= 1) return;
-    const timer = window.setInterval(() => {
-      hasRotated.current = true;
-      setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 8000);
-    return () => window.clearInterval(timer);
+    const hero = heroRef.current;
+    if (!hero || prefersReducedMotion || slides.length <= 1) return;
+    let inView = false;
+    let timer: number | undefined;
+
+    function sync() {
+      if (inView && !document.hidden) {
+        timer ??= window.setInterval(() => {
+          hasRotated.current = true;
+          setActiveSlide((prev) => (prev + 1) % slides.length);
+        }, 8000);
+      } else {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? false;
+      sync();
+    });
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      window.clearInterval(timer);
+    };
   }, [prefersReducedMotion, slides.length]);
 
   // Start quiz
@@ -320,7 +340,7 @@ export function QuizExperience({
       }`}
     >
       {/* Hero: KP2-style full-bleed photo slideshow header */}
-      <header className="quiz-hero">
+      <header ref={heroRef} className="quiz-hero">
         <div className="quiz-hero__media">
           {slides.map((slide, idx) =>
             idx === activeSlide ||
