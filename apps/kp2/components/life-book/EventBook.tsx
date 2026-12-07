@@ -103,10 +103,10 @@ function TitlePage({ goToEvent }: PageCtx) {
     <div className="lb-titlepage">
       <p className="lb-kicker">Chapter 2</p>
       <h2 className="lb-titlepage__title">
-        The <span>Events</span>
+        Our <span>Moments</span>
       </h2>
       <p className="lb-titlepage__lede">
-        Choose your adventure, or turn the page and read them all.
+        The everyday moments that bring our church family together
       </p>
       <ol className="lb-titlepage__list">
         {EVENT_CHAPTERS.map((event, i) => (
@@ -136,7 +136,7 @@ function SplashPage({
   near,
 }: { event: EventChapter; index: number } & PageCtx) {
   return (
-    <div className="lb-splash" data-accent={event.accent}>
+    <div className="lb-splash" data-accent={event.accent} data-event={event.id}>
       <div className="lb-splash__media">
         <Picture photo={event.splash} width={900} near={near} className="lb-splash__img" />
         {near ? <PageVideo event={event} live={live} /> : null}
@@ -156,16 +156,26 @@ function SplashPage({
 
 function StoryPage({ event, near, openGallery }: { event: EventChapter } & PageCtx) {
   return (
-    <div className="lb-story" data-accent={event.accent}>
+    <div className="lb-story" data-accent={event.accent} data-event={event.id}>
       <p className="lb-story__tagline">{event.tagline}</p>
       <p className="lb-story__copy">{event.story}</p>
-      <div className="lb-story__panels">
+      <div
+        className="lb-story__panels"
+        data-panel-bubbles={event.panelBubbles ? "true" : undefined}
+      >
         {event.panels.map((photo, i) => (
-          <div key={photo.src} className={`lb-story__panel lb-story__panel--${i}`}>
-            <Picture photo={photo} width={520} near={near} />
+          <div key={photo.src} className="lb-story__panel-group">
+            {event.panelBubbles?.[i] ? (
+              <p className={`lb-bubble lb-story__panel-bubble lb-story__panel-bubble--${i}`}>
+                “{event.panelBubbles[i].quote}”<span>{event.panelBubbles[i].reference}</span>
+              </p>
+            ) : null}
+            <div className={`lb-story__panel lb-story__panel--${i}`}>
+              <Picture photo={photo} width={520} near={near} />
+            </div>
           </div>
         ))}
-        <p className="lb-bubble lb-story__bubble">{event.bubble}</p>
+        {!event.panelBubbles ? <p className="lb-bubble lb-story__bubble">{event.bubble}</p> : null}
       </div>
       <dl className="lb-story__facts">
         {event.facts.map((fact) => (
@@ -208,7 +218,7 @@ function EndPage() {
 
 function buildPages(): PageDef[] {
   const pages: PageDef[] = [
-    { key: "title", label: "The Events", render: (ctx) => <TitlePage {...ctx} /> },
+    { key: "title", label: "Our Moments", render: (ctx) => <TitlePage {...ctx} /> },
   ];
   EVENT_CHAPTERS.forEach((event, index) => {
     pages.push({
@@ -305,6 +315,8 @@ function tForPoint(reach: number, grip: number, strips: number) {
 
 type StripRefs = {
   strip: HTMLDivElement | null;
+  front: HTMLDivElement | null;
+  back: HTMLDivElement | null;
   frontShade: HTMLSpanElement | null;
   frontGloss: HTMLSpanElement | null;
   backShade: HTMLSpanElement | null;
@@ -331,6 +343,8 @@ function Strip({
 }) {
   const slot = (refs[i] ??= {
     strip: null,
+    front: null,
+    back: null,
     frontShade: null,
     frontGloss: null,
     backShade: null,
@@ -344,12 +358,12 @@ function Strip({
       }}
       style={{ "--i": i, "--n": n } as React.CSSProperties}
     >
-      <div className="lb-strip__face lb-strip__front">
+      <div className="lb-strip__face lb-strip__front" ref={(el) => void (slot.front = el)}>
         <div className="lb-strip__page lb-strip__page--front lb-paper">{front}</div>
         <span className="lb-strip__shade" ref={(el) => void (slot.frontShade = el)} />
         <span className="lb-strip__gloss" ref={(el) => void (slot.frontGloss = el)} />
       </div>
-      <div className="lb-strip__face lb-strip__back">
+      <div className="lb-strip__face lb-strip__back" ref={(el) => void (slot.back = el)}>
         <div className="lb-strip__page lb-strip__page--back lb-paper">{back}</div>
         <span className="lb-strip__shade" ref={(el) => void (slot.backShade = el)} />
         <span className="lb-strip__gloss" ref={(el) => void (slot.backGloss = el)} />
@@ -421,6 +435,9 @@ function Leaf({
         const phi = paperAngle(t, (i + 0.5) / strips);
         if (r.strip) r.strip.style.transform = `rotateY(${phi - previous}deg)`;
         previous = phi;
+        // Explicitly hide the face pointing away; some browsers leak its mirrored content.
+        if (r.front) r.front.style.visibility = phi > -90 ? "visible" : "hidden";
+        if (r.back) r.back.style.visibility = phi <= -90 ? "visible" : "hidden";
         if (r.frontShade) r.frontShade.style.opacity = frontShade(phi).toFixed(3);
         if (r.backShade) r.backShade.style.opacity = backShade(phi).toFixed(3);
         if (r.frontGloss) r.frontGloss.style.opacity = gloss(phi, -35).toFixed(3);
@@ -458,9 +475,9 @@ function Leaf({
 /* The book                                                                                    */
 /* ------------------------------------------------------------------------------------------ */
 
-/** The photograph under the dithered backdrop: a Praise Night crowd with hands raised. */
+/** The photograph under the dithered backdrop: worship at Praise Night. */
 const DITHER_SRC = sameOrigin(
-  "https://images.kharis.org/site-images/kp2/2bf8a23f06e5bb67/praise-night.jpg",
+  "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
 );
 
 /** A quiet dither: close tones, a faint photo, a soft gold lens. Raise these for more punch. */
@@ -864,7 +881,7 @@ export function EventBook() {
       id="lb-events"
       className="lb-events"
       data-mode={reduce ? "still" : compact ? "swipe" : "scroll"}
-      data-chapter="The Events"
+      data-chapter="Our Moments"
       style={
         !compact && !reduce
           ? { height: `calc((100svh - 74px) + ${states} * ${TURN_SCREENS * 100}svh)` }
@@ -874,7 +891,7 @@ export function EventBook() {
       aria-roledescription="book"
     >
       <h2 id="lb-events-title" className="sr-only">
-        The Events
+        Our Moments
       </h2>
 
       {reduce ? (
@@ -936,9 +953,9 @@ export function EventBook() {
           >
             <div className="lb-book__board lb-book__board--left" aria-hidden="true">
               <span className="lb-book__plate">
-                <small>This book belongs to</small>
-                <strong>You</strong>
-                <small>KP2 Comics · Vol. 2</small>
+                <small>This book is incomplete</small>
+                <strong>without you</strong>
+                <small>KP2 Comic</small>
               </span>
             </div>
             <div className="lb-book__board lb-book__board--right" aria-hidden="true">
@@ -984,7 +1001,7 @@ export function EventBook() {
             <p className="lb-book__counter" aria-live="polite">
               <span className="sr-only">Showing </span>
               {shownPages.length ? `Pg ${shownPages.map((p) => p + 4).join("–")}` : "Cover"}
-              <span className="lb-book__counter-label"> · {label ?? "The Events"}</span>
+              <span className="lb-book__counter-label"> · {label ?? "Our Moments"}</span>
             </p>
             <button
               type="button"
