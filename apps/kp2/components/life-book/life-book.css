@@ -1520,7 +1520,7 @@
 .lb-story__tagline {
   margin: 0;
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: 7.4cqw;
+  font-size: 5.8cqw;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -2327,11 +2327,4 @@
 }
 .lb-events:has(.lb-dither[data-ready])::before {
   display: none;
-}
-
-/* Keep the short story headings on one line inside the comic panels. */
-.lb-story[data-event="singles-seminar"] .lb-story__tagline,
-.lb-story[data-event="football"] .lb-story__tagline {
-  font-size: 5.8cqw;
-  white-space: nowrap;
 }

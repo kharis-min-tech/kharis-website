@@ -408,7 +408,7 @@ const NEW_EVENT_CHAPTERS: EventChapter[] = [
     short: "Jesus Campaign",
     title: "Jesus Campaign",
     sfx: "Jesus saves!",
-    tagline: "Sharing Jesus wherever we go.",
+    tagline: "Share the Gospel.",
     story:
       "We take the good news of Jesus onto the streets, meeting people, sharing our faith and praying with them.",
     bubble: "Jesus died for you",
