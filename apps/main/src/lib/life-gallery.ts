@@ -32,6 +32,8 @@ import {
   type LifeActivitySlug,
 } from "@/lib/life-activities";
 
+export const LIFE_GALLERY_WIDE_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
+
 /** How many works hang in the corridor before the series repeats. */
 export const GALLERY_SIZE = 9;
 

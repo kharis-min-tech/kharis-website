@@ -229,7 +229,8 @@ export function MessagesExperience({ messages, latest = [], listenPosterUrls }: 
     const root = rootRef.current;
     if (!root) return;
 
-    const ctx = gsap.context(() => {
+    const media = gsap.matchMedia(root);
+    media.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.utils.toArray<HTMLElement>(".msg-row").forEach((row) => {
         const gridRow =
           row.classList.contains("msg-row--series") || row.classList.contains("msg-row--wide");
@@ -270,9 +271,9 @@ export function MessagesExperience({ messages, latest = [], listenPosterUrls }: 
           clearProps: "transform",
         },
       );
-    }, root);
+    });
 
-    return () => ctx.revert();
+    return () => media.revert();
   }, []);
 
   return (
