@@ -7894,3 +7894,11 @@ html[data-theme="dark"] .locations-empty a {
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-section-title > span {
+    color: inherit !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
