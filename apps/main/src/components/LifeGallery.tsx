@@ -48,6 +48,7 @@ import { allWorks, galleryWorks, LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gall
 import { useMediaQuery } from "@/lib/use-media-query";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ActivityDetail, type FastingDocument } from "./life-gallery/ActivityDetail";
+import { TouchWalkthrough } from "./life-gallery/TouchWalkthrough";
 import "./life-gallery.css";
 
 /**
@@ -316,43 +317,14 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               />
             </div>
 
-            <p className="life-gallery__compact-hint">
-              Swipe to browse. Tap a photo to learn more.
-            </p>
-            <ul className="life-gallery__compact-track" aria-label="Featured activities">
-              {featured.map(({ activity }, index) => (
-                <li key={activity.slug}>
-                  <button
-                    className="life-gallery__compact-card"
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={(event) => {
-                      event.currentTarget.focus({ preventScroll: true });
-                      setOpen(activity.slug);
-                    }}
-                  >
-                    {/* The title below the photograph names the activity. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cdnImage(activity.image, { width: 640 })}
-                      alt=""
-                      width={640}
-                      height={480}
-                      loading={index < 3 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
-                    <span>{activity.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <TouchWalkthrough works={featured} onOpen={setOpen} />
           </div>
         ) : null}
 
         {/* Always in the markup, whichever view is showing: this is the page
             a crawler reads, and the page anyone who cannot use a moving rail
             is given instead. */}
-        <div className="life-gallery__list" id="life-everything" hidden={showWalkthrough}>
+        <div className="life-gallery__list" id="life-everything" hidden={showGalleryView}>
           {/* The name and its line are one block, with the way back beside
               them. They were two, with the switch between: on a phone the
               title and the switch do not fit on one line, so the switch
@@ -365,20 +337,16 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
                 className="life-gallery__list-title"
                 id="life-gallery-list-title"
               >
-                {showGalleryView ? "Explore by collection" : "Life at Kharis"}
+                Life at Kharis
               </ListHeading>
-              {showGalleryView ? null : (
-                <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
-              )}
+              <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
             </div>
-            {showGalleryView ? null : (
-              <ViewSwitch
-                view="list"
-                onGallery={showGallery}
-                onList={showList}
-                className="life-gallery__switch life-gallery__switch--list"
-              />
-            )}
+            <ViewSwitch
+              view="list"
+              onGallery={showGallery}
+              onList={showList}
+              className="life-gallery__switch life-gallery__switch--list"
+            />
           </div>
 
           {/* The same four collections the rail is drawn from, as panes of
