@@ -67,6 +67,7 @@ export function GovernanceExperience({
                   </span>
                   <h2>{policy.title}</h2>
                   <p>{policy.blurb}</p>
+                  <span className="gov-policy__action">Read document</span>
                 </a>
               ) : (
                 <>
