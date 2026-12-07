@@ -97,7 +97,7 @@ export function SiteFooter({ tone }: Props) {
                 </li>
               </ul>
             </div>
-            <div className="site-footer__col">
+            <div className="site-footer__col site-footer__col--build">
               <h5 className={`site-footer__heading ${heading}`}>Build</h5>
               <ul className={`site-footer__links ${muted}`}>
                 <li>

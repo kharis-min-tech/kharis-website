@@ -52,10 +52,7 @@ export function GovernanceExperience({
                   </span>
                   <h2>{policy.title}</h2>
                   <p>{policy.blurb}</p>
-                  <span className="gov-policy__action">
-                    Read document
-                    <span aria-hidden="true">↗</span>
-                  </span>
+                  <span className="gov-policy__action">Read document</span>
                 </button>
               ) : policy.href ? (
                 <a
