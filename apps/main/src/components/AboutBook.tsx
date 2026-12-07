@@ -64,6 +64,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "@/components/SiteImage";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ContentIcon } from "@/components/ContentIcon";
 import { ABOUT, LEADERSHIP_BEATS } from "@/lib/about-content";
 import siteImageUrls from "@/lib/site-image-urls.json";
@@ -452,9 +453,9 @@ const CONTENTS = [
   { face: 0, label: "Cover" },
   { face: 2, label: "What Kharis means" },
   { face: 3, label: "What we believe" },
-  { face: 5, label: "Our mission" },
-  { face: 7, label: "Our vision" },
-  { face: 9, label: "Our leadership" },
+  { face: 5, label: "Our mission", anchor: "mission" },
+  { face: 7, label: "Our vision", anchor: "vision" },
+  { face: 9, label: "Our leadership", anchor: "leadership" },
   { face: 12, label: "Their story" },
 ];
 
@@ -529,6 +530,20 @@ export function AboutBook({
   useEffect(() => () => window.clearTimeout(settle.current), []);
 
   useEffect(() => {
+    function openLinkedChapter() {
+      const anchor = window.location.hash.slice(1);
+      const chapter = contents.find((item) => item.anchor === anchor);
+      if (!chapter) return;
+      window.clearTimeout(settle.current);
+      setFlipping(null);
+      setTurned(chapter.turn);
+    }
+    openLinkedChapter();
+    window.addEventListener("hashchange", openLinkedChapter);
+    return () => window.removeEventListener("hashchange", openLinkedChapter);
+  }, [contents]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       /* Anywhere in the book, not just the sheet. Scoping this to the stage
        * meant that using the contents moved focus to a chip, which sits
@@ -591,9 +606,10 @@ export function AboutBook({
    * custom properties inside a frame callback so a pointer move never queues
    * a React render. Touch is excluded: there is no hover to tilt with, and on
    * a phone the scrolling page shows instead anyway. */
+  const reduced = usePrefersReducedMotion();
   useEffect(() => {
     const scene = sceneRef.current;
-    if (!scene) return;
+    if (!scene || reduced) return;
     let frame = 0;
     let tiltX = 0;
     let tiltY = 0;
@@ -625,8 +641,10 @@ export function AboutBook({
       scene.removeEventListener("pointermove", onMove);
       scene.removeEventListener("pointerleave", onLeave);
       if (frame) window.cancelAnimationFrame(frame);
+      scene.style.removeProperty("--tilt-x");
+      scene.style.removeProperty("--tilt-y");
     };
-  }, []);
+  }, [reduced]);
 
   const place = [...contents].reverse().find((c) => c.turn <= turned) ?? contents[0];
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -634,10 +652,13 @@ export function AboutBook({
   return (
     <section
       className={`about-book${single ? " about-book--single" : ""}`}
-      aria-label="Kharis: who we are"
+      aria-labelledby="about-book-title"
       ref={bookRef}
       style={{ "--normal-page-turn-duration": `${PAGE_TURN_MS}ms` } as CSSProperties}
     >
+      <h1 className="sr-only" id="about-book-title">
+        Kharis: Who we are
+      </h1>
       <div className="about-book__scene" ref={sceneRef}>
         <div
           className={`about-book__book${turned === 0 ? " is-shut" : ""}`}
