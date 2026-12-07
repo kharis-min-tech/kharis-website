@@ -938,7 +938,7 @@ export function EventBook() {
               <span className="lb-book__plate">
                 <small>This book belongs to</small>
                 <strong>You</strong>
-                <small>KP2 Comics · Vol. 2</small>
+                <small>KP2 Comic</small>
               </span>
             </div>
             <div className="lb-book__board lb-book__board--right" aria-hidden="true">
