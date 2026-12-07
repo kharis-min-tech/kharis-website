@@ -37,9 +37,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* HeroHeadline skips the typing pass entirely under reduced motion, so
-   * there is nothing for the caret to sit beside. */
-  .hero-type__caret {
+  .hero-type__sizer {
+    visibility: visible !important;
+  }
+
+  .hero-type__live {
     display: none;
   }
 }

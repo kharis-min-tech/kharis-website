@@ -38,6 +38,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
   const [open, setOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const aboutRef = useRef<HTMLDivElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const forceDark = siteDark || tone === "dark";
   const forceLight =
     !siteDark &&
@@ -243,6 +244,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
             </Link>
           )}
           <button
+            ref={menuToggle}
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-controls={open ? "mobile-navigation" : undefined}
@@ -250,7 +252,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
             className={`mobile-menu-toggle cursor-pointer lg:hidden${open ? " is-open" : ""} ${
               onDark || (forceDark && !open) ? "text-white" : "text-fg"
             }`}
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setOpen((value) => !value)}
           >
             <svg
               className="mobile-menu-toggle__icon"
@@ -277,6 +279,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
 
       <MobileNavigation
         open={open}
+        triggerRef={menuToggle}
         onClose={() => setOpen(false)}
         pathname={pathname}
         dark={forceDark}

@@ -62,6 +62,7 @@ type Props = {
 
 export function FooterWorld({ dark = false }: Props) {
   const holderRef = useRef<HTMLDivElement>(null);
+  const strapRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const palette = dark ? FOOTER_GLOBE_PALETTE.dark : FOOTER_GLOBE_PALETTE.light;
 
@@ -78,6 +79,16 @@ export function FooterWorld({ dark = false }: Props) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [mounted]);
+
+  useEffect(() => {
+    const node = strapRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      node.toggleAttribute("data-in-view", entry?.isIntersecting ?? false);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="footer-world-block">
@@ -161,11 +172,12 @@ export function FooterWorld({ dark = false }: Props) {
           repeated so the loop never seams. */}
       <div
         className="footer-strap"
+        ref={strapRef}
         aria-label="Changing our world with a touch of His Grace. One hundred churches worldwide by 2033."
       >
         <div className="footer-strap__track" aria-hidden>
           {[0, 1].map((copy) => (
-            <span className="footer-strap__pair" key={copy}>
+            <span className="footer-strap__pair" key={copy} data-copy={copy === 1 || undefined}>
               <span className="footer-strap__line">
                 Changing our world with a touch of His&nbsp;Grace
                 <span className="footer-strap__dot">&bull;</span>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MousePointer2 } from "lucide-react";
+import { Maximize, Minimize, MousePointer2, X } from "lucide-react";
 import Image from "@/components/SiteImage";
 import { ABOUT } from "@/lib/about-content";
 import { youtubeWatchUrl } from "@/lib/life-videos";
 import type { MessageVideo } from "@/lib/youtube";
+import { lockPageScroll } from "../../../../shared/lock-page-scroll";
 
 const PREVIEW_MEDIA = "(min-width: 1280px) and (prefers-reduced-motion: no-preference)";
 const PREVIEW_START = 10 * 60;
@@ -21,9 +22,7 @@ type Player = {
   destroy: () => void;
   getDuration: () => number;
   playVideo: () => void;
-  pauseVideo: () => void;
   mute: () => void;
-  unMute: () => void;
   seekTo: (seconds: number, seekAhead: boolean) => void;
 };
 
@@ -41,24 +40,6 @@ type PlayerApi = {
     },
   ) => Player;
 };
-
-/**
- * Fast scrolling can flip the hero in and out of view within the same React
- * commit: the effect that destroys the old player instance and the effect
- * that calls play/pause/seek on it both fire in that commit, and the second
- * one can still be holding the pre-destroy `player` reference. YouTube's own
- * widget code then throws reaching into the iframe that effect A just
- * removed. The player is already gone either way, so there's nothing to
- * recover — just stop that from reaching React as an uncaught exception.
- */
-function safely<T>(fn: () => T): T | undefined {
-  try {
-    return fn();
-  } catch {
-    /* player instance was torn down mid-call; ignore */
-    return undefined;
-  }
-}
 
 let playerApi: Promise<PlayerApi> | undefined;
 
@@ -103,31 +84,53 @@ function speakerFrom(title: string): string | null {
   return `Pastor ${pastor.name.replace(/^pastor\s+/i, "").split(/\s+/)[0]}`;
 }
 
-type Mode = "idle" | "preview" | "playing" | "paused";
-
 export function MessagesHero({ message }: { message: MessageVideo }) {
   const hero = useRef<HTMLElement>(null);
   const playerMount = useRef<HTMLDivElement>(null);
   const action = useRef<HTMLButtonElement>(null);
+  const closePlayer = useRef<HTMLButtonElement>(null);
+  const playerDialog = useRef<HTMLDialogElement>(null);
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const [allowPreview, setAllowPreview] = useState(false);
   const [watching, setWatching] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [player, setPlayer] = useState<Player | null>(null);
-  const [hasOpenedPlayer, setHasOpenedPlayer] = useState(false);
   const [sharpPoster, setSharpPoster] = useState(true);
   const [typed, setTyped] = useState(0);
   const [typingStarted, setTypingStarted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   /** Nobody taps a mouse and nobody clicks a phone, so the cue says which. */
   const [coarsePointer, setCoarsePointer] = useState(false);
-  const currentMode = useRef<Mode | null>(null);
   const title = message.title.split("|")[0]?.trim() || message.title;
   const speaker = speakerFrom(message.title);
   const cue = `${coarsePointer ? "Tap" : "Click"} to ${speaker ? `listen to ${speaker}` : "dive in"}`;
-  const load = allowPreview || hasOpenedPlayer;
-  const mode: Mode = watching ? (paused ? "paused" : "playing") : allowPreview ? "preview" : "idle";
+  const previewing = allowPreview && !watching;
+
+  useEffect(() => {
+    if (watching) {
+      closePlayer.current?.focus({ preventScroll: true });
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      action.current?.focus({ preventScroll: true });
+    }
+  }, [watching]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    return lockPageScroll();
+  }, [expanded]);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const dialog = playerDialog.current;
+      setExpanded(
+        dialog !== null && (document.fullscreenElement === dialog || dialog.matches(":modal")),
+      );
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -189,7 +192,7 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
 
   useEffect(() => {
     const container = playerMount.current;
-    if (!load || !container) return;
+    if (!previewing || !container) return;
     let disposed = false;
     let instance: Player | undefined;
     const mount = document.createElement("div");
@@ -210,7 +213,11 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
           },
           events: {
             onReady: ({ target }) => {
-              if (!disposed) setPlayer(target);
+              if (disposed) return;
+              target.mute();
+              const duration = target.getDuration();
+              if (duration >= PREVIEW_START + 120) target.seekTo(PREVIEW_START, true);
+              target.playVideo();
             },
             onStateChange: ({ data }) => {
               if (disposed) return;
@@ -218,76 +225,79 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
               if (data === 0) setVisible(false);
             },
             onError: () => {
-              if (!disposed) setFailed(true);
+              if (!disposed) setVisible(false);
             },
           },
         });
       })
       .catch(() => {
-        if (!disposed) setFailed(true);
+        if (!disposed) setVisible(false);
       });
 
     return () => {
       disposed = true;
       instance?.destroy();
       mount.remove();
-      currentMode.current = null;
-      setPlayer(null);
       setVisible(false);
     };
-  }, [load, message.id]);
+  }, [previewing, message.id]);
 
-  useEffect(() => {
-    if (!player || failed) return;
-    const previous = currentMode.current;
-    currentMode.current = mode;
-    if (mode === "playing") {
-      safely(() => player.unMute());
-      if (previous !== "paused") safely(() => player.seekTo(0, true));
-      safely(() => player.playVideo());
-    } else if (mode === "paused" || mode === "idle") {
-      safely(() => player.pauseVideo());
-    } else {
-      safely(() => player.mute());
-      if (previous !== "preview") {
-        const duration = safely(() => player.getDuration()) ?? 0;
-        safely(() => player.seekTo(duration >= PREVIEW_START + 120 ? PREVIEW_START : 0, true));
-      }
-      safely(() => player.playVideo());
-    }
-  }, [failed, mode, player]);
+  function expandInPage(dialog: HTMLDialogElement) {
+    if (!dialog.isConnected) return;
+    // The same iframe enters the top layer so playback can continue.
+    dialog.removeAttribute("open");
+    dialog.showModal();
+    setExpanded(true);
+    fullscreenButton.current?.focus();
+  }
 
-  /** First click/tap starts the real video; every one after that just pauses/resumes it. */
-  function onHeroActivate() {
-    if (!watching) {
-      setHasOpenedPlayer(true);
-      setWatching(true);
+  function exitExpanded() {
+    const dialog = playerDialog.current;
+    if (!dialog) return;
+    if (document.fullscreenElement === dialog) {
+      void document.exitFullscreen();
       return;
     }
-    setPaused((current) => !current);
+    dialog.close();
+    dialog.show();
+    setExpanded(false);
+    fullscreenButton.current?.focus();
+  }
+
+  function toggleFullscreen() {
+    const dialog = playerDialog.current;
+    if (!dialog) return;
+    if (expanded) {
+      exitExpanded();
+      return;
+    }
+    if (document.fullscreenEnabled && dialog.requestFullscreen) {
+      void dialog.requestFullscreen().catch(() => expandInPage(dialog));
+    } else {
+      expandInPage(dialog);
+    }
   }
 
   function stopWatching() {
+    setExpanded(false);
+    restoreFocus.current = true;
     setWatching(false);
-    setPaused(false);
   }
 
   return (
     <section
       ref={hero}
       className="msg-hub__hero msg-hub__hero--featured"
-      data-preview={visible && mode !== "idle" && !failed ? true : undefined}
+      data-preview={visible && previewing ? true : undefined}
       data-playing={watching || undefined}
       aria-label={`Watch the latest Kharis message: ${title}`}
       onClick={(event) => {
-        if (failed) return;
-        if ((event.target as Element).closest?.("a")) return;
-        onHeroActivate();
+        if (watching || (event.target as Element).closest?.("a")) return;
+        setWatching(true);
       }}
       onKeyDown={(event) => {
-        if (watching && event.key === "Escape") {
+        if (watching && !expanded && event.key === "Escape") {
           stopWatching();
-          action.current?.focus({ preventScroll: true });
         }
       }}
     >
@@ -311,10 +321,61 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
         <div className="msg-hub__veil" aria-hidden />
       </div>
 
-      <div className="msg-featured-content">
-        {watching ? (
-          <h1 className="sr-only">{title}</h1>
-        ) : (
+      {watching ? (
+        <dialog
+          className="msg-hero-player"
+          ref={playerDialog}
+          open
+          aria-label="Message video player"
+          onCancel={(event) => {
+            event.preventDefault();
+            exitExpanded();
+          }}
+        >
+          <div className="msg-hero-player__box">
+            <div className="msg-hero-player__bar">
+              <h1 className="msg-hero-player__title">{title}</h1>
+              <button
+                ref={closePlayer}
+                type="button"
+                className="msg-hero-player__close"
+                aria-label="Close video"
+                onClick={stopWatching}
+              >
+                <X aria-hidden />
+              </button>
+            </div>
+            <div className="msg-hero-player__frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(message.id)}?autoplay=1&playsinline=1&fs=1&rel=0`}
+                title={title}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+            </div>
+            <div className="msg-hero-player__actions">
+              <button
+                ref={fullscreenButton}
+                type="button"
+                className="msg-hero-player__fullscreen"
+                onClick={toggleFullscreen}
+              >
+                {expanded ? <Minimize size={16} aria-hidden /> : <Maximize size={16} aria-hidden />}
+                {expanded ? "Exit full screen" : "Full screen"}
+              </button>
+              <a
+                className="msg-hero-player__external"
+                href={youtubeWatchUrl(message.id)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Watch on YouTube
+              </a>
+            </div>
+          </div>
+        </dialog>
+      ) : (
+        <div className="msg-featured-content">
           <h1 className="msg-hub__title" aria-label="Teachings that feed your spirit.">
             <span className="msg-hub__title-line" aria-hidden="true">
               {firstLine}
@@ -325,27 +386,6 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
               {typingSecondLine && <span className="msg-hub__typing-caret" />}
             </span>
           </h1>
-        )}
-
-        {failed && (
-          <>
-            <p className="msg-featured-description" role="status">
-              The video player is unavailable. You can still watch on YouTube.
-            </p>
-            <div className="msg-featured-actions">
-              <a
-                className="msg-hero-action msg-hero-action--secondary"
-                href={youtubeWatchUrl(message.id)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                YouTube
-              </a>
-            </div>
-          </>
-        )}
-
-        {!watching && !failed && (
           <div className="msg-featured-actions">
             <button
               ref={action}
@@ -359,8 +399,8 @@ export function MessagesHero({ message }: { message: MessageVideo }) {
               <span className="msg-hero-cue__text">{cue}</span>
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

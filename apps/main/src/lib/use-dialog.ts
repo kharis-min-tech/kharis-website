@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { lockPageScroll } from "../../../../shared/lock-page-scroll";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /** Keep keyboard focus inside an open dialog and return it to its trigger on close. */
-export function useDialog(open: boolean, onClose: () => void) {
+export function useDialog(
+  open: boolean,
+  onClose: () => void,
+  triggerRef?: RefObject<HTMLElement | null>,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const trigger = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const panel = ref.current;
+    const trigger = triggerRef?.current ?? (document.activeElement as HTMLElement | null);
+    const unlockScroll = lockPageScroll();
     const controls = () =>
       [
-        ...(panel?.querySelectorAll<HTMLElement>(
+        ...(ref.current?.querySelectorAll<HTMLElement>(
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
         ) ?? []),
       ].filter((el) => el.getClientRects().length > 0);
-    (controls()[0] ?? panel)?.focus();
+    const focusFirst = () => (controls()[0] ?? ref.current)?.focus();
+    focusFirst();
+    const focusFrame = window.requestAnimationFrame(() => {
+      if (!ref.current?.contains(document.activeElement)) focusFirst();
+    });
     const keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -28,34 +35,30 @@ export function useDialog(open: boolean, onClose: () => void) {
       }
       if (event.key === "Tab") {
         const items = controls();
-        const first = items[0];
-        const last = items.at(-1);
-        if (!first) {
-          event.preventDefault();
-          panel?.focus();
+        event.preventDefault();
+        if (!items.length) {
+          ref.current?.focus();
           return;
         }
-        if (
-          event.shiftKey &&
-          (document.activeElement === first || !panel?.contains(document.activeElement))
-        ) {
-          event.preventDefault();
-          last?.focus();
-        } else if (
-          !event.shiftKey &&
-          (document.activeElement === last || !panel?.contains(document.activeElement))
-        ) {
-          event.preventDefault();
-          first.focus();
-        }
+
+        // Safari's system keyboard setting can skip links during native Tab navigation.
+        const index = items.findIndex((item) => item === document.activeElement);
+        const next =
+          index === -1
+            ? event.shiftKey
+              ? items.length - 1
+              : 0
+            : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+        items[next]?.focus();
       }
     };
-    window.addEventListener("keydown", keydown);
+    window.addEventListener("keydown", keydown, true);
     return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", keydown);
-      if (trigger?.isConnected) trigger.focus();
+      window.cancelAnimationFrame(focusFrame);
+      unlockScroll();
+      window.removeEventListener("keydown", keydown, true);
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, triggerRef]);
   return ref;
 }

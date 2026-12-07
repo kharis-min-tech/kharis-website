@@ -43,6 +43,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "@/components/SiteImage";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HeroHeadline } from "./HeroHeadline";
 import { HERO_SLIDES, type HeroSlide } from "@/lib/hero-media";
@@ -54,7 +55,7 @@ import "./rail-hero.css";
 
 const PortraitRail = dynamic(() => import("@/vendor/framer/PortraitRail.js"), {
   ssr: false,
-  loading: () => <div className="rail-hero__loading" aria-hidden />,
+  loading: () => null,
 });
 
 /**
@@ -280,11 +281,21 @@ export function RailHero({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
             it, and there is nothing to watch here that is worth watching:
             the headline is already typing in beside it. */}
         <div className="rail-hero__rail" ref={railRef} data-settled={settled ? "true" : "false"}>
-          {/* Nothing is drawn at a guessed size. The placeholder is the
-              page's own surface, so the wait is not a flash of anything. */}
-          {!card.measured ? (
-            <div className="rail-hero__loading" aria-hidden />
-          ) : (
+          {members[0] && (
+            <div className="rail-hero__poster" aria-hidden>
+              <div>
+                <Image
+                  src={members[0].image.src}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              </div>
+            </div>
+          )}
+          {card.measured && (
             <PortraitRail
               members={members}
               /* Its own defaults, except the ones the page has an opinion

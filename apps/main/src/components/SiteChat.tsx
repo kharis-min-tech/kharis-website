@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { lazy, Suspense, useState } from "react";
 import { ChatIcon } from "@/components/ChatIcon";
 import { markChatOpened, useChatAttention } from "@/components/useChatAttention";
+import { LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gallery";
+import { useMediaQuery } from "@/lib/use-media-query";
 import "./chat-attention.css";
 
 const loadChat = () => import("@/components/LifeChatbot");
@@ -71,19 +73,21 @@ function AttentionCue({
 
 /**
  * Grace chat on every page. Lives in the root layout so the conversation survives navigation.
- * The chat code only loads once someone reaches for the launcher (or on Life, which keeps its
- * delayed "Need any help?" prompt). Elsewhere the launcher pops in and bounces now and then for
+ * The chat code loads on demand, with an automatic prompt in the desktop Life gallery.
+ * On other pages the launcher pops in and bounces now and then for
  * people who keep scrolling, until the chat has been opened once.
  */
 export function SiteChat() {
   const pathname = usePathname();
   const onLife = pathname === "/life";
+  const wideGallery = useMediaQuery(LIFE_GALLERY_WIDE_QUERY);
+  const autoNudge = onLife && wideGallery;
   const [requested, setRequested] = useState(false);
   const [phoneStartSheet, setPhoneStartSheet] = useState(false);
-  const [loaded, setLoaded] = useState(onLife);
+  const [loaded, setLoaded] = useState(autoNudge);
   const [opened, setOpened] = useState(false);
   // Once the chat has loaded it stays mounted, so leaving Life keeps the conversation.
-  if (onLife && !loaded) setLoaded(true);
+  if (autoNudge && !loaded) setLoaded(true);
 
   const cueOn = !onLife && !opened;
   const { bouncing, bubble } = useChatAttention(cueOn);
@@ -117,7 +121,7 @@ export function SiteChat() {
       {cue}
       <Suspense fallback={<Launcher busy />}>
         <LifeChatbot
-          nudge={onLife && !requested && !phoneStartSheet}
+          nudge={autoNudge && !requested && !phoneStartSheet}
           startOpen={requested && !phoneStartSheet}
           startSheet={phoneStartSheet}
           onStartSheetClose={() => setPhoneStartSheet(false)}
