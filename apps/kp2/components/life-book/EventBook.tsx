@@ -313,6 +313,21 @@ function tForPoint(reach: number, grip: number, strips: number) {
   return (lo + hi) / 2;
 }
 
+/** On phones, a swipe this share of the page width completes a turn. */
+const SWIPE_SPAN = 0.85;
+
+/**
+ * Phones: turn progress for a horizontal finger movement `dx` (px). Both directions use the
+ * same straight-line rule, so next and previous feel identical: the page turns in proportion
+ * to how far the finger travels, with no lurch at the start, and a single swipe across most of
+ * the page always finishes the turn under the finger. Moving back towards the start undoes it.
+ */
+function swipeProgress(dx: number, forward: boolean, pageWidth: number) {
+  const travel = (forward ? -dx : dx) / (pageWidth * SWIPE_SPAN);
+  const p = Math.min(1, Math.max(0, travel));
+  return forward ? p : 1 - p;
+}
+
 type StripRefs = {
   strip: HTMLDivElement | null;
   front: HTMLDivElement | null;
@@ -646,10 +661,9 @@ export function EventBook() {
     forward: boolean;
     /** Where on the page (0 spine, 1 outer edge) the pointer holds the paper. */
     grip: number;
-    /** Pointer reach and paper position when the turn began, and finger-to-paper gain. */
+    /** Pointer reach and paper position when the turn began (wide screens). */
     from: number;
     start: number;
-    gain: number;
     t: number;
     time: number;
     velocity: number;
@@ -705,7 +719,6 @@ export function EventBook() {
       grip: 1,
       from: 0,
       start: 0,
-      gain: 1,
       t: 0,
       time: performance.now(),
       velocity: 0,
@@ -739,10 +752,6 @@ export function EventBook() {
       d.grip = onLeaf ? Math.min(1, Math.max(0.2, Math.abs(at))) : 1;
       d.from = at;
       d.start = pointReach(startT, d.grip, stripCount);
-      // On phones the previous page waits off the left edge with nothing to hold, and its
-      // edge has two page widths to travel: pull it in at double speed so a normal swipe
-      // brings it all the way back.
-      d.gain = compact && !d.forward ? 2 : 1;
       d.t = startT;
       setGrabbing(true);
       try {
@@ -752,8 +761,9 @@ export function EventBook() {
       }
     }
     if (d.axis !== "x" || d.leaf < 0) return;
-    const target = d.start + (reachAt(event.clientX) - d.from) * d.gain;
-    const t = tForPoint(target, d.grip, stripCount);
+    const t = compact
+      ? swipeProgress(event.clientX - d.x, d.forward, bookRef.current.offsetWidth)
+      : tForPoint(d.start + reachAt(event.clientX) - d.from, d.grip, stripCount);
     const now = performance.now();
     const dt = now - d.time;
     if (dt > 0) d.velocity = d.velocity * 0.4 + ((t - d.t) / dt) * 0.6;
