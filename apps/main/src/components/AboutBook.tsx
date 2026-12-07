@@ -62,7 +62,16 @@
  */
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import Image from "@/components/SiteImage";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ContentIcon } from "@/components/ContentIcon";
@@ -134,7 +143,7 @@ function Plate({ src, alt, position }: { src: string; alt: string; position?: st
         src={src}
         alt={alt}
         fill
-        sizes="40vw"
+        sizes="(max-width: 539px) 90vw, (max-width: 1023px) 32rem, 40vw"
         className="object-cover"
         style={position ? { objectPosition: position } : undefined}
       />
@@ -215,7 +224,7 @@ function buildFaces(
             alt=""
             aria-hidden="true"
             fill
-            sizes="40vw"
+            sizes="(max-width: 539px) 90vw, (max-width: 1023px) 32rem, 40vw"
             preload
             className="about-book__cover-photo object-cover"
           />
@@ -459,10 +468,11 @@ const CONTENTS = [
   { face: 12, label: "Their story" },
 ];
 
-const PAGE_TURN_MS = 950;
-
-/** How far a drag has to travel before it counts as a page turn. */
-const SWIPE_PX = 45;
+const SPREAD_TURN_MS = 950;
+const SINGLE_TURN_MS = 420;
+const SWIPE_PX = 48;
+const FLICK_PX = 24;
+const FLICK_PX_PER_MS = 0.35;
 
 /** Blank overrides are dropped, so an emptied Studio field keeps its default. */
 function stripEmpty(photos: BookPhotos | undefined): BookPhotos {
@@ -504,27 +514,38 @@ export function AboutBook({
   );
 
   const [turned, setTurned] = useState(0);
-  /** The leaf in flight, lifted above the stack so it does not clip through. */
-  const [flipping, setFlipping] = useState<number | null>(null);
+  const [flipping, setFlipping] = useState<{ leaf: number; direction: "forward" | "back" } | null>(
+    null,
+  );
+  const [soundOn, setSoundOn] = useState(true);
   const bookRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const settle = useRef<number | undefined>(undefined);
+  const sound = useRef<HTMLAudioElement>(null);
+  const turnDuration = single ? SINGLE_TURN_MS : SPREAD_TURN_MS;
+  const reduced = usePrefersReducedMotion();
 
   const go = useCallback(
     (to: number) => {
       const next = Math.max(0, Math.min(maxTurn, to));
       if (next === turned) return;
-      /* The leaf that moves is the lowest one changing state: going forward
-       * that is the one being turned, going back the one being turned back.
-       * Both of these are plain calls rather than work inside a setTurned
-       * updater, because an updater has to be pure: React is free to run it
-       * twice, which would start two timers and lift the wrong leaf. */
-      setFlipping(next > turned ? next - 1 : next);
-      setTurned(next);
+      const forward = next > turned;
       window.clearTimeout(settle.current);
-      settle.current = window.setTimeout(() => setFlipping(null), PAGE_TURN_MS);
+      if (!reduced && (!single || Math.abs(next - turned) === 1)) {
+        setFlipping({ leaf: forward ? next - 1 : next, direction: forward ? "forward" : "back" });
+        settle.current = window.setTimeout(() => setFlipping(null), turnDuration);
+      } else {
+        setFlipping(null);
+      }
+      setTurned(next);
+      if (soundOn && sound.current) {
+        sound.current.currentTime = 0;
+        void sound.current.play().catch(() => {
+          // Browser or device audio settings can block playback.
+        });
+      }
     },
-    [turned, maxTurn],
+    [turned, maxTurn, reduced, single, soundOn, turnDuration],
   );
 
   useEffect(() => () => window.clearTimeout(settle.current), []);
@@ -561,55 +582,39 @@ export function AboutBook({
     return () => window.removeEventListener("keydown", onKey);
   }, [go, turned, maxTurn]);
 
-  /* Swipe to turn.
-   *
-   * The arrows and the contents are the discoverable way through; on a phone
-   * a drag across the page is the one people will simply try, and a book that
-   * does not answer it feels broken. Only in single-page mode: the spread has
-   * the room for its buttons and is driven by a mouse.
-   *
-   * Horizontal intent is checked against the vertical travel so that a thumb
-   * scrolling the page past the book never turns a page by accident. */
+  const swipe = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
+  const suppressClick = useRef(false);
+
+  function startSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary) return;
+    suppressClick.current = false;
+    if (event.pointerType === "mouse") return;
+    swipe.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
+    };
+  }
+
+  function finishSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = swipe.current;
+    if (!start || start.id !== event.pointerId) return;
+    swipe.current = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const distance = Math.abs(dx);
+    const velocity = distance / Math.max(1, event.timeStamp - start.time);
+    const flick = distance >= FLICK_PX && velocity >= FLICK_PX_PER_MS;
+    if (distance <= Math.abs(dy) || (distance < SWIPE_PX && !flick)) return;
+    suppressClick.current = true;
+    go(turned + (dx < 0 ? 1 : -1));
+  }
+
+  // Tilt the desktop spread without rerendering on pointer moves.
   useEffect(() => {
     const scene = sceneRef.current;
-    if (!scene || !single) return;
-    let startX = 0;
-    let startY = 0;
-    let tracking = false;
-
-    const onStart = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") return;
-      tracking = true;
-      startX = event.clientX;
-      startY = event.clientY;
-    };
-    const onEnd = (event: PointerEvent) => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= Math.abs(dy)) return;
-      go(dx < 0 ? turned + 1 : turned - 1);
-    };
-
-    scene.addEventListener("pointerdown", onStart, { passive: true });
-    scene.addEventListener("pointerup", onEnd, { passive: true });
-    scene.addEventListener("pointercancel", () => (tracking = false), { passive: true });
-    return () => {
-      scene.removeEventListener("pointerdown", onStart);
-      scene.removeEventListener("pointerup", onEnd);
-    };
-  }, [go, turned, single]);
-
-  /* The parallax tilt, which is the part of the Framer component that makes
-   * it feel like an object rather than a picture. Written straight to CSS
-   * custom properties inside a frame callback so a pointer move never queues
-   * a React render. Touch is excluded: there is no hover to tilt with, and on
-   * a phone the scrolling page shows instead anyway. */
-  const reduced = usePrefersReducedMotion();
-  useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene || reduced) return;
+    if (!scene || reduced || single) return;
     let frame = 0;
     let tiltX = 0;
     let tiltY = 0;
@@ -644,7 +649,7 @@ export function AboutBook({
       scene.style.removeProperty("--tilt-x");
       scene.style.removeProperty("--tilt-y");
     };
-  }, [reduced]);
+  }, [reduced, single]);
 
   const place = [...contents].reverse().find((c) => c.turn <= turned) ?? contents[0];
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -654,14 +659,24 @@ export function AboutBook({
       className={`about-book${single ? " about-book--single" : ""}`}
       aria-labelledby="about-book-title"
       ref={bookRef}
-      style={{ "--normal-page-turn-duration": `${PAGE_TURN_MS}ms` } as CSSProperties}
+      style={{ "--normal-page-turn-duration": `${turnDuration}ms` } as CSSProperties}
     >
       <h1 className="sr-only" id="about-book-title">
         Kharis: Who we are
       </h1>
+      <audio ref={sound} src="/audio/paper-flick.wav" preload="auto" />
       <div className="about-book__scene" ref={sceneRef}>
         <div
           className={`about-book__book${turned === 0 ? " is-shut" : ""}`}
+          onPointerDown={startSwipe}
+          onPointerUp={finishSwipe}
+          onPointerCancel={() => (swipe.current = null)}
+          onClickCapture={(event) => {
+            if (!suppressClick.current || event.detail === 0) return;
+            suppressClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
           role="group"
           aria-roledescription="book"
           aria-label={
@@ -683,11 +698,13 @@ export function AboutBook({
             /* Unturned leaves stack with the cover on top; turned ones stack
                the other way, so the most recently turned is uppermost. The
                leaf in flight goes above both piles. */
-            const z = flipping === i ? 60 : isTurned ? 10 + i : 10 + (leaves.length - i);
+            const direction = flipping?.leaf === i ? flipping.direction : undefined;
+            const z = direction ? 60 : isTurned ? 10 + i : 10 + (leaves.length - i);
             return (
               <div
                 key={i}
                 className={`about-book__leaf${isTurned ? " is-turned" : ""}`}
+                data-turning={direction}
                 style={{ zIndex: z }}
               >
                 <div className="about-book__face about-book__face--front" inert={i !== turned}>
@@ -748,6 +765,18 @@ export function AboutBook({
           aria-label="Next pages"
         >
           &rarr;
+        </button>
+      </div>
+
+      <div className="about-book__reading-tools">
+        {single ? <span>Swipe to turn pages</span> : null}
+        <button
+          type="button"
+          aria-label="Page-turn sound"
+          aria-pressed={soundOn}
+          onClick={() => setSoundOn(!soundOn)}
+        >
+          {soundOn ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
         </button>
       </div>
 

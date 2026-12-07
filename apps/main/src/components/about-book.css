@@ -162,66 +162,63 @@ html[data-theme="dark"] .about-book {
   transform: rotateY(-180deg);
 }
 
-/* ONE PAGE AT A TIME
- *
- * A spread needs width for two pages; below 1024px there is only room for
- * one, and the page used to give up and hand over to the scrolling version.
- * Instead the book keeps its mechanism and shows a single page: the book box
- * is one leaf wide, each leaf carries one page rather than a sheet with two
- * sides, and a turn advances by one.
- *
- * The leaf still pivots on its left edge, so a turning page sweeps out into
- * the space beside the book. The scene clips it, which is why the turn reads
- * as a page lifting away rather than as a rectangle flying off the screen.
- *
- * The page gets the width here, which is the whole point: the spread's cap
- * of `56vw` exists so two pages fit side by side, and one page does not need
- * it. That is what takes a phone page from 241px tall to something readable.
- */
+/* A single page uses flat layers so the cover and endpaper cannot trade
+   depth in Safari. The turning leaf folds across the page in two dimensions. */
 .about-book--single {
-  --leaf-h: min(clamp(26rem, 70svh, 40rem), 128vw);
+  --leaf-h: min(clamp(23rem, 63svh, 42rem), 145vw);
+  --leaf-w: min(100%, 32rem);
+  padding-top: calc(4.5rem + var(--pad-sm));
 }
 
 .about-book--single .about-book__scene {
-  overflow: hidden;
+  perspective: none;
+  padding-bottom: 3.5rem;
+}
+
+.about-book__book {
+  touch-action: pan-y pinch-zoom;
 }
 
 .about-book--single .about-book__book {
   width: var(--leaf-w);
+  transform: none;
+  transform-style: flat;
+  transition: none;
 }
 
-.about-book--single .about-book__book.is-shut {
-  /* Nothing to slide: the shut cover already fills the box. The slight turn
-     stays, so the book still reads as an object with a spine. */
-  --shut-shift: 0px;
-}
-
-/* The spine stands at the gutter, which in a spread is the middle of the box.
- * One page wide, the middle of the box is the middle of the cover, so without
- * this it draws a purple stripe down the artwork. */
-.about-book--single .about-book__spine {
-  left: 0;
-}
-
-.about-book--single .about-book__leaf {
-  left: 0;
-  width: 100%;
-}
-
-/* With one page there is no left half to rest on. */
-.about-book--single .about-book__base--left {
+.about-book--single :is(.about-book__spine, .about-book__base--left) {
   display: none;
 }
 
-.about-book--single .about-book__base--right {
+.about-book--single :is(.about-book__leaf, .about-book__base--right, .about-book__open) {
   left: 0;
   width: 100%;
 }
 
-/* Both edges are outside edges now, so neither takes the gutter shading. */
-.about-book--single .about-book__face--front {
-  border-radius: 3px;
-  box-shadow: none;
+.about-book--single .about-book__leaf {
+  transform: none;
+  transform-style: flat;
+  transition: none;
+}
+
+.about-book--single .about-book__leaf:not([data-turning]) .about-book__face[inert] {
+  visibility: hidden;
+}
+
+.about-book--single .about-book__leaf[data-turning] {
+  pointer-events: none;
+  animation: about-book-fold var(--page-turn-duration) ease-in-out both;
+}
+
+.about-book--single .about-book__leaf[data-turning="back"] {
+  animation-direction: reverse;
+}
+
+@keyframes about-book-fold {
+  to {
+    opacity: 0;
+    transform: scaleX(0.06) skewY(-2deg);
+  }
 }
 
 /* A single page is about two thirds the width of a spread page, so the
@@ -265,7 +262,7 @@ html[data-theme="dark"] .about-book {
 
 .about-book--single .about-book__faith dd {
   margin-left: 1.6rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -275,7 +272,7 @@ html[data-theme="dark"] .about-book {
 
 .about-book--single .about-book__points li {
   grid-template-columns: 1.6rem 1fr;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -314,7 +311,7 @@ html[data-theme="dark"] .about-book {
 }
 
 .about-book--single .about-book__pillars p {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -365,6 +362,14 @@ html[data-theme="dark"] .about-book {
   visibility: visible;
 }
 
+.about-book--single .about-book__leaf .about-book__face--front {
+  border-radius: 3px;
+  box-shadow: none;
+  visibility: visible;
+  backface-visibility: visible;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .about-book {
     --page-turn-duration: 0ms;
@@ -377,6 +382,7 @@ html[data-theme="dark"] .about-book {
 
 /* The column of type, between the running head and the folio. */
 .about-book__col {
+  touch-action: pan-y pinch-zoom;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -834,24 +840,18 @@ html[data-theme="dark"] .about-book {
   left: calc(50% + var(--leaf-w) + 1.25rem);
 }
 
-@media (max-width: 767px) {
-  .about-book__scene {
-    padding-bottom: 3.5rem;
-  }
+.about-book--single .about-book__turn {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
 
-  .about-book__turn {
-    top: auto;
-    bottom: 0;
-    transform: none;
-  }
+.about-book--single .about-book__turn--prev {
+  right: calc(50% + 0.25rem);
+}
 
-  .about-book__turn--prev {
-    right: calc(50% + 0.25rem);
-  }
-
-  .about-book__turn--next {
-    left: calc(50% + 0.25rem);
-  }
+.about-book--single .about-book__turn--next {
+  left: calc(50% + 0.25rem);
 }
 
 .about-book__turn:is(:hover, :focus-visible) {
@@ -863,6 +863,28 @@ html[data-theme="dark"] .about-book {
   cursor: default;
 }
 
+.about-book__reading-tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.about-book__reading-tools button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.about-book__reading-tools button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
 /* Contents. Says how long the book is, and jumps straight to a spread. */
 .about-book__contents {
   display: flex;
@@ -870,7 +892,7 @@ html[data-theme="dark"] .about-book {
   justify-content: center;
   gap: 0.5rem;
   width: min(62rem, 100%);
-  margin: 2rem auto 0;
+  margin: 0.5rem auto 0;
 }
 
 .about-book__chip {
