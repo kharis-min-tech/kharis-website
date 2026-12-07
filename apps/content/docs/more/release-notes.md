@@ -4,6 +4,24 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### "Website admin" is now "Workspace admin"
+
+- The role is unchanged -- same reach, same accounts, nothing to redo. Only the
+  name is different. It was misleading for anyone given the **Mobile App**,
+  which is a workspace but not a website, so the studio called them a website
+  admin for running something that is not a website.
+- Older entries on this page still say "website admin". They are a record of
+  what shipped at the time, so they have been left as they were.
+
+### The studio no longer calls the API across the public internet
+
+- Signing in could fail on a filtered network -- a school, an office, or a
+  home router with a DNS blocker -- with only **We couldn't check your access**
+  to go on, even though the password was right. The studio reached its API on a
+  shared Cloudflare address that such filters routinely block.
+- It now reaches the API through its own address instead, so there is nothing
+  left for a filter to object to.
+
 ### Reset your own password
 
 - **Forgotten your password?** on the sign-in screen emails you a reset link, so being locked out no longer means waiting for a super admin. They can still send one from [Users](/administration/users). See [Signing In](/getting-started/signing-in#forgotten-your-password).

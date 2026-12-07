@@ -10,15 +10,15 @@ Before the studio, changing a service time or swapping a photo meant asking whoe
 
 > "Let all things be done decently and in order." (1 Corinthians 14:40)
 
-That's the design principle behind Content Studio, and the verse on its sign-in screen.
+That is the design principle behind Content Studio.
 
 ## What makes it different
 
-**Words and pictures, not code.** The photos on each page of a website are listed where you'd look for them — by page, in the order a visitor reads them — so changing one is finding it and dropping a file in. See [Site Contents](/studio/site-contents).
+**Words and pictures, not code.** The photos on each page of a website are listed where you'd look for them, by page, in the order a visitor reads them, so changing one is finding it and dropping a file in. See [Site Contents](/studio/site-contents).
 
-**One place, every surface.** Branches, events, announcements, and testimonies are written once and shown wherever they belong. An event can appear on the main website, the KP2 site, and the app at the same time, from a single entry.
+**One place, everywhere it shows.** Branches, events, announcements, and testimonies are written once and shown wherever they belong. An event can appear on the main website, the KP2 website, and the app at the same time, from a single entry.
 
-**Role-aware by default.** A branch admin sees their branches and nothing else; a website admin sees the sites they run. Neither can open the inbox, on any screen or by any address — contact messages and planned visits stay with super admins.
+**Role-aware by default.** A branch admin sees their branches and nothing else; a workspace admin sees the workspaces they run. Neither can open the inbox, on any screen or by any address. Contact messages and planned visits stay with super admins.
 
 **Safe changes.** Branches, venues, and services are deactivated rather than deleted, so nothing is lost by accident. Every delete asks first.
 

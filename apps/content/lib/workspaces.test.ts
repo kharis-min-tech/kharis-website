@@ -41,7 +41,7 @@ describe("workspacesForRole", () => {
     expect(BRANCH_ADMIN_PAGES).not.toContain("/visitors");
   });
 
-  it("gives website admins only the websites they are granted", () => {
+  it("gives workspace admins only the websites they are granted", () => {
     const workspaces = workspacesForRole("workspace_admin", ["kp2"]);
     expect(workspaces.map((workspace) => workspace.id)).toEqual(["kp2"]);
     for (const item of workspaces[0]!.nav) {
@@ -52,7 +52,7 @@ describe("workspacesForRole", () => {
     );
   });
 
-  it("gives a website admin with no grant nothing, and can grant several", () => {
+  it("gives a workspace admin with no grant nothing, and can grant several", () => {
     expect(workspacesForRole("workspace_admin")).toEqual([]);
     expect(workspacesForRole("workspace_admin", ["kharis", "app"]).map((w) => w.id)).toEqual([
       "app",
@@ -60,7 +60,7 @@ describe("workspacesForRole", () => {
     ]);
   });
 
-  it("withholds the owner-only sections from website admins", () => {
+  it("withholds the owner-only sections from workspace admins", () => {
     for (const href of ["/testimonies", "/messages", "/visitors", "/users", "/live", "/plans"]) {
       expect(WORKSPACE_ADMIN_PAGES).not.toContain(href);
     }
@@ -148,7 +148,7 @@ describe("canOpenPath", () => {
     expect(canOpenPath("branch_admin", "/branchesx", ["kharis", "kp2"])).toBe(false);
   });
 
-  it("confines a website admin to the websites they were granted", () => {
+  it("confines a workspace admin to the websites they were granted", () => {
     const kp2 = ["kp2"];
     expect(canOpenPath("workspace_admin", "/", kp2)).toBe(true);
     expect(canOpenPath("workspace_admin", "/workspace/kp2", kp2)).toBe(true);
@@ -162,10 +162,10 @@ describe("canOpenPath", () => {
     expect(canOpenPath("workspace_admin", "/testimonies", kp2)).toBe(false);
   });
 
-  // This is what a website admin looked like when the API stopped returning
+  // This is what a workspace admin looked like when the API stopped returning
   // their grant: every section refused, and the overview refused too, so the
   // shell rendered nothing at all.
-  it("blocks a website admin with no grant, except the overview", () => {
+  it("blocks a workspace admin with no grant, except the overview", () => {
     expect(canOpenPath("workspace_admin", "/site-contents")).toBe(false);
     expect(canOpenPath("workspace_admin", "/workspace/kharis")).toBe(false);
     expect(canOpenPath("workspace_admin", "/")).toBe(true);

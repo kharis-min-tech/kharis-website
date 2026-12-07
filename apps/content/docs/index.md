@@ -39,7 +39,7 @@ features:
     linkText: Mobile App
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
     title: Roles & Access
-    details: Super admins run everything. Website admins run the sites they are given. Branch admins edit their own branches, and nobody can give themselves more.
+    details: Super admins run everything. Workspace admins run the workspaces they are given. Branch admins edit their own branches, and nobody can give themselves more.
     link: /getting-started/roles-permissions
     linkText: Roles & Permissions
 ---

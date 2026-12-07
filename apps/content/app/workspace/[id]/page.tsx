@@ -18,7 +18,7 @@ const COUNTS: Record<
   string,
   (workspace: WorkspaceId, access: StudioAccess) => Promise<number | null>
 > = {
-  // A website admin reaches branches through the website, so counting their
+  // A workspace admin reaches branches through the website, so counting their
   // branch ids gave zero. Count the website's instead, as RLS scopes it.
   "/branches": (workspace, access) =>
     access.isSuperAdmin

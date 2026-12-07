@@ -7,7 +7,7 @@ Welcome to the Content Studio documentation. This guide covers everything you ne
 What you see in Content Studio follows from the role on your account. There are three that grant anything, and every page in this documentation is written with them in mind:
 
 - **Super admins**: Edit everything in every workspace, and invite or remove studio users.
-- **Website admins**: Run the websites they have been given — site contents, events, announcements, and the branches belonging to them.
+- **Workspace admins**: Run the workspaces they have been given: site contents, events, announcements, and the branches belonging to them.
 - **Branch admins**: Edit the branches they have been given, and those branches' events.
 
 Messages, planned visits and quiz results stay with super admins, because they hold what the public typed into a form.
@@ -27,10 +27,10 @@ Messages, planned visits and quiz results stay with super admins, because they h
 
 | Area              | What it does                                                             |
 | ----------------- | ------------------------------------------------------------------------ |
-| Overview          | What you look after, and what is still waiting in it                     |
+| Overview          | What you look after, and where pictures are still missing                |
 | Site Contents     | The pictures on each page of kharis.org and kharis.org/kp2               |
 | Branches          | Pastors, venues, service times, photos, gallery, and branch video        |
-| Events            | Services and gatherings, which sites show them, and weekly repeats       |
+| Events            | Services and gatherings, where each one appears, and weekly repeats      |
 | Announcements     | News and notices for each website and the app                            |
 | Testimonies       | Stories for the websites, including the home and giving slots            |
 | Messages          | The contact form inbox for kharis.org and kharis.org/kp2                 |

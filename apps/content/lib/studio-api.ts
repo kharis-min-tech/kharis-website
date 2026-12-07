@@ -36,7 +36,7 @@ export function isStudioRole(value: unknown): value is StudioRole {
 
 export function studioRoleLabel(role: StudioRole) {
   if (role === "super_admin") return "Super admin";
-  if (role === "workspace_admin") return "Website admin";
+  if (role === "workspace_admin") return "Workspace admin";
   if (role === "branch_admin") return "Branch admin";
   return "No access";
 }

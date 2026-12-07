@@ -14,7 +14,7 @@ export type StudioAccess = {
   email: string;
   role: StudioRole;
   branchIds: string[];
-  /** Websites granted to a website admin. Empty for every other role. */
+  /** Websites granted to a workspace admin. Empty for every other role. */
   workspaces: GrantableWorkspace[];
   /** Websites the account touches at all, whichever role it holds. */
   reach: string[];
@@ -50,7 +50,7 @@ export function studioAccess(
   const editableBranches = new Set(role === "branch_admin" ? branchIds : []);
   const editableWorkspaces = new Set<string>(workspaces);
 
-  // A branch admin reaches the websites their branches sit on; a website admin
+  // A branch admin reaches the websites their branches sit on; a workspace admin
   // the ones they were granted. Super admins reach all of them, and nobody
   // asks, because every check short-circuits on the role first.
   const reach = isSuperAdmin

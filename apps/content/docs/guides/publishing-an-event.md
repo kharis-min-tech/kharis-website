@@ -1,6 +1,6 @@
 # Publishing an Event
 
-One event can be shown on the main site, KP2, and the app at the same time. This guide walks through adding one and choosing where it goes.
+One event can be shown on the Kharis website, KP2 and the app at the same time. This guide walks through adding one and choosing where it goes.
 
 ## 1. Open Events
 
@@ -17,7 +17,7 @@ Open the workspace you're working in, for example **Kharis Website**, and choose
 
 ## 3. Choose where it shows
 
-Under **Show on**, tick every site that should display the event:
+Under **Show on**, tick everywhere the event should appear:
 
 | Tick           | The event appears on |
 | -------------- | -------------------- |

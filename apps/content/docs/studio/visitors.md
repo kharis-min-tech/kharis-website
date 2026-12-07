@@ -38,4 +38,4 @@ Press **New** to record someone who told you in person, or click a card to corre
 
 ## Who can see visitors
 
-Super admins only. Website admins and branch admins do not see this page. Visitors are personal data: only open this page when you need to, and delete records that are no longer needed. The branch is emailed each planned visit as it comes in, so they know to expect someone without this page.
+Super admins only. Workspace admins and branch admins do not see this page. Visitors are personal data: only open this page when you need to, and delete records that are no longer needed. The branch is emailed each planned visit as it comes in, so they know to expect someone without this page.

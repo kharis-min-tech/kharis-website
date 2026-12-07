@@ -26,7 +26,7 @@ const PUBLIC_PATHS = ["/cookies", "/reset", "/set-password"];
  * sidebar, each one listing nothing they could edit. Read once when the
  * session starts, not per page.
  *
- * Nobody else needs it: a website admin carries their websites already, and a
+ * Nobody else needs it: a workspace admin carries their websites already, and a
  * super admin reaches all of them.
  */
 async function branchWorkspacesFor(me: StudioMe): Promise<string[]> {
