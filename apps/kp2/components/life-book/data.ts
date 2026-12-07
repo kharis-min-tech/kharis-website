@@ -11,7 +11,9 @@
  * photographs yet). Speech bubbles talk to the reader; they are never quotes from real people.
  */
 
+import { LIFE_ACTIVITIES } from "../../../../shared/life-activities";
 import { KP2_PHOTOS } from "@/lib/photography";
+import { publicAsset } from "@/lib/public-asset";
 
 export type BookPhoto = { src: string; alt: string; position?: string };
 export type BookVideo = { src: string; poster: string };
@@ -34,6 +36,7 @@ export type EventChapter = {
   video?: BookVideo;
   /** Two small panels on the story page. */
   panels: [BookPhoto, BookPhoto];
+  panelBubbles?: [{ quote: string; reference: string }, { quote: string; reference: string }];
   gallery: BookPhoto[];
   placeholder?: boolean;
 };
@@ -59,12 +62,91 @@ export const COVER_ART: BookPhoto = p(
 );
 
 export const FIRST_PAGE_ART: BookPhoto = p(
-  `${KP2}/2bf8a23f06e5bb67/praise-night.jpg`,
-  "A hall full of raised hands during worship",
-  "50% 40%",
+  publicAsset("/assets/life/kp2-book-welcome.jpg"),
+  "Pastor David and the KP2 family celebrating Bring A Soul Sunday",
+  "40% center",
 );
 
-export const EVENT_CHAPTERS: EventChapter[] = [
+const bassPhoto = (name: string, alt: string): BookPhoto =>
+  p(publicAsset(`/assets/life/bass/${name}.jpg`), alt);
+
+const BASS_PHOTOS = [
+  bassPhoto("13-601A0510", "A member celebrating Bring A Soul Sunday"),
+  bassPhoto("15-601A0503", "Two members wearing yellow sunglasses at Bring A Soul Sunday"),
+  bassPhoto("27-601A0297", "Friends together at Bring A Soul Sunday"),
+  bassPhoto("35-601A0244", "The church family celebrating together"),
+  bassPhoto("78-601A9919", "Pastor David speaking to the congregation"),
+  bassPhoto("110-0I1A9640", "Friends taking a selfie in yellow sunglasses"),
+  FIRST_PAGE_ART,
+  bassPhoto("180-601A8840", "A young man speaking at a microphone"),
+  bassPhoto("194-601A8720", "A member smiling and embracing a friend"),
+];
+
+const sportsPhoto = (name: string, alt: string, position?: string): BookPhoto =>
+  p(publicAsset(`/assets/life/sports/${name}.jpg`), alt, position);
+
+const SPORTS_PHOTOS = [
+  sportsPhoto("18-601A3552", "A player takes a shot at goal on Sports Day"),
+  sportsPhoto("25-601A3444", "Members playing football in front of London Stadium"),
+  sportsPhoto("35-0I1A2672", "A member dances as her team cheers her on"),
+  sportsPhoto("40-601A3186", "The yellow team cheering with pom-poms"),
+  sportsPhoto("66-601A2511", "Members sprinting down the track", "48% 65%"),
+  sportsPhoto("102-601A2070", "A saxophonist performing for the yellow team"),
+  sportsPhoto("118-601A1909", "The pink team cheering together", "50% 65%"),
+  sportsPhoto("169-0I1A0498", "A pink team supporter celebrating with pink smoke", "50% 55%"),
+];
+
+const campaignPhoto = (name: string, alt: string): BookPhoto =>
+  p(publicAsset(`/assets/life/jesus-campaign/${name}.jpg`), alt);
+
+const CAMPAIGN_PHOTOS = [
+  campaignPhoto("22-601A3966", "The Jesus Campaign team together on the street"),
+  campaignPhoto("117-601A3337", "A member holding a Know Jesus, Know Life sign"),
+  campaignPhoto("1-601A4065", "The Jesus Campaign team sharing the good news"),
+  campaignPhoto("10-601A4012", "Members taking part in the Jesus Campaign"),
+  campaignPhoto("16-601A3972", "The Jesus Campaign team together"),
+  campaignPhoto("21-601A3967", "Members of the Jesus Campaign team"),
+  campaignPhoto("27-601A3961", "The Jesus Campaign team on the street"),
+  campaignPhoto("50-601A3800", "Members sharing the good news outdoors"),
+  campaignPhoto("53-601A3791", "The Jesus Campaign in the community"),
+  campaignPhoto("63-601A3702", "Members taking part in street outreach"),
+  campaignPhoto("81-601A3620", "The Jesus Campaign team meeting people"),
+  campaignPhoto("94-601A3500", "A moment from the Jesus Campaign"),
+  campaignPhoto("100-601A3450", "Members sharing their faith at the Jesus Campaign"),
+  campaignPhoto("123-601A3272", "A member speaking into a microphone outside Stratford station"),
+  campaignPhoto("134-601A3185", "Members holding a good news sign outside Stratford station"),
+  campaignPhoto("140-601A3157", "Members talking to someone during street outreach"),
+  campaignPhoto("141-601A3130", "A member smiling during the Jesus Campaign"),
+  campaignPhoto("145-601A3096", "A member talking with people during the Jesus Campaign"),
+];
+
+const campusPhoto = (name: string, alt: string): BookPhoto =>
+  p(publicAsset(`/assets/life/campus/${name}.jpg`), alt);
+const CAMPUS_PHOTOS = [
+  campusPhoto("601A6840", "Kharis on Campus members together"),
+  campusPhoto("601A6783", "Students reading the Bible together"),
+  campusPhoto("601A6803", "Kharis on Campus members smiling together"),
+  campusPhoto("601A6804", "The Kharis on Campus team"),
+  campusPhoto("601A6905", "Members together at Kharis on Campus"),
+  campusPhoto("601A6908", "Friends at Kharis on Campus"),
+];
+const summerPhoto = (name: string, alt: string): BookPhoto =>
+  p(publicAsset(`/assets/life/summer-fellowships/${name}.jpg`), alt);
+const SUMMER_PHOTOS = [
+  summerPhoto("601A0333", "Members serving food at summer fellowship"),
+  summerPhoto("0I1A7346", "Friends sharing a moment on stage"),
+  summerPhoto("0I1A6341", "Friends celebrating together"),
+  summerPhoto("0I1A7253", "Members singing together"),
+  summerPhoto("601A0201", "Teaching at summer fellowship"),
+  summerPhoto("601A0282", "The church family worshipping together"),
+  summerPhoto("601A0304", "Food served at summer fellowship"),
+  summerPhoto("601A0358", "Friends smiling together"),
+  summerPhoto("601A0395", "Friends sharing food together"),
+];
+const BALL_PHOTOS =
+  LIFE_ACTIVITIES.find((activity) => activity.slug === "singles-seminar")?.gallery ?? [];
+
+const SAVED_EVENT_CHAPTERS: EventChapter[] = [
   {
     id: "bass",
     short: "BASS",
@@ -80,33 +162,13 @@ export const EVENT_CHAPTERS: EventChapter[] = [
       { label: "Wear", value: "The T-shirt" },
     ],
     accent: "cyan",
-    splash: p(
-      `${KP2}/f565b4d37758eee2/bass-sunday.jpg`,
-      "Members in Bring A Soul Sunday T-shirts celebrating in the hall",
-      "50% 25%",
-    ),
+    splash: BASS_PHOTOS[0]!,
     video: {
-      src: `${KP2}/06c4e252e26bc25f/crowd.mp4`,
-      poster: `${KP2}/f565b4d37758eee2/bass-sunday.jpg`,
+      src: publicAsset("/assets/life/bass/bass-video-new.mp4"),
+      poster: BASS_PHOTOS[0]!.src,
     },
-    panels: [
-      p(
-        `${KP2}/2b9b4add2d16a081/bring-a-soul-flyers.jpg`,
-        "Two members holding Bring A Soul Sunday flyers",
-        "50% 40%",
-      ),
-      { ...KP2_PHOTOS.bassDrama, alt: "Actors performing a drama during BASS" },
-    ],
-    gallery: [
-      p(`${KP2}/f565b4d37758eee2/bass-sunday.jpg`, "Members celebrating at Bring A Soul Sunday"),
-      p(
-        `${KP2}/2b9b4add2d16a081/bring-a-soul-flyers.jpg`,
-        "Members holding Bring A Soul Sunday flyers",
-      ),
-      KP2_PHOTOS.bassDrama,
-      KP2_PHOTOS.bassSpokenWord,
-      KP2_PHOTOS.bassDance,
-    ],
+    panels: [BASS_PHOTOS[1]!, BASS_PHOTOS[2]!],
+    gallery: [BASS_PHOTOS[0]!, ...BASS_PHOTOS.slice(3)],
   },
   {
     id: "praise-night",
@@ -115,10 +177,10 @@ export const EVENT_CHAPTERS: EventChapter[] = [
     sfx: "Hallelujah!",
     tagline: "A whole night given to praise.",
     story:
-      "Lights down, voices up. The choir, the band and the whole KP2 family lifting Jesus high, song after song, until it's way past bedtime.",
+      "We don’t wait for the victory to praise. We praise because God has already won. Like David, we dance with all our might, and we shout, because praise is our weapon.",
     bubble: "Sing it like you mean it!",
     facts: [
-      { label: "Expect", value: "Choir · Band · Worship" },
+      { label: "Expect", value: "Choir · Instrumentalists · Worship" },
       { label: "Bring", value: "Your loudest voice" },
       { label: "Shoes", value: "Ones you can dance in" },
     ],
@@ -129,26 +191,19 @@ export const EVENT_CHAPTERS: EventChapter[] = [
       "50% 30%",
     ),
     video: {
-      src: `${KP2}/ba4f09f054519d29/choir2.mp4`,
+      src: publicAsset("/assets/life/praise-night/praise-night.mp4"),
       poster: `${MAIN}/c92b67201f985207/events/praise-night-stage.jpg`,
     },
     panels: [
-      p(
-        `${KP2}/2bf8a23f06e5bb67/praise-night.jpg`,
-        "Hands raised across the hall during Praise Night",
-      ),
-      p(
-        `${MAIN}/c92b67201f985207/events/praise-night-stage.jpg`,
-        "Singers on stage leading a packed hall",
-        "30% 50%",
-      ),
+      p(`${MAIN}/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg`, "Worship at Praise Night"),
+      p(`${MAIN}/4564419103182d34/events/praise-night/DSC08221.jpg`, "The choir at Praise Night"),
+    ],
+    panelBubbles: [
+      { quote: "God is gone up with a shout.", reference: "Psalm 47:5" },
+      { quote: "Enter into his courts with praise.", reference: "Psalm 100:4" },
     ],
     gallery: [
       p(`${KP2}/0a07dd570dc2424c/praise-singer-on-stage.jpg`, "A singer leading praise on stage"),
-      p(
-        `${KP2}/2bf8a23f06e5bb67/praise-night.jpg`,
-        "Hands raised across the hall during Praise Night",
-      ),
       p(
         `${MAIN}/c92b67201f985207/events/praise-night-stage.jpg`,
         "Singers on stage leading a packed hall",
@@ -167,13 +222,13 @@ export const EVENT_CHAPTERS: EventChapter[] = [
     short: "Camp",
     title: "Camp",
     sfx: "Road trip!",
-    tagline: "Get away to get closer.",
+    tagline: "Find a way to get closer.",
     story:
-      "Days away together: early-morning prayer, teaching that goes deep, games that get competitive, and late-night conversations that turn strangers into family.",
-    bubble: "Who's sharing a room with me?",
+      "Days away together for long sessions of teaching and extended time in prayer, built to strengthen your faith and draw you closer to God and to one another.",
+    bubble: "I’m ready for the Word!",
     facts: [
-      { label: "Expect", value: "Teaching · Prayer · Games" },
-      { label: "Pack", value: "Your Bible and a sleeping bag" },
+      { label: "Expect", value: "Teaching · Prayer · Worship" },
+      { label: "Pack", value: "Your Bible and notebook" },
       { label: "Leave", value: "Your worries at home" },
     ],
     accent: "gold",
@@ -223,50 +278,20 @@ export const EVENT_CHAPTERS: EventChapter[] = [
       { label: "Teams", value: "Mixed and very loud" },
     ],
     accent: "red",
-    splash: p(
-      `${PICKS}/8c997a971d8f4b71/life-picks/family-fun-day/02-race.jpg`,
-      "Members sprinting across a court in a race",
-      "55% 55%",
-    ),
-    panels: [
-      p(
-        `${PICKS}/2e77bbfef0cc35b4/life-picks/family-fun-day/19-tug-of-war-women.jpg`,
-        "A tug of war",
-      ),
-      p(
-        `${PICKS}/75064ed5ccbca267/life-picks/family-fun-day/10-sack-race-adults.jpg`,
-        "Adults in a sack race",
-      ),
-    ],
-    gallery: [
-      p(
-        `${PICKS}/8c997a971d8f4b71/life-picks/family-fun-day/02-race.jpg`,
-        "Members sprinting in a race",
-      ),
-      p(
-        `${PICKS}/2e77bbfef0cc35b4/life-picks/family-fun-day/19-tug-of-war-women.jpg`,
-        "A women's tug of war",
-      ),
-      p(
-        `${PICKS}/29b5e52e9022aa1c/life-picks/family-fun-day/20-tug-of-war-men.jpg`,
-        "A men's tug of war",
-      ),
-      p(
-        `${PICKS}/75064ed5ccbca267/life-picks/family-fun-day/10-sack-race-adults.jpg`,
-        "Adults in a sack race",
-      ),
-      p(
-        `${MAIN}/3423ef762f6c2481/events/family-fun-day-race.jpg`,
-        "Members racing across the court",
-      ),
-    ],
+    splash: SPORTS_PHOTOS[7]!,
+    video: {
+      src: publicAsset("/assets/life/sports/sports-day.mp4"),
+      poster: SPORTS_PHOTOS[7]!.src,
+    },
+    panels: [SPORTS_PHOTOS[4]!, SPORTS_PHOTOS[6]!],
+    gallery: SPORTS_PHOTOS,
   },
   {
     id: "football",
     short: "Football",
     title: "Football Tournament",
     sfx: "Goal!!!",
-    tagline: "Every match, all heart.",
+    tagline: "Only one branch will win!",
     story:
       "Teams battle it out for the trophy with a packed sideline, live commentary and an MC who never stops talking. Win or lose, everyone ends up in the team photo.",
     bubble: "Pass it! PASS IT!",
@@ -376,11 +401,141 @@ export const EVENT_CHAPTERS: EventChapter[] = [
   },
 ];
 
-export const EXTRA_ISSUES: ExtraIssue[] = [
+// Keep the earlier Family Fun Day pages available for a future update.
+const NEW_EVENT_CHAPTERS: EventChapter[] = [
+  {
+    id: "jesus-campaign",
+    short: "Jesus Campaign",
+    title: "Jesus Campaign",
+    sfx: "Jesus saves!",
+    tagline: "Sharing Jesus wherever we go.",
+    story:
+      "We take the good news of Jesus onto the streets, meeting people, sharing our faith and praying with them.",
+    bubble: "Jesus died for you",
+    facts: [
+      { label: "Share", value: "The good news of Jesus" },
+      { label: "Meet", value: "People in our communities" },
+      { label: "Together", value: "Sharing and praying" },
+    ],
+    accent: "gold",
+    splash: KP2_PHOTOS.outreachSharing,
+    panels: [CAMPAIGN_PHOTOS[0]!, CAMPAIGN_PHOTOS[1]!],
+    gallery: [
+      ...CAMPAIGN_PHOTOS.slice(2),
+      KP2_PHOTOS.outreachSharing,
+      KP2_PHOTOS.outreachTeam,
+      KP2_PHOTOS.outreachStreet,
+      KP2_PHOTOS.outreachMessage,
+    ],
+  },
+  {
+    id: "singles-seminar",
+    short: "Singles Ball",
+    title: "Singles Ball",
+    sfx: "Let's talk!",
+    tagline: "Fine dining with Kharis.",
+    story:
+      "A time for singles to dress up, enjoy a fancy dinner and make friends as family, while sharing real experiences.",
+    bubble: "Smile for the picture!",
+    facts: [
+      { label: "Come for", value: "Teaching, dining and conversations" },
+      { label: "Bring", value: "Your questions" },
+      { label: "Meet", value: "Others in the church family" },
+    ],
+    accent: "purple",
+    splash: p(
+      `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
+      "Guests at a singles event",
+    ),
+    video: {
+      src: publicAsset("/assets/life/singles-ball/singles-ball.mp4"),
+      poster: `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
+    },
+    panels: [
+      p(
+        `${PICKS}/7cd6b6b166e6be55/life-picks/singles-seminar/07-selfie-table.jpg`,
+        "Guests together at a table",
+      ),
+      p(
+        `${PICKS}/83ee08602a84fb40/life-picks/singles-seminar/14-table-setting.jpg`,
+        "A table set for a singles event",
+      ),
+    ],
+    gallery: [
+      p(
+        `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
+        "Guests at the Singles Ball",
+      ),
+      ...BALL_PHOTOS,
+    ],
+  },
+  {
+    id: "campus",
+    short: "KOC",
+    title: "Kharis on Campus",
+    sfx: "KOC!",
+    tagline: "Revival on Campus.",
+    story:
+      "Kharis on Campus is a fellowship for believers in university. We gather to hear the Word of God, enjoy games and fellowship, and take the gospel to our campuses.",
+    bubble: "See you at 6:30pm!",
+    facts: [
+      { label: "For", value: "Students" },
+      { label: "Together", value: "The Word, games and fellowship" },
+      { label: "Find", value: "A community on campus" },
+    ],
+    accent: "cyan",
+    splash: CAMPUS_PHOTOS[0]!,
+    panels: [CAMPUS_PHOTOS[1]!, CAMPUS_PHOTOS[2]!],
+    gallery: CAMPUS_PHOTOS,
+  },
+  {
+    id: "summer-fellowships",
+    short: "Summer Fellowship",
+    title: "KP2 Summer Fellowships",
+    sfx: "Summer together!",
+    tagline: "Stay connected through summer.",
+    story:
+      "Summer fellowships are a chance to spend time together, grow in faith and enjoy the season as a church family.",
+    bubble: "See you this summer!",
+    facts: [
+      { label: "Together", value: "Faith, food and fellowship" },
+      { label: "Bring", value: "A friend" },
+      { label: "Season", value: "Summer" },
+    ],
+    accent: "red",
+    splash: SUMMER_PHOTOS[2]!,
+    video: {
+      src: publicAsset("/assets/life/summer-fellowships/summer.mp4"),
+      poster: SUMMER_PHOTOS[2]!.src,
+    },
+    panels: [SUMMER_PHOTOS[0]!, SUMMER_PHOTOS[1]!],
+    gallery: SUMMER_PHOTOS.slice(2),
+  },
+];
+
+const EVENT_ORDER = [
+  "bass",
+  "praise-night",
+  "sports-day",
+  "jesus-campaign",
+  "singles-seminar",
+  "camp",
+  "football",
+  "campus",
+  "summer-fellowships",
+];
+
+export const EVENT_CHAPTERS: EventChapter[] = EVENT_ORDER.map((id) => {
+  const event = [...SAVED_EVENT_CHAPTERS, ...NEW_EVENT_CHAPTERS].find((item) => item.id === id);
+  if (!event) throw new Error(`Missing event chapter: ${id}`);
+  return event;
+});
+
+const ALL_EXTRA_ISSUES: ExtraIssue[] = [
   {
     id: "singles-ball",
-    title: "Singles' Ball",
-    line: "Dressed up, fed well, prayed for.",
+    title: "Singles Seminar",
+    line: "Teaching and conversations together.",
     cover: p(
       `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
       "Guests at the Singles' Ball",
@@ -539,12 +694,42 @@ export const EXTRA_ISSUES: ExtraIssue[] = [
   },
 ];
 
+export const EXTRA_ISSUES: ExtraIssue[] = [
+  ...ALL_EXTRA_ISSUES.filter((issue) => issue.id !== "serve" && issue.id !== "bible-speak"),
+  {
+    id: "kp2-productions",
+    title: "KP2 Productions",
+    line: "Stories brought to life on stage.",
+    cover: KP2_PHOTOS.bassDrama,
+    gallery: [
+      p(publicAsset("/assets/life/productions/15.50.47.png"), "A performer speaking on stage"),
+      p(publicAsset("/assets/life/productions/15.51.01.png"), "A performer in a drama"),
+      p(publicAsset("/assets/life/productions/15.51.15.png"), "A performer in a staged scene"),
+      p(publicAsset("/assets/life/productions/15.51.22.png"), "Singers performing on stage"),
+      p(publicAsset("/assets/life/productions/15.51.37.png"), "Performers in a drama"),
+      p(publicAsset("/assets/life/productions/15.51.46.png"), "A staged barber scene"),
+      p(
+        publicAsset("/assets/life/productions/15.51.53.png"),
+        "A performer speaking into a microphone",
+      ),
+    ],
+  },
+];
+
 /** The contents page, the inside cover and the page counter all read from this. */
 export type Chapter = { id: string; label: string; page: string };
 
 export const CHAPTERS: Chapter[] = [
   { id: "lb-origin", label: "The origin story", page: "02" },
-  { id: "lb-events", label: "The Events", page: "04" },
-  { id: "lb-more", label: "More adventures", page: "18" },
-  { id: "lb-you", label: "Your chapter", page: "22" },
+  { id: "lb-events", label: "Our Moments", page: "04" },
+  {
+    id: "lb-more",
+    label: "More of what we do",
+    page: String(6 + EVENT_CHAPTERS.length * 2).padStart(2, "0"),
+  },
+  {
+    id: "lb-you",
+    label: "Your chapter",
+    page: String(10 + EVENT_CHAPTERS.length * 2).padStart(2, "0"),
+  },
 ];

@@ -10,8 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ClothBanner } from "./ClothBanner";
-import { CHAPTERS, COVER_ART, FIRST_PAGE_ART } from "./data";
+import { COVER_ART, FIRST_PAGE_ART } from "./data";
 import {
   SCRUB_SPRING,
   cdn,
@@ -76,13 +75,18 @@ export function BookCover() {
   }, [pageW, fillScale]);
 
   const coverTurn = useTransform(progress, OPEN, [0, -180], { ease: EASE });
+  const frontVisible = useTransform(
+    coverTurn,
+    [-180, -90, -89, 0],
+    ["hidden", "hidden", "visible", "visible"],
+  );
   const spreadShift = useTransform(progress, OPEN, [0, 1], { ease: EASE });
   const zoomT = useTransform(progress, ZOOM, [0, 1], { ease: EASE });
   const scale = useTransform(() => 1 + (fillScale.get() - 1) * zoomT.get());
   // Desktop: the spine slides to the centre (half a page right), then the zoom pulls the right
   // page back to the middle. translate(a) scale(s) maps the page centre (w/2) to a + s * w/2.
   const x = useTransform(() => {
-    if (compact) return 0;
+    if (compact) return pageW.get() * spreadShift.get() * (1 - zoomT.get());
     const half = pageW.get() / 2;
     return half * spreadShift.get() - zoomT.get() * scale.get() * half;
   });
@@ -110,6 +114,10 @@ export function BookCover() {
   };
 
   const openBook = () => {
+    if (reduce) {
+      resting.set(READ);
+      return;
+    }
     const section = sectionRef.current;
     if (section) glidePageTo(pinScrollY(section, READ), 1100);
   };
@@ -145,13 +153,11 @@ export function BookCover() {
                     src={cdn(FIRST_PAGE_ART.src, 1600)}
                     srcSet={cdnSet(FIRST_PAGE_ART.src, [640, 1000, 1600, 2200])}
                     sizes="100vw"
-                    alt=""
+                    alt={FIRST_PAGE_ART.alt}
                     style={{ objectPosition: FIRST_PAGE_ART.position }}
                   />
                 </div>
-                <p className="lb-caption lb-cover__first-caption">
-                  Page 1. It all starts with a welcome…
-                </p>
+                <p className="lb-caption lb-cover__first-caption">Come and behold the life</p>
                 <span className="lb-cover__folio" aria-hidden="true">
                   01
                 </span>
@@ -160,7 +166,7 @@ export function BookCover() {
 
               {/* The cover board: front outside, contents inside. */}
               <motion.div className="lb-cover__board" style={{ rotateY: coverTurn }}>
-                <div className="lb-cover__front">
+                <motion.div className="lb-cover__front" style={{ visibility: frontVisible }}>
                   <div className="lb-cover__art">
                     <img
                       src={cdn(COVER_ART.src, 900)}
@@ -171,46 +177,64 @@ export function BookCover() {
                     />
                   </div>
                   <div className="lb-cover__masthead">
-                    <span className="lb-cover__issue">KP2 Comics · Vol. 2</span>
-                    <span className="lb-cover__price">Free · every Sunday</span>
+                    <span className="lb-cover__issue">KP2 Comic</span>
                   </div>
-                  <ClothBanner
-                    className="lb-cover__cloth"
-                    lines={["Kharis", "Life"]}
-                    sub="Phase 2 · Our story together"
-                    label="Kharis Life"
-                    aspect={1.9}
-                    accent="#f7be1d"
-                    wind={0.8}
-                  />
+                  <div
+                    className="lb-cloth lb-cover__cloth lb-cover__title"
+                    role="img"
+                    aria-label="Life in KP2"
+                  >
+                    <span className="lb-cloth__rod" aria-hidden="true" />
+                    <div className="lb-cloth__flat" aria-hidden="true">
+                      <span>Life in</span>
+                      <span>KP2</span>
+                    </div>
+                  </div>
                   <span className="lb-burst lb-cover__burst" aria-hidden="true">
                     <span>Beyond Sundays!</span>
                   </span>
-                  <p className="lb-cover__strap">Grow · Serve · Belong</p>
+                  <p className="lb-cover__byline">
+                    <span>By</span>
+                    <strong>Jesus Christ</strong>
+                    <span>The Head of the Church</span>
+                  </p>
                   <motion.span
                     className="lb-cover__shade"
                     style={{ opacity: coverShade }}
                     aria-hidden="true"
                   />
-                </div>
+                  <button
+                    type="button"
+                    className="lb-cover__open"
+                    aria-label="Open Life in KP2 comic"
+                    onClick={openBook}
+                    tabIndex={closed ? 0 : -1}
+                    disabled={!closed}
+                  />
+                </motion.div>
 
-                <nav className="lb-cover__inside lb-paper" aria-label="In this issue">
-                  <p className="lb-kicker">In this issue</p>
-                  <h2 className="lb-cover__contents-title">Contents</h2>
-                  <ol className="lb-contents">
-                    {CHAPTERS.map((chapter) => (
+                <nav className="lb-cover__inside lb-paper" aria-label="The book of life">
+                  <p className="lb-kicker">Written in the</p>
+                  <h2 className="lb-cover__contents-title">The book of life</h2>
+                  <ol className="lb-contents lb-cover__contents-list">
+                    {[
+                      { id: "lb-origin", label: "What is KP2 really about?" },
+                      { id: "lb-events", label: "Our Moments" },
+                      { id: "lb-more", label: "More of what we do" },
+                      { id: "lb-you", label: "Your chapter" },
+                    ].map((chapter, index) => (
                       <li key={chapter.id}>
                         <button type="button" onClick={() => gotoChapter({ chapter: chapter.id })}>
+                          <span className="lb-contents__number">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
                           <span>{chapter.label}</span>
-                          <span className="lb-contents__dots" aria-hidden="true" />
-                          <span className="lb-contents__page">p.{chapter.page}</span>
                         </button>
                       </li>
                     ))}
                   </ol>
                   <p className="lb-cover__note">
-                    Dear reader, Sundays are only the first page. Turn on and see what life at
-                    Kharis Phase 2 is really about.
+                    You&apos;re inside the book. Scroll on to explore life at Kharis Phase 2.
                   </p>
                   <motion.span
                     className="lb-cover__shade"
