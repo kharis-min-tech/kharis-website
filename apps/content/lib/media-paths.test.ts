@@ -55,6 +55,20 @@ describe("mediaObjectKey", () => {
     expect(key).not.toContain("2026-11");
   });
 
+  it("nests spotlight uploads under workspace and campaign subfolder", () => {
+    const key = mediaObjectKey("spotlight", "Christmas Carols.jpg", null, "kharis/christmas-2026");
+    expect(key).toMatch(
+      /^site-media\/spotlight\/kharis\/christmas-2026\/[0-9a-f-]{36}-Christmas_Carols\.jpg$/,
+    );
+  });
+
+  it("nests fasting uploads under workspace subfolder", () => {
+    const key = mediaObjectKey("fasting", "Fasting Booklet.pdf", null, "kharis/schedule");
+    expect(key).toMatch(
+      /^site-media\/fasting\/kharis\/schedule\/[0-9a-f-]{36}-Fasting_Booklet\.pdf$/,
+    );
+  });
+
   it("exposes the current UTC year-month", () => {
     expect(mediaMonthScope()).toBe("2026-11");
   });

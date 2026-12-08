@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MobileMenu, type MobileNavItem } from "@/components/MobileMenu";
+import { useKpSiteFeatures } from "@/components/KpSiteFeaturesProvider";
 import { pageReloadStorageKey } from "@/lib/page-reload";
 
 type NavItem = MobileNavItem;
@@ -22,6 +23,14 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { label: "MESSAGES", to: "/messages" },
+  {
+    label: "FASTING",
+    to: "/fasting/schedule",
+    children: [
+      { label: "FASTING SCHEDULE", to: "/fasting/schedule", blurb: "1st - 21st June 2026" },
+      { label: "FASTING GUIDE", to: "/fasting/guide", blurb: "Six step guide to your fast" },
+    ],
+  },
   { label: "GIVE", to: "/giving" },
   { label: "Kharis Church", to: KHARIS_CHURCH_URL, external: true },
   {
@@ -41,6 +50,10 @@ const KP2_LOGO = "https://images.kharis.org/site-images/kp2/2d0d7fb8b146df33/kp2
 
 export function SiteHeader() {
   const pathname = usePathname() || "/";
+  const { fastingEnabled } = useKpSiteFeatures();
+  const visibleNavItems = fastingEnabled
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.label !== "FASTING");
   const pathActive = (to: string) =>
     to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
   const isActive = (item: NavItem | string) => {
@@ -117,7 +130,7 @@ export function SiteHeader() {
 
           {/* Desktop Navigation */}
           <nav className="hidden xl:flex items-center gap-7">
-            {NAV_ITEMS.map((item) =>
+            {visibleNavItems.map((item) =>
               item.children ? (
                 <div
                   key={item.label}
@@ -241,7 +254,7 @@ export function SiteHeader() {
       <MobileMenu
         open={open}
         onClose={closeMobile}
-        items={NAV_ITEMS}
+        items={visibleNavItems}
         logo={KP2_LOGO}
         isActive={isActive}
         isCurrent={(to) => pathname === to}

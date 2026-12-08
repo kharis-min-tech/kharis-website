@@ -8,16 +8,22 @@
 
 .kp-grace__fab {
   display: inline-flex;
-  height: 3.5rem;
-  width: 3.5rem;
+  height: 3.75rem;
+  width: 3.75rem;
+  padding: 0;
   align-items: center;
   justify-content: center;
-  border: 3px solid #151218;
+  border: 0;
   border-radius: 0;
-  background: #f7be1d;
+  background: transparent;
   color: #151218;
-  box-shadow: 4px 4px 0 #151218;
+  box-shadow: none;
   cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.kp-grace__fab:hover {
+  transform: scale(1.06);
 }
 
 .kp-grace__panel {
@@ -55,12 +61,12 @@
 
 .kp-grace__mark {
   display: inline-flex;
-  height: 2rem;
-  width: 2rem;
+  height: 2.25rem;
+  width: 2.25rem;
   align-items: center;
   justify-content: center;
-  border: 2px solid #151218;
-  background: #f7be1d;
+  border: 0;
+  background: transparent;
   color: #151218;
   font-weight: 900;
 }

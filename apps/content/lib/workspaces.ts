@@ -42,6 +42,8 @@ const appNav: StudioNavItem[] = [
 
 const kharisNav: StudioNavItem[] = [
   { href: "/site-contents", label: "Site contents" },
+  { href: "/spotlight", label: "Spotlight" },
+  { href: "/fasting", label: "Fasting" },
   { href: "/branches", label: "Branches" },
   { href: "/events", label: "Events" },
   { href: "/testimonies", label: "Testimonies" },
@@ -51,6 +53,8 @@ const kharisNav: StudioNavItem[] = [
 
 const kp2Nav: StudioNavItem[] = [
   { href: "/site-contents", label: "Site contents" },
+  { href: "/spotlight", label: "Spotlight" },
+  { href: "/fasting", label: "Fasting" },
   { href: "/branches", label: "Branches" },
   { href: "/events", label: "Events" },
   { href: "/testimonies", label: "Testimonies" },
@@ -115,6 +119,8 @@ export const BRANCH_ADMIN_PAGES = ["/branches", "/events"];
  */
 export const WORKSPACE_ADMIN_PAGES = [
   "/site-contents",
+  "/spotlight",
+  "/fasting",
   "/branches",
   "/events",
   "/announcements",

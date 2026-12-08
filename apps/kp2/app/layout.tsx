@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Anton, Bricolage_Grotesque, Hanken_Grotesk, Space_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -6,6 +7,10 @@ import "./refinements.css";
 import "./grace-chat.css";
 import { GraceChat } from "@/components/GraceChat";
 import { KpIntro } from "@/components/KpIntro";
+import { KpSiteFeaturesProvider } from "@/components/KpSiteFeaturesProvider";
+import { KpSiteSpotlight } from "@/components/spotlight/KpSiteSpotlight";
+import { fetchSiteContents } from "@/lib/site-contents";
+import { DEFAULT_FASTING_SETTINGS, DEFAULT_SEASONAL_FEATURES } from "../../../shared/fasting";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -204,7 +209,17 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let fastingEnabled = DEFAULT_FASTING_SETTINGS.isEnabled;
+  let mascotChristmasHat = DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
+  try {
+    const contents = await fetchSiteContents("kp2");
+    if (contents.fasting) fastingEnabled = contents.fasting.isEnabled;
+    if (contents.seasonal) mascotChristmasHat = contents.seasonal.mascotChristmasHat;
+  } catch {
+    // Keep defaults when remote Content Studio API is unavailable.
+  }
+
   return (
     <html
       lang="en-GB"
@@ -230,10 +245,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollReveal />
         <KpIntro />
         <PageTurn />
-        <div id="kp-site-content" tabIndex={-1}>
-          {children}
-        </div>
-        <GraceChat />
+        <KpSiteFeaturesProvider features={{ fastingEnabled, mascotChristmasHat }}>
+          <div id="kp-site-content" tabIndex={-1}>
+            {children}
+          </div>
+          <Suspense fallback={null}>
+            <KpSiteSpotlight />
+          </Suspense>
+          <GraceChat />
+        </KpSiteFeaturesProvider>
         <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
       </body>
     </html>

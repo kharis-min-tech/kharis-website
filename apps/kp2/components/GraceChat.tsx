@@ -1,14 +1,117 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { FormEvent, type ComponentType, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useKpSiteFeatures } from "@/components/KpSiteFeaturesProvider";
 import { withBasePath } from "@/lib/base-path";
 
-function ChatMark() {
+type MochiProps = {
+  shape?: "cube" | "pill" | "hex" | "sphere";
+  eyes?: "capsule" | "slant" | "dot" | "square";
+  fill?: string;
+  material?: "matte" | "satin" | "gloss";
+  mood?: "auto" | "watching" | "asleep" | "happy" | "wobbling";
+  showControls?: boolean;
+  motion?: {
+    follow?: number;
+    bounce?: number;
+    glances?: boolean;
+    blink?: boolean;
+    sleep?: number;
+    tap?: boolean;
+    scroll?: boolean;
+    entrance?: "off" | "hop" | "wake";
+  };
+  styling?: {
+    eyeColor?: string;
+    shadow?: boolean;
+    align?: "center" | "left" | "right";
+  };
+  outfit?: {
+    season?: "off" | "auto" | "christmas";
+    color?: string;
+    accent?: string;
+    snow?: boolean;
+  };
+};
+
+const Mochi = dynamic(
+  () => import("@/vendor/framer/Mochi.js") as Promise<{ default: ComponentType<MochiProps> }>,
+  { ssr: false },
+);
+
+const MOCHI_MOTION: NonNullable<MochiProps["motion"]> = {
+  follow: 65,
+  bounce: 55,
+  glances: true,
+  blink: true,
+  sleep: 45,
+  tap: true,
+  scroll: true,
+  entrance: "off",
+};
+
+const MOCHI_OUTFIT_CHRISTMAS: NonNullable<MochiProps["outfit"]> = {
+  season: "christmas",
+  color: "#B5382F",
+  accent: "#F3ECDD",
+  snow: false,
+};
+
+const MOCHI_OUTFIT_DEFAULT: NonNullable<MochiProps["outfit"]> = {
+  season: "off",
+  color: "#B5382F",
+  accent: "#F3ECDD",
+  snow: false,
+};
+
+const MOCHI_STYLING: NonNullable<MochiProps["styling"]> = {
+  shadow: true,
+  align: "center",
+};
+
+function ChatMark({ size = 54 }: { size?: number }) {
+  const { mascotChristmasHat } = useKpSiteFeatures();
+  const stage = Math.round(size * 1.45);
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
-      <path d="M4 4.5h16a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H9.2L4 20.8V5.5a1 1 0 0 1 1-1z" />
-    </svg>
+    <span
+      aria-hidden="true"
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: size,
+        height: size,
+        overflow: "visible",
+        pointerEvents: "none",
+      }}
+    >
+      <span
+        style={{
+          position: "absolute",
+          width: stage,
+          height: stage,
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -52%)",
+          pointerEvents: "none",
+        }}
+      >
+        <Mochi
+          shape="cube"
+          eyes="capsule"
+          fill="#F3F1ED"
+          material="satin"
+          mood="auto"
+          showControls={false}
+          motion={MOCHI_MOTION}
+          styling={MOCHI_STYLING}
+          outfit={mascotChristmasHat ? MOCHI_OUTFIT_CHRISTMAS : MOCHI_OUTFIT_DEFAULT}
+        />
+      </span>
+    </span>
   );
 }
 
@@ -143,7 +246,7 @@ export function GraceChat() {
         <section className="kp-grace__panel" aria-label="Chat with Grace">
           <header className="kp-grace__head">
             <span className="kp-grace__mark">
-              <ChatMark />
+              <ChatMark size={30} />
             </span>
             <div>
               <strong>Grace</strong>
@@ -210,7 +313,7 @@ export function GraceChat() {
           aria-label="Open chat with Grace"
           onClick={() => setOpen(true)}
         >
-          <ChatMark />
+          <ChatMark size={54} />
         </button>
       )}
     </div>

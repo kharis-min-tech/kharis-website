@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { FloatingThemeToggle } from "@/components/FloatingThemeToggle";
 import { ScrollRestoration } from "@/components/ScrollRestoration";
 import { SiteChat } from "@/components/SiteChat";
+import { SiteFeaturesProvider } from "@/components/SiteFeaturesProvider";
+import { SiteSpotlight } from "@/components/spotlight/SiteSpotlight";
 import { SmoothNavigation } from "@/components/SmoothNavigation";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteIntro } from "@/components/SiteIntro";
+import { fetchSiteContents } from "@/lib/site-contents";
 import { SITE_INTRO_BOOTSTRAP } from "@/lib/site-intro";
+import { DEFAULT_FASTING_SETTINGS, DEFAULT_SEASONAL_FEATURES } from "../../../../shared/fasting";
 import "./globals.css";
 import "./motion.css";
 import "./mobile.css";
@@ -43,11 +48,21 @@ export const viewport = {
 /** Public pages can be a minute old. Repeat visits skip a fresh database round trip. */
 export const revalidate = 60;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let fastingEnabled = DEFAULT_FASTING_SETTINGS.isEnabled;
+  let mascotChristmasHat = DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
+  try {
+    const contents = await fetchSiteContents("kharis");
+    if (contents.fasting) fastingEnabled = contents.fasting.isEnabled;
+    if (contents.seasonal) mascotChristmasHat = contents.seasonal.mascotChristmasHat;
+  } catch {
+    // Keep defaults when remote Content Studio API is unavailable.
+  }
+
   return (
     <html
       lang="en"
@@ -72,14 +87,19 @@ export default function RootLayout({
       </head>
       <body className={`${sans.className} antialiased`}>
         <ThemeProvider>
-          <ScrollRestoration />
-          <SmoothNavigation />
-          <SiteIntro />
-          <div id="site-content">
-            {children}
-            <FloatingThemeToggle />
-            <SiteChat />
-          </div>
+          <SiteFeaturesProvider features={{ fastingEnabled, mascotChristmasHat }}>
+            <ScrollRestoration />
+            <SmoothNavigation />
+            <SiteIntro />
+            <div id="site-content">
+              {children}
+              <FloatingThemeToggle />
+              <Suspense fallback={null}>
+                <SiteSpotlight />
+              </Suspense>
+              <SiteChat />
+            </div>
+          </SiteFeaturesProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Icon } from "@/components/Icon";
+import { useSiteFeatures } from "@/components/SiteFeaturesProvider";
 import { KP2_URL } from "@/lib/kp2";
 import { getSiteTheme, subscribeSiteTheme } from "@/lib/theme";
 import { getHeaderOverlay, subscribeHeaderOverlay } from "@/lib/header-overlay";
@@ -21,6 +22,13 @@ const links: NavLink[] = [
   { label: "About", href: "/about" },
   { label: "KP2", href: KP2_URL },
   { label: "Messages", href: "/messages" },
+  {
+    label: "Fasting",
+    children: [
+      { label: "Fasting Schedule", href: "/fasting/schedule" },
+      { label: "Fasting Guide", href: "/fasting/guide" },
+    ],
+  },
   { label: "Life", href: "/life" },
   { label: "Give", href: "/give" },
   { label: "Contact", href: "/contact" },
@@ -32,12 +40,14 @@ type Props = {
 
 export function SiteHeader({ tone = "auto" }: Props) {
   const pathname = usePathname();
+  const { fastingEnabled } = useSiteFeatures();
+  const visibleLinks = fastingEnabled ? links : links.filter((link) => link.label !== "Fasting");
   const siteTheme = useSyncExternalStore(subscribeSiteTheme, getSiteTheme, () => "light" as const);
   const siteDark = siteTheme === "dark";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const aboutRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const forceDark = siteDark || tone === "dark";
   const forceLight =
     !siteDark &&
@@ -54,18 +64,18 @@ export function SiteHeader({ tone = "auto" }: Props) {
   }, []);
 
   useEffect(() => {
-    setAboutOpen(false);
+    setOpenMenu(null);
     setOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!aboutOpen) return;
+    if (!openMenu) return;
     const onDoc = (e: MouseEvent) => {
-      if (!aboutRef.current?.contains(e.target as Node)) setAboutOpen(false);
+      if (!dropdownRef.current?.contains(e.target as Node)) setOpenMenu(null);
     };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
-  }, [aboutOpen]);
+  }, [openMenu]);
 
   /* Sections underneath can request a clear or dark header with light text (see header-overlay). */
   const overlayMode = useSyncExternalStore(subscribeHeaderOverlay, getHeaderOverlay, () => null);
@@ -91,9 +101,6 @@ export function SiteHeader({ tone = "auto" }: Props) {
           : "text-fg-soft hover:text-purple"
     }`;
 
-  const aboutActive =
-    pathname === "/about" || pathname.startsWith("/about/") || pathname === "/governance";
-
   return (
     <header
       data-site-header
@@ -112,43 +119,56 @@ export function SiteHeader({ tone = "auto" }: Props) {
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             if (link.children) {
+              const isOpen = openMenu === link.label;
+              const childActive = link.children.some(
+                (child) => pathname === child.href || pathname.startsWith(`${child.href}/`),
+              );
               return (
                 <div
                   key={link.label}
                   className="relative flex items-center"
-                  ref={aboutRef}
-                  onMouseEnter={() => setAboutOpen(true)}
-                  onMouseLeave={() => setAboutOpen(false)}
+                  ref={isOpen ? dropdownRef : undefined}
+                  onMouseEnter={() => setOpenMenu(link.label)}
+                  onMouseLeave={() =>
+                    setOpenMenu((current) => (current === link.label ? null : current))
+                  }
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                      setAboutOpen(false);
+                      setOpenMenu((current) => (current === link.label ? null : current));
                     }
                   }}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") {
-                      setAboutOpen(false);
-                      aboutRef.current?.querySelector("button")?.focus();
+                      setOpenMenu(null);
+                      event.currentTarget.querySelector("button")?.focus();
                     }
                   }}
                 >
                   <button
                     type="button"
-                    className={`${linkTone(aboutActive)} gap-1`}
-                    aria-expanded={aboutOpen}
+                    className={`${linkTone(childActive)} gap-1`}
+                    aria-expanded={isOpen}
                     aria-haspopup="true"
                     onClick={(event) => {
                       // Pointer entry already opens the menu, so its click should keep it open.
-                      setAboutOpen((value) => (event.detail === 0 ? !value : true));
+                      setOpenMenu((current) =>
+                        event.detail === 0
+                          ? current === link.label
+                            ? null
+                            : link.label
+                          : link.label,
+                      );
                     }}
                     onKeyDown={(event) => {
                       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
                       event.preventDefault();
-                      setAboutOpen(true);
+                      setOpenMenu(link.label);
                       const last = event.key === "ArrowUp";
+                      const container = event.currentTarget.parentElement;
                       window.requestAnimationFrame(() => {
-                        const items = aboutRef.current?.querySelectorAll("a");
+                        const items = container?.querySelectorAll("a");
                         items?.[last ? items.length - 1 : 0]?.focus();
                       });
                     }}
@@ -158,7 +178,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
                       ▾
                     </span>
                   </button>
-                  {aboutOpen && (
+                  {isOpen && (
                     <div
                       className={`absolute left-1/2 top-full z-50 min-w-[13.5rem] -translate-x-1/2 pt-3`}
                     >
@@ -182,7 +202,7 @@ export function SiteHeader({ tone = "auto" }: Props) {
                                     ? "bg-[var(--bg-purple)] text-purple"
                                     : "text-fg-soft hover:bg-[var(--bg-purple)] hover:text-purple"
                               }`}
-                              onClick={() => setAboutOpen(false)}
+                              onClick={() => setOpenMenu(null)}
                             >
                               {child.label}
                             </Link>

@@ -4979,15 +4979,16 @@ html[data-theme="dark"] .testimony-card__read {
   right: max(1.15rem, env(safe-area-inset-right, 0px));
   bottom: max(1.15rem, env(safe-area-inset-bottom, 0px));
   z-index: 45;
-  width: 3rem;
-  height: 3rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
   border: 0;
   border-radius: 0;
   display: grid;
   place-items: center;
   color: #fff;
-  background: #630ed4;
-  box-shadow: 0 12px 30px rgba(99, 14, 212, 0.35);
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
   transition:
     transform 200ms ease,
@@ -4997,6 +4998,16 @@ html[data-theme="dark"] .testimony-card__read {
 
 .life-chat__fab:hover {
   transform: scale(1.06);
+}
+
+.life-chat__fab.is-open {
+  width: 3rem;
+  height: 3rem;
+  background: #630ed4;
+  box-shadow: 0 12px 30px rgba(99, 14, 212, 0.35);
+}
+
+.life-chat__fab.is-open:hover {
   box-shadow: 0 16px 36px rgba(99, 14, 212, 0.42);
 }
 

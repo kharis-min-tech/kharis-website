@@ -110,7 +110,19 @@ export function ImageDrop({
         }}
       >
         {localPreview || value ? (
-          <img src={localPreview || value} alt="" className="max-h-36 rounded-md object-cover" />
+          <img
+            src={localPreview || value}
+            alt=""
+            onError={(event) => {
+              if (
+                process.env.NODE_ENV === "development" &&
+                event.currentTarget.src.startsWith("https://images.kharis.org/site-media/")
+              ) {
+                event.currentTarget.src = `/api/media/${event.currentTarget.src.slice("https://images.kharis.org/".length)}`;
+              }
+            }}
+            className="max-h-36 rounded-md object-cover"
+          />
         ) : (
           <ImagePlus className="h-5 w-5" />
         )}
@@ -447,11 +459,13 @@ export function VideoDrop({
 export function PdfDrop({
   label,
   value,
+  folder = "documents",
   subfolder,
   onChange,
 }: {
   label?: string;
   value: string;
+  folder?: string;
   subfolder?: string | null;
   onChange: (url: string, key?: string) => void | Promise<void>;
 }) {
@@ -461,7 +475,7 @@ export function PdfDrop({
     if (!file) return;
     setUploading(true);
     try {
-      const uploaded = await uploadDocument(file, "documents", undefined, subfolder);
+      const uploaded = await uploadDocument(file, folder, undefined, subfolder);
       if (value) await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("PDF uploaded");

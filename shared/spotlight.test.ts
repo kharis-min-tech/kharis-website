@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import {
+  SPOTLIGHT_PRESETS,
+  classifyRedirectUrl,
+  cleanSpotlightCampaign,
+  detectVideoSource,
+  formatLocalDateKey,
+  isSpotlightActive,
+  isSpotlightDateActive,
+  parseDateKey,
+  parseSpotlightCampaign,
+  spotlightDismissKey,
+} from "./spotlight";
+
+describe("parseDateKey and formatLocalDateKey", () => {
+  it("validates real YYYY-MM-DD and ISO date prefixes", () => {
+    expect(parseDateKey("2026-12-06")).toBe("2026-12-06");
+    expect(parseDateKey("2026-12-31T23:59:00Z")).toBe("2026-12-31");
+    expect(parseDateKey("2026-02-30")).toBeNull();
+    expect(parseDateKey("not-a-date")).toBeNull();
+  });
+
+  it("formats local dates cleanly", () => {
+    expect(formatLocalDateKey(new Date(2026, 11, 6, 18, 0))).toBe("2026-12-06");
+  });
+});
+
+describe("isSpotlightDateActive and isSpotlightActive", () => {
+  const base = {
+    ...SPOTLIGHT_PRESETS.christmas,
+    startDate: "2026-12-01",
+    endDate: "2026-12-26",
+  };
+
+  it("includes both startDate and endDate boundaries", () => {
+    expect(isSpotlightDateActive(base, new Date(2026, 10, 30, 23, 59))).toBe(false);
+    expect(isSpotlightDateActive(base, new Date(2026, 11, 1, 0, 0))).toBe(true);
+    expect(isSpotlightDateActive(base, new Date(2026, 11, 26, 23, 59))).toBe(true);
+    expect(isSpotlightDateActive(base, new Date(2026, 11, 27, 0, 0))).toBe(false);
+  });
+
+  it("returns false for reversed or invalid dates", () => {
+    expect(
+      isSpotlightDateActive(
+        { startDate: "2026-12-26", endDate: "2026-12-01" },
+        new Date(2026, 11, 10),
+      ),
+    ).toBe(false);
+    expect(
+      isSpotlightDateActive({ startDate: "", endDate: "2026-12-26" }, new Date(2026, 11, 10)),
+    ).toBe(false);
+  });
+
+  it("checks isEnabled as well as dates and title", () => {
+    const now = new Date(2026, 11, 10);
+    expect(isSpotlightActive({ ...base, isEnabled: true }, now)).toBe(true);
+    expect(isSpotlightActive({ ...base, isEnabled: false }, now)).toBe(false);
+    expect(isSpotlightActive({ ...base, title: "   " }, now)).toBe(false);
+    expect(isSpotlightActive(null, now)).toBe(false);
+  });
+});
+
+describe("parseSpotlightCampaign and cleanSpotlightCampaign", () => {
+  it("parses valid config objects and falls back safely", () => {
+    const parsed = parseSpotlightCampaign({
+      id: "  carol-2026 ",
+      isEnabled: true,
+      theme: "christmas",
+      mediaType: "video",
+      mediaUrl: " https://images.kharis.org/carol.mp4 ",
+      pillLabel: " Carol Service ",
+      dateBadge: " 20 Dec ",
+      title: " Christmas Carols ",
+      subtitle: " Join us ",
+      ctaText: " Visit ",
+      redirectUrl: " /locations ",
+      startDate: "2026-12-01",
+      endDate: "2026-12-26",
+      eyebrow: " Christmas Edition ",
+      body: " Warm welcome ",
+      details: [{ label: "Date", value: "20 Dec" }],
+      highlights: [{ time: "6:00 PM", title: "Carols", detail: "Live choir" }],
+      closingNote: " See you there ",
+    });
+
+    expect(parsed).toEqual({
+      id: "carol-2026",
+      isEnabled: true,
+      theme: "christmas",
+      mediaType: "video",
+      mediaUrl: "https://images.kharis.org/carol.mp4",
+      pillLabel: "Carol Service",
+      dateBadge: "20 Dec",
+      title: "Christmas Carols",
+      subtitle: "Join us",
+      ctaText: "Visit",
+      redirectUrl: "/locations",
+      startDate: "2026-12-01",
+      endDate: "2026-12-26",
+      eyebrow: "Christmas Edition",
+      body: "Warm welcome",
+      details: [{ label: "Date", value: "20 Dec" }],
+      highlights: [{ time: "6:00 PM", title: "Carols", detail: "Live choir" }],
+      closingNote: "See you there",
+    });
+  });
+
+  it("returns null when missing or empty", () => {
+    expect(parseSpotlightCampaign(null)).toBeNull();
+    expect(parseSpotlightCampaign({})).toBeNull();
+  });
+
+  it("derives an id slug from title when id is empty", () => {
+    const cleaned = cleanSpotlightCampaign({
+      ...SPOTLIGHT_PRESETS.announcement,
+      id: "   ",
+      title: "Grace & Glory 2026!",
+    });
+    expect(cleaned.id).toBe("grace-glory-2026");
+  });
+
+  it("scopes sessionStorage dismiss key by campaign id", () => {
+    expect(spotlightDismissKey("nye-2026")).toBe("kharis:spotlight:dismissed:nye-2026");
+  });
+});
+
+describe("classifyRedirectUrl", () => {
+  it("handles internal routes, safe external URLs, and blocks unsafe schemes", () => {
+    expect(classifyRedirectUrl("/events/christmas-carol-service")).toEqual({
+      kind: "internal",
+      href: "/events/christmas-carol-service",
+    });
+    expect(classifyRedirectUrl("https://kharis.org/give")).toEqual({
+      kind: "external",
+      href: "https://kharis.org/give",
+    });
+    expect(classifyRedirectUrl("//evil.example")).toEqual({ kind: "none", href: "" });
+    expect(classifyRedirectUrl("javascript:alert(1)")).toEqual({ kind: "none", href: "" });
+    expect(classifyRedirectUrl("")).toEqual({ kind: "none", href: "" });
+  });
+});
+
+describe("detectVideoSource", () => {
+  it("recognizes YouTube, Vimeo, direct video URLs, and empty values", () => {
+    expect(detectVideoSource("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toEqual({
+      kind: "youtube",
+      src: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      embedUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1",
+    });
+    expect(detectVideoSource("https://youtu.be/dQw4w9WgXcQ")).toEqual({
+      kind: "youtube",
+      src: "https://youtu.be/dQw4w9WgXcQ",
+      embedUrl: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1",
+    });
+    expect(detectVideoSource("https://vimeo.com/123456789")).toEqual({
+      kind: "vimeo",
+      src: "https://vimeo.com/123456789",
+      embedUrl: "https://player.vimeo.com/video/123456789?dnt=1",
+    });
+    expect(detectVideoSource("https://images.kharis.org/videos/crossover.mp4")).toEqual({
+      kind: "direct",
+      src: "https://images.kharis.org/videos/crossover.mp4",
+    });
+    expect(detectVideoSource("javascript:alert(1)")).toEqual({ kind: "none", src: "" });
+    expect(detectVideoSource("")).toEqual({ kind: "none", src: "" });
+  });
+});
