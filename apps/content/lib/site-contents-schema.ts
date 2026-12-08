@@ -74,9 +74,13 @@ export type PageDef = {
  * Every photograph on /life already lives in shared/life-activities.ts, so
  * nothing here restates a URL: the schema reads the list for identity and
  * site-contents-defaults.ts reads it again for the built-in media. Hidden
- * and seasonal activities are included on purpose - their slots are how you
- * prepare media before switching one on, and because the slots are keyed,
- * switching one on does not shift anybody else\'s pictures.
+ * and seasonal activities are included on purpose, and because the slots are
+ * keyed, one going live does not shift anybody else\'s pictures.
+ *
+ * For a hidden activity the slot is not just preparation: filling its tunnel
+ * slot is what switches it on. `hidden` means the words are ready and the
+ * photography is not, so the photograph arriving answers it. A season is a
+ * decision about the calendar and still only SEASONS can turn one of those on.
  */
 /**
  * One slot per serving department, keyed on slug.
@@ -126,19 +130,24 @@ const DEPARTMENTS_SECTION: SectionDef = {
 const TUNNEL_SECTION: SectionDef = {
   id: "tunnel",
   label: "Life tunnel",
-  hint: "The photograph on each activity's tunnel wall. One slot per activity.",
+  hint:
+    "The photograph on each activity's tunnel wall. One slot per activity. " +
+    "An activity marked \u201cnot on the site yet\u201d has its words written and is " +
+    "waiting on a photograph: add one here and it appears on Life straight away.",
   kind: "fixedList",
   allowVideo: true,
   items: LIFE_ACTIVITIES.map((activity) => ({
     key: activity.slug,
-    label: activity.hidden ? `${activity.title} (hidden)` : activity.title,
+    label: activity.hidden ? `${activity.title} (not on the site yet)` : activity.title,
   })),
 };
 
 const ACTIVITY_GALLERY_SECTIONS: SectionDef[] = LIFE_ACTIVITIES.map((activity) => ({
   id: `gallery:${activity.slug}`,
   label: `Gallery: ${activity.title}`,
-  hint: `Extra photographs in the ${activity.title} panel.`,
+  hint: activity.hidden
+    ? `Extra photographs in the ${activity.title} panel. These alone do not put ${activity.title} on the site: its Life tunnel photograph is what does that.`
+    : `Extra photographs in the ${activity.title} panel.`,
   kind: "orderedList",
   minItems: 0,
   maxItems: 60,

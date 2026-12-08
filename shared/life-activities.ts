@@ -24,6 +24,14 @@
  * `hidden: true` instead. The copy stays here so it is one flag away from
  * coming back, rather than being rewritten from scratch later.
  *
+ * That flag lifts itself. `hidden` means "the words are written, the
+ * photography is not", so an editor adding the activity's tunnel photograph in
+ * Content Studio is the photography arriving, and the activity goes live
+ * without anybody editing this file or shipping a deploy. The main site does
+ * that in lib/life-activity-media.ts; `isLifeActivityLive` below is the rule.
+ * A season is the opposite kind of switch - an editorial decision about the
+ * time of year - so no amount of uploading turns one on.
+ *
  * MEDIA
  * -----
  * `image` is the photograph on the tunnel wall and at the top of the detail
@@ -1037,10 +1045,33 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
 ];
 
 /** The activities currently in season, in the order they are listed above. */
+/**
+ * Whether an activity belongs on the site right now.
+ *
+ * Two gates, and they are not the same kind of thing. `hidden` is about
+ * readiness and can be answered by an editor supplying a photograph, so
+ * callers that know about Studio media clear the flag before asking. `season`
+ * is about the calendar and only SEASONS answers it.
+ */
+export function isLifeActivityLive(
+  activity: LifeActivity,
+  seasons: Record<LifeSeason, boolean> = SEASONS,
+): boolean {
+  return !activity.hidden && (!activity.season || seasons[activity.season]);
+}
+
+/**
+ * The activities that are live according to this file alone.
+ *
+ * A caller with Content Studio's media to hand should use the site's
+ * `liveLifeActivities(contents)` instead: this one cannot see a photograph an
+ * editor has added, so it leaves a `hidden` activity out even once the thing
+ * it was waiting for has arrived.
+ */
 export function activeLifeActivities(
   seasons: Record<LifeSeason, boolean> = SEASONS,
 ): LifeActivity[] {
-  return LIFE_ACTIVITIES.filter((a) => !a.hidden && (!a.season || seasons[a.season]));
+  return LIFE_ACTIVITIES.filter((a) => isLifeActivityLive(a, seasons));
 }
 
 export function lifeActivityBySlug(slug: string): LifeActivity | undefined {
