@@ -1,4 +1,5 @@
 import { describeReadingReference } from "@/lib/bible-reference";
+import { updateIfUnchanged } from "@/lib/row-version";
 import { studioData, type StudioResource, type Where } from "@/lib/studio-data";
 import type {
   ContactMessage,
@@ -17,6 +18,28 @@ import type {
 import type { WorkspaceId } from "@/lib/workspaces";
 import { visitorPayload, type VisitorDraft } from "@/lib/visitors";
 
+/**
+ * Saves one row of a studio list, refusing to overwrite someone else's work.
+ *
+ * `version` is the `updated_at` that came back with the row the editor was
+ * filled from. When it is there, the write is conditional on it and a row that
+ * has moved on is refused; see lib/row-version.ts. When it is not, this falls
+ * back to the plain write it always did, so the studio still works against a
+ * database where 013_row_versions.sql has not been applied yet.
+ */
+async function saveRow(
+  resource: StudioResource,
+  what: string,
+  row: { id?: string; version?: string | null },
+  fields: Record<string, unknown>,
+) {
+  if (row.id && row.version) {
+    await updateIfUnchanged(resource, row.id, row.version, fields, what);
+    return;
+  }
+  await studioData.upsert(resource, row.id ? { ...fields, id: row.id } : fields);
+}
+
 const EVENT_SITES = new Set<EventSite>(["kharis", "kp2", "app", "general"]);
 
 function asSites(value: string[]): EventSite[] {
@@ -34,6 +57,8 @@ export async function listEvents(workspace: WorkspaceId) {
 
 export type EventInput = {
   id?: string;
+  /** The row's `updated_at` when the editor opened it. */
+  version?: string | null;
   title: string;
   description: string;
   location: string;
@@ -71,9 +96,8 @@ export async function saveEvent(input: EventInput) {
     is_featured: input.featured,
     image_url: input.imageUrl.trim() || null,
     workspace: input.workspace,
-    ...(input.id ? { id: input.id } : {}),
   };
-  await studioData.upsert("events", payload);
+  await saveRow("events", "event", input, payload);
 }
 
 export async function deleteEvent(id: string) {
@@ -84,7 +108,9 @@ export async function listNews(workspace: WorkspaceId) {
   return studioData.list<NewsRow>("news", { where: { workspace }, order: "-created_at" });
 }
 
-export async function saveNews(row: Omit<NewsRow, "id"> & { id?: string }) {
+export async function saveNews(
+  row: Omit<NewsRow, "id"> & { id?: string; version?: string | null },
+) {
   if (!row.title.trim()) throw new Error("An announcement needs a title.");
   const payload = {
     workspace: row.workspace,
@@ -92,9 +118,8 @@ export async function saveNews(row: Omit<NewsRow, "id"> & { id?: string }) {
     body: row.body?.trim() || null,
     image: row.image?.trim() || null,
     published: Boolean(row.published),
-    ...(row.id ? { id: row.id } : {}),
   };
-  await studioData.upsert("news", payload);
+  await saveRow("news", "announcement", row, payload);
 }
 
 export async function deleteNews(id: string) {
@@ -109,7 +134,9 @@ export async function listTestimonies(workspace: WorkspaceId) {
   });
 }
 
-export async function saveTestimony(row: Omit<TestimonyRow, "id"> & { id?: string }) {
+export async function saveTestimony(
+  row: Omit<TestimonyRow, "id"> & { id?: string; version?: string | null },
+) {
   if (!row.name.trim()) throw new Error("A testimony needs a name.");
   const payload = {
     name: row.name.trim(),
@@ -123,9 +150,8 @@ export async function saveTestimony(row: Omit<TestimonyRow, "id"> & { id?: strin
     is_featured: Boolean(row.is_featured),
     is_featured_giving: Boolean(row.is_featured_giving),
     is_published: Boolean(row.is_published),
-    ...(row.id ? { id: row.id } : {}),
   };
-  await studioData.upsert("testimonies", payload);
+  await saveRow("testimonies", "testimony", row, payload);
 }
 
 export async function deleteTestimony(id: string) {
@@ -136,8 +162,8 @@ export async function listVisitors() {
   return studioData.list<VisitorRow>("visitors", { order: "-created_at" });
 }
 
-export async function saveVisitor(draft: VisitorDraft, id?: string) {
-  await studioData.upsert("visitors", visitorPayload(draft, id));
+export async function saveVisitor(draft: VisitorDraft, id?: string, version?: string | null) {
+  await saveRow("visitors", "visitor", { id, version }, visitorPayload(draft));
 }
 
 export async function deleteVisitor(id: string) {
@@ -151,7 +177,25 @@ export async function listDaily(workspace: WorkspaceId, kind: DailyKind) {
   });
 }
 
-export async function saveDaily(row: Omit<DailyEntryRow, "id"> & { id?: string }) {
+/**
+ * Postgres refusing a second entry on a day that already has one.
+ *
+ * 012_daily_entries_one_per_day.sql added the index. The studio treats the
+ * clash as something to tell the person about rather than something to work
+ * around, so this only has to recognise it.
+ */
+export function isDuplicateDayError(message: string) {
+  return /daily_entries_one_per_day|duplicate key value/i.test(message);
+}
+
+export function duplicateDayMessage(kind: DailyKind) {
+  const what = kind === "reading" ? "reading" : "prayer";
+  return `There is already a ${what} on that date. Open that day to change it.`;
+}
+
+export async function saveDaily(
+  row: Omit<DailyEntryRow, "id"> & { id?: string; version?: string | null },
+) {
   if (!row.title?.trim()) throw new Error("Add a title.");
   if (row.kind === "reading" && row.reference?.trim()) {
     const check = describeReadingReference(row.reference);
@@ -164,9 +208,14 @@ export async function saveDaily(row: Omit<DailyEntryRow, "id"> & { id?: string }
     title: row.title.trim(),
     body: row.body?.trim() || null,
     reference: row.reference?.trim() || null,
-    ...(row.id ? { id: row.id } : {}),
   };
-  await studioData.upsert("daily_entries", payload);
+  try {
+    await saveRow("daily_entries", "entry", row, payload);
+  } catch (caught) {
+    const message = caught instanceof Error ? caught.message : "";
+    if (isDuplicateDayError(message)) throw new Error(duplicateDayMessage(row.kind ?? "reading"));
+    throw caught;
+  }
 }
 
 export async function deleteDaily(id: string) {
@@ -179,6 +228,7 @@ export async function listDailyMessages() {
 
 export async function saveDailyMessage(row: {
   id?: string;
+  version?: string | null;
   date: string;
   sermonId: string;
   sermonTitle?: string;
@@ -194,10 +244,19 @@ export async function saveDailyMessage(row: {
     sermon_id: row.sermonId,
     sermon_title: row.sermonTitle?.trim() || null,
     note: row.note.trim() || null,
-    ...(row.id ? { id: row.id } : {}),
   };
-  if (row.id) await studioData.update("daily_messages", row.id, payload);
-  else await studioData.upsert("daily_messages", payload, { onConflict: "date" });
+  if (row.id && row.version) {
+    await updateIfUnchanged("daily_messages", row.id, row.version, payload, "daily message");
+    return;
+  }
+  // An update rather than an upsert: a date already taken by a *different* row
+  // would make the upsert collide on the one-per-date constraint.
+  if (row.id) {
+    await studioData.update("daily_messages", row.id, payload);
+    return;
+  }
+  // One message per date, so a new one lands on the day's existing row.
+  await studioData.upsert("daily_messages", payload, { onConflict: "date" });
 }
 
 export async function deleteDailyMessage(id: string) {

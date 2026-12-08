@@ -10,12 +10,12 @@ A workspace is where content belongs. Open one from the **Workspaces** list in t
 | -------------- | ------------------------------------------------------------------------------- |
 | General        | Branches, Department Videos, Documents, Testimonies, Visitors, Messages, Users  |
 | Mobile App     | Events, Announcements, Daily Reading, Daily Message, Daily Prayers, Plans, Live |
-| Kharis Website | Branches, Events, Testimonies, Announcements, Messages                          |
-| KP2 Website    | Branches, Events, Testimonies, Announcements, Messages                          |
+| Kharis Website | Site contents, Branches, Events, Testimonies, Announcements, Messages           |
+| KP2 Website    | Site contents, Branches, Events, Testimonies, Announcements, Messages           |
 
 ## The workspace page
 
-Each workspace has a home page with a card per section. Cards show how many items that section holds in this workspace, and a one-line description of what it's for. Click **Open** to go in.
+Each workspace has a home page with a card per section. Most cards show how many items that section holds in this workspace, and all of them carry a one-line description of what the section is for. Click **Open** to go in. **Site contents** shows no number, because it is a fixed set of pages rather than a list you add to.
 
 ## Which sections are shared
 
@@ -23,6 +23,7 @@ Some sections show the same list in every workspace. Others show each workspace 
 
 | Section           | Behaviour                                                    |
 | ----------------- | ------------------------------------------------------------ |
+| Site contents     | Each website's own pages, under Kharis and KP2 only          |
 | Branches          | One list of branches, wherever you open it                   |
 | Department Videos | One set of 24 videos, under General only                     |
 | Documents         | Governance and fasting PDFs, under General only              |
@@ -42,6 +43,16 @@ The workspace you're in is part of the address, as `?workspace=kharis` for examp
 
 When you're inside a workspace, **Messages** in the sidebar shows a count of new messages for that workspace. It clears as messages are marked read or archived.
 
-## Branch admins
+## What each role sees here
 
-Branch admins see each workspace with only the sections they can use: Branches, Events, Messages, and Visitors. **Mobile App** shows only Events. See [Roles & Permissions](/getting-started/roles-permissions#branch-admin).
+A workspace shrinks to the sections your role can use, and a workspace with nothing left in it is hidden altogether.
+
+| Role            | Sections they see in a workspace they can open                               |
+| --------------- | ---------------------------------------------------------------------------- |
+| Super admin     | All of them, in all four workspaces                                          |
+| Workspace admin | Site contents, Branches, Events, Announcements, Daily Reading, Daily Message |
+| Branch admin    | Branches and Events, for their own branches                                  |
+
+**General** is only ever shown to super admins. It holds the shared content and the studio accounts.
+
+You also only see the websites you actually touch. Someone who looks after a Kharis branch isn't shown the KP2 website, because every list in it would be empty. See [Roles & Permissions](/getting-started/roles-permissions).

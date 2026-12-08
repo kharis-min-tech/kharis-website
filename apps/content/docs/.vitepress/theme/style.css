@@ -1,56 +1,66 @@
 /* Content Studio docs theme. */
 
 :root {
-  --studio-purple: #6d28d9;
-  --studio-purple-deep: #451ebb;
-  --studio-gold: #d97706;
+  --studio-purple: #630ed4;
+  --studio-purple-deep: #4a0ba0;
+  --studio-gold: #886910;
 }
 
+/* Kharis Design System, the same values the studio itself uses: one purple,
+   one yellow, Plus Jakarta Sans. The docs had their own purple (#6d28d9),
+   their own gold (#d97706) and Inter, so reading them felt like a different
+   product from the thing they describe. */
 :root {
-  --vp-c-brand-1: #6d28d9;
-  --vp-c-brand-2: #451ebb;
-  --vp-c-brand-3: #5d3fd3;
-  --vp-c-brand-soft: rgba(109, 40, 217, 0.12);
+  --vp-c-brand-1: #630ed4;
+  --vp-c-brand-2: #4a0ba0;
+  --vp-c-brand-3: #a97ae7;
+  --vp-c-brand-soft: rgba(99, 14, 212, 0.1);
   --vp-c-bg: #ffffff;
-  --vp-c-bg-soft: #f9f9f9;
-  --vp-c-bg-mute: #f3f0ff;
-  --vp-c-text-1: #1a1c1c;
-  --vp-c-text-2: #4b5563;
-  --vp-c-text-3: #6b7280;
-  --vp-c-border: #e5e1f0;
-  --vp-c-divider: #ede9fe;
-  --vp-c-tip-1: #6d28d9;
-  --vp-c-tip-2: #451ebb;
-  --vp-c-tip-soft: rgba(109, 40, 217, 0.08);
-  --vp-c-warning-1: #d97706;
-  --vp-c-warning-2: #b45309;
-  --vp-c-warning-soft: rgba(217, 119, 6, 0.08);
-  --vp-c-danger-1: #e11d48;
-  --vp-c-danger-2: #be123c;
-  --vp-c-danger-soft: rgba(225, 29, 72, 0.08);
+  --vp-c-bg-alt: #f5f5f3;
+  --vp-c-bg-soft: #f5f5f3;
+  --vp-c-bg-mute: #ededeb;
+  --vp-c-text-1: #111113;
+  --vp-c-text-2: #5f5f67;
+  --vp-c-text-3: #8c8c95;
+  --vp-c-border: rgba(17, 17, 19, 0.09);
+  --vp-c-divider: rgba(17, 17, 19, 0.07);
+  --vp-c-tip-1: #630ed4;
+  --vp-c-tip-2: #4a0ba0;
+  --vp-c-tip-soft: rgba(99, 14, 212, 0.08);
+  /* Yellow is unreadable as text on white, so warnings take the design
+     system's yellow-text tone and keep the yellow itself as the fill. */
+  --vp-c-warning-1: #886910;
+  --vp-c-warning-2: #6b5208;
+  --vp-c-warning-soft: rgba(247, 190, 29, 0.16);
+  --vp-c-danger-1: #b4231a;
+  --vp-c-danger-2: #8f1b14;
+  --vp-c-danger-soft: rgba(180, 35, 26, 0.08);
   --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vp-font-family-base:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --vp-font-family-mono: "JetBrains Mono", "Fira Code", monospace;
 }
 
 .dark {
-  --vp-c-brand-1: #a78bfa;
-  --vp-c-brand-2: #8b5cf6;
-  --vp-c-brand-3: #7c3aed;
-  --vp-c-brand-soft: rgba(167, 139, 250, 0.1);
-  --vp-c-bg: #0a0a0a;
+  --vp-c-brand-1: #a97ae7;
+  --vp-c-brand-2: #630ed4;
+  --vp-c-brand-3: #a97ae7;
+  --vp-c-brand-soft: rgba(169, 122, 231, 0.12);
+  --vp-c-bg: #0c0c0e;
   --vp-c-bg-alt: #161618;
-  --vp-c-bg-soft: #111111;
-  --vp-c-bg-mute: #1a1a1a;
-  --vp-c-text-1: #f0f0f0;
-  --vp-c-text-2: #a0a0a0;
-  --vp-c-text-3: #606060;
-  --vp-c-border: #222222;
-  --vp-c-divider: #1e1e1e;
-  --vp-c-tip-1: #a78bfa;
-  --vp-c-tip-soft: rgba(167, 139, 250, 0.1);
-  --vp-c-warning-1: #f8b537;
-  --vp-c-warning-soft: rgba(248, 181, 55, 0.1);
+  --vp-c-bg-soft: #161618;
+  --vp-c-bg-mute: #232326;
+  --vp-c-text-1: #f4f4f5;
+  --vp-c-text-2: #a3a3ab;
+  --vp-c-text-3: #71717a;
+  --vp-c-border: rgba(255, 255, 255, 0.09);
+  --vp-c-divider: rgba(255, 255, 255, 0.07);
+  --vp-c-tip-1: #a97ae7;
+  --vp-c-tip-soft: rgba(169, 122, 231, 0.12);
+  --vp-c-warning-1: #f7be1d;
+  --vp-c-warning-soft: rgba(247, 190, 29, 0.12);
+  --vp-c-danger-1: #f58b82;
+  --vp-c-danger-soft: rgba(245, 139, 130, 0.1);
   color-scheme: dark;
 }
 
@@ -97,14 +107,14 @@
   border: 1px solid var(--vp-c-border) !important;
   border-radius: 10px !important;
   box-shadow:
-    rgba(109, 40, 217, 0.12) 0 8px 32px,
+    rgba(99, 14, 212, 0.12) 0 8px 32px,
     rgba(0, 0, 0, 0.08) 0 2px 8px !important;
   background: var(--vp-c-bg) !important;
 }
 .dark .VPFlyout .menu {
   box-shadow:
     rgba(0, 0, 0, 0.4) 0 8px 32px,
-    rgba(109, 40, 217, 0.15) 0 2px 8px !important;
+    rgba(99, 14, 212, 0.15) 0 2px 8px !important;
 }
 .VPFlyout .VPMenuLink a {
   border-radius: 6px;
@@ -268,15 +278,15 @@
   margin: 1.25rem 0;
 }
 .vp-doc .custom-block.tip {
-  border-color: rgba(109, 40, 217, 0.25);
+  border-color: rgba(99, 14, 212, 0.25);
   background: var(--vp-c-tip-soft);
 }
 .vp-doc .custom-block.warning {
-  border-color: rgba(217, 119, 6, 0.25);
+  border-color: rgba(247, 190, 29, 0.45);
   background: var(--vp-c-warning-soft);
 }
 .vp-doc .custom-block.danger {
-  border-color: rgba(225, 29, 72, 0.25);
+  border-color: rgba(180, 35, 26, 0.25);
   background: var(--vp-c-danger-soft);
 }
 .vp-doc .custom-block-title {
@@ -292,65 +302,237 @@
   max-width: 100%;
 }
 
-/* Home */
-.VPHero .name {
-  background: linear-gradient(135deg, #6d28d9, #d97706);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Home.
+
+   Composed like the studio's own sign-in screen: the dove, the wordmark, a
+   gold line and one soft purple glow, centred, with nothing boxed. The
+   previous version was default VitePress - a left-aligned hero and six
+   bordered cards carrying fixed-colour SVG files, which dark mode could only
+   fix by brightening them into magenta. The icons are inline now, so they
+   take their colour from the text around them. */
+
+.VPHome {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 5rem !important;
 }
+/* The sign-in screen's single purple glow, behind the dove. */
+.VPHome::before {
+  content: "";
+  position: absolute;
+  top: -5rem;
+  left: 50%;
+  z-index: -1;
+  width: min(64rem, 130vw);
+  height: 34rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(99, 14, 212, 0.1),
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+.dark .VPHome::before {
+  background: radial-gradient(ellipse at center, rgba(99, 14, 212, 0.28), rgba(12, 12, 14, 0) 70%);
+}
+
+/* One centred column: dove, wordmark, overline, line of copy, buttons. The
+   name, text and image are all drawn by Wordmark.vue, so the hero's own
+   heading and image slots are unused. */
+.VPHero .container {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.VPHero .main {
+  max-width: none !important;
+  width: 100%;
+}
+/* With no name and no text in the frontmatter, VitePress still emits the
+   heading element. Wordmark.vue carries the real one. */
+.VPHero .heading {
+  display: none;
+}
+
+.studio-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+/* The real dove, the same one the studio sidebar and the main site use. The
+   file is white line art, so light mode knocks it back to ink. */
+.studio-dove {
+  width: 4.25rem;
+  height: 4.25rem;
+  object-fit: contain;
+  filter: brightness(0);
+}
+.dark .studio-dove {
+  filter: none;
+}
+/* The words are painted on the canvas; this is the copy a screen reader and a
+   browser with canvas turned off get. */
+.studio-wordmark-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.studio-wordmark-canvas {
+  display: block;
+  width: 100%;
+  max-width: 52rem;
+  height: clamp(5rem, 12vw, 9.5rem);
+  margin-top: 0.5rem;
+  cursor: crosshair;
+}
+.studio-overline {
+  margin: 0.25rem 0 0 !important;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--studio-gold);
+}
+.dark .studio-overline {
+  color: #f7be1d;
+}
+
 .VPHero .tagline {
-  font-size: 1.1rem;
+  margin: 1.75rem auto 0 !important;
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.68;
   color: var(--vp-c-text-2);
-  max-width: 540px;
-  line-height: 1.65;
+}
+.VPHero .actions {
+  justify-content: center;
+  margin-top: 2.25rem !important;
+}
+.VPHero .actions .VPButton {
+  border-radius: 10px;
+  font-weight: 700;
 }
 .VPHero .actions .VPButton.brand {
   background: var(--studio-purple);
   border-color: var(--studio-purple);
   color: #fff;
-  font-weight: 600;
 }
 .VPHero .actions .VPButton.brand:hover {
   background: var(--studio-purple-deep);
   border-color: var(--studio-purple-deep);
 }
 .VPHero .actions .VPButton.alt {
+  background: transparent;
   border-color: var(--vp-c-border);
   color: var(--vp-c-text-1);
 }
+.VPHero .actions .VPButton.alt:hover {
+  background: var(--vp-c-bg-soft);
+  border-color: var(--vp-c-brand-1);
+}
+
+/* The link out to the studio itself, under the two docs buttons. */
+.VPHero .studio-link {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  transition: opacity 0.15s;
+}
+.VPHero .studio-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Features read as an index, not a wall of cards: a hairline each, the icon
+   small and the same weight as the words beside it. */
+.VPFeatures {
+  padding-top: 1rem !important;
+}
 .VPFeature {
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-  border: 1px solid var(--vp-c-border) !important;
-  border-radius: 10px !important;
-  background: var(--vp-c-bg-soft) !important;
+  display: block;
+  height: 100%;
+  padding: 1.5rem 0 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--vp-c-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  transition: border-color 0.15s;
 }
 .VPFeature:hover {
-  border-color: var(--vp-c-brand-1) !important;
-  box-shadow:
-    0 0 0 1px var(--vp-c-brand-soft),
-    0 4px 16px #6d28d914 !important;
+  border-top-color: var(--vp-c-brand-1) !important;
+  box-shadow: none !important;
+}
+.VPFeature .box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+}
+.VPFeature .icon {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--vp-c-text-3);
+  transition: color 0.15s;
+}
+.VPFeature .icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  display: block;
+}
+.VPFeature:hover .icon {
+  color: var(--vp-c-brand-1);
 }
 .VPFeature .title {
-  font-size: 0.95rem;
-  font-weight: 700;
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
   color: var(--vp-c-text-1);
 }
-.VPFeature .details {
-  font-size: 0.85rem;
-  color: var(--vp-c-text-2);
-  line-height: 1.6;
+.VPFeature:hover .title {
+  color: var(--vp-c-brand-1);
 }
-.dark .VPFeature .VPImage {
-  opacity: 0.75;
-  filter: brightness(2.5);
+.VPFeature .details {
+  grid-column: 1 / -1;
+  margin-top: 0.75rem !important;
+  font-size: 0.9rem;
+  color: var(--vp-c-text-2);
+  line-height: 1.65;
+}
+.VPFeature .link-text {
+  grid-column: 1 / -1;
+  padding-top: 0.875rem !important;
+}
+.VPFeature .link-text-value {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
 }
 
 .VPLocalSearchBox {
-  --vp-local-search-highlight-bg: rgba(109, 40, 217, 0.15);
-  --vp-local-search-highlight-text: #6d28d9;
+  --vp-local-search-highlight-bg: rgba(99, 14, 212, 0.15);
+  --vp-local-search-highlight-text: #630ed4;
 }
 
 /* Footer and pager */
@@ -399,7 +581,7 @@
   overflow: hidden;
   border: 1px solid var(--vp-c-border);
   box-shadow:
-    rgba(109, 40, 217, 0.12) 0 8px 30px,
+    rgba(99, 14, 212, 0.12) 0 8px 30px,
     rgba(0, 0, 0, 0.08) 0 2px 6px;
 }
 .screenshot-window::before {
@@ -473,9 +655,6 @@ html.dark .screenshot-dark {
     padding: 0.5rem 0.75rem;
     white-space: nowrap;
   }
-  .VPHero .name {
-    font-size: 2rem !important;
-  }
   .VPHero .tagline {
     font-size: 0.95rem;
   }
@@ -511,19 +690,17 @@ html.dark .screenshot-dark {
 }
 
 @media (max-width: 640px) {
-  .VPFeatures {
-    display: none !important;
-  }
-  .VPHero .name,
-  .VPHero .text {
-    font-size: 2.4rem !important;
-    line-height: 1.1 !important;
-  }
+  /* The features used to be hidden on a phone, because six bordered cards
+     stacked into a wall. As a hairline list they read fine, so they stay. */
   .VPHero .tagline {
-    font-size: 0.9rem !important;
+    font-size: 0.95rem !important;
   }
-  .VPHero .action .VPButton {
-    border-radius: 99px !important;
+  .studio-dove {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .VPHero .actions .VPButton {
+    border-radius: 10px !important;
   }
 }
 
@@ -531,13 +708,92 @@ html.dark .screenshot-dark {
   .vp-doc h1 {
     font-size: 1.3rem;
   }
-  .VPHero .name {
-    font-size: 1.7rem !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #nav-hover-pill {
     transition: opacity 0.15s;
+  }
+}
+
+/* Screenshots open full size, because at a third of their real width the
+   small print inside them cannot be read. */
+.screenshot-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  position: relative;
+}
+.screenshot-open img {
+  display: block;
+  width: 100%;
+}
+.screenshot-hint {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(12, 12, 14, 0.78);
+  color: #f4f4f5;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.screenshot-open:hover .screenshot-hint,
+.screenshot-open:focus-visible .screenshot-hint {
+  opacity: 1;
+}
+.screenshot-open:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+}
+
+.screenshot-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem;
+  background: rgba(12, 12, 14, 0.88);
+  backdrop-filter: blur(3px);
+  cursor: zoom-out;
+}
+.screenshot-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.screenshot-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f4f5;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.screenshot-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 640px) {
+  .screenshot-lightbox {
+    padding: 1rem;
   }
 }

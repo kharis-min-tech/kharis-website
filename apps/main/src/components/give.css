@@ -911,28 +911,40 @@ html[data-theme="dark"] .gv-yellow {
 
   .gv-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding: 0 0 0.75rem;
-  }
-
-  .gv-tab {
-    padding: 0.85rem;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 0;
     background: var(--gv-surface);
-    box-shadow: inset 0 0 0 1px var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
-  .gv-tab[aria-selected="true"] {
-    box-shadow: inset 0 0 0 2px var(--purple);
+  .gv .gv-tab {
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.6rem 0.25rem;
+    border-bottom: 3px solid transparent;
+    text-align: center;
   }
 
-  .gv-tab__hint {
-    display: none;
+  .gv .gv-tab[aria-selected="true"] {
+    border-bottom-color: var(--purple);
+    color: var(--purple);
   }
 
+  html[data-theme="dark"] .gv .gv-tab[aria-selected="true"] {
+    border-bottom-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .gv-tab__label {
+    font-size: clamp(0.8125rem, 3.6vw, 1.05rem);
+    line-height: 1.3;
+  }
+
+  .gv-tab__hint,
   .gv-tab__num {
-    width: 1.6rem;
-    height: 1.6rem;
+    display: none;
   }
 
   .gv-panel {

@@ -8,7 +8,7 @@ Ask a super admin. They'll invite you from [Users](/administration/users), and y
 
 ### I forgot my password.
 
-Ask a super admin to press **Send password reset** for your account. Use the link in the newest email.
+Press **Forgotten your password?** on the sign-in screen and type your email address. A reset link is emailed to you. A super admin can also send one from [Users](/administration/users). Either way, use the link in the newest email. See [Signing In](/getting-started/signing-in#forgotten-your-password).
 
 ### I signed in and see "No access".
 
@@ -16,7 +16,7 @@ This account does not have access to Content Studio yet. Once a super admin has 
 
 ### Can I have more than one role?
 
-No. Each account has one role. A branch admin can be given as many branches as they need, and a website admin as many websites.
+No. Each account has one role. A branch admin can be given as many branches as they need, and a workspace admin as many workspaces.
 
 ## Editing
 

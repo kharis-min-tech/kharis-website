@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Plus, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   DateTile,
@@ -24,6 +24,8 @@ import { branchOptionLabel, listBranchOptions } from "@/lib/branches-repo";
 import { confirmDelete } from "@/lib/confirm";
 import { deleteEvent, listEvents, saveEvent } from "@/lib/content-repo";
 import { EVENT_STEPS, checkEvent, issuesFor, type EventStep } from "@/lib/event-checks";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
+import { isStaleRowError, versionOf } from "@/lib/row-version";
 import { useStudioRole } from "@/lib/studio-role";
 import type { BranchOption, EventCategory, EventRow, EventSite } from "@/lib/types";
 import { cn, formatWhen, splitTimestamp, toTimestamp } from "@/lib/utils";
@@ -39,6 +41,8 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 type EventDraft = {
   id?: string;
+  /** The row's `updated_at` when this draft was made, so a save can refuse to overwrite someone. */
+  version?: string | null;
   title: string;
   description: string;
   date: string;
@@ -85,6 +89,7 @@ function fromRow(row: EventRow): EventDraft {
   );
   return {
     id: row.id,
+    version: versionOf(row),
     title: row.title ?? "",
     description: row.description ?? "",
     date: start.date,
@@ -114,15 +119,25 @@ export function EventManager() {
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState<EventStep>("basics");
   const [triedSave, setTriedSave] = useState(false);
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((value) => value + 1), []);
+  const loadedWorkspace = useRef<string | null>(null);
+  // Not while the event form is open, or a reload would discard what is in it.
+  const markRefreshed = useRefreshWhenVisible(refresh, !draft);
 
   useEffect(() => {
     if (!workspace) return;
     let cancelled = false;
-    setRows(null);
     setError("");
+    // Only a change of website empties the list. Refetching the same one, after
+    // a save or because the tab came back to the front, leaves it on screen.
+    if (loadedWorkspace.current !== workspace) setRows(null);
+    loadedWorkspace.current = workspace;
     listEvents(workspace)
       .then((next) => {
-        if (!cancelled) setRows(next);
+        if (cancelled) return;
+        setRows(next);
+        markRefreshed();
       })
       .catch((caught) => {
         if (cancelled) return;
@@ -137,7 +152,9 @@ export function EventManager() {
     return () => {
       cancelled = true;
     };
-  }, [workspace, saving]);
+    // `markRefreshed` is stable; listing it would re-run this on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace, saving, tick]);
 
   const branchChoices = useMemo(
     () =>
@@ -221,6 +238,7 @@ export function EventManager() {
       const branch = branches.find((item) => item.id === draft.branchId);
       await saveEvent({
         id: draft.id,
+        version: draft.version,
         title: draft.title,
         description: draft.description,
         location: draft.location,
@@ -241,6 +259,12 @@ export function EventManager() {
       setDraft(null);
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Save failed");
+      // Somebody else got there first. Close the form, since it was built on a
+      // row that no longer exists, and reload so the list is theirs.
+      if (isStaleRowError(caught)) {
+        setDraft(null);
+        refresh();
+      }
     } finally {
       setSaving(false);
     }

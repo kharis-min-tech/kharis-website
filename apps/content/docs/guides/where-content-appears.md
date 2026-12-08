@@ -4,20 +4,22 @@ Which studio screen feeds which part of the websites and the app.
 
 ## kharis.org
 
-| On the site                      | Edited in                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| Locations and each branch's page | General → [Branches](/studio/branches)                                       |
-| Events                           | [Events](/studio/events), with **Kharis website** ticked                     |
-| Home page testimonies            | [Testimonies](/studio/testimonies) (General lists every site; slot **Home**) |
-| Testimonies with giving          | Testimonies, slot **Giving**                                                 |
-| Department Discovery Quiz videos | General → [Department Videos](/studio/department-videos)                     |
+| On the site                                                                  | Edited in                                                                    |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Photos on Home, About, Life, Messages, Give, Contact, Locations and the quiz | Kharis Website → [Site Contents](/studio/site-contents)                      |
+| Locations and each branch's page                                             | General → [Branches](/studio/branches)                                       |
+| Events                                                                       | [Events](/studio/events), with **Kharis website** ticked                     |
+| Home page testimonies                                                        | [Testimonies](/studio/testimonies) (General lists every site; slot **Home**) |
+| Testimonies with giving                                                      | Testimonies, slot **Giving**                                                 |
+| Department Discovery Quiz videos                                             | General → [Department Videos](/studio/department-videos)                     |
 
 ## kharis.org/kp2
 
-| On the site | Edited in                             |
-| ----------- | ------------------------------------- |
-| Events      | Events, with **KP2 website** ticked   |
-| Testimonies | Testimonies in General or KP2 Website |
+| On the site                                                      | Edited in                                            |
+| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| Photos on Home, About, Life, Messages, Giving, Contact and Media | KP2 Website → [Site Contents](/studio/site-contents) |
+| Events                                                           | Events, with **KP2 website** ticked                  |
+| Testimonies                                                      | Testimonies in General or KP2 Website                |
 
 ## The Kharis app
 

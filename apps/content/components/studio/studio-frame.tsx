@@ -14,7 +14,7 @@ import { listBranchOptions } from "@/lib/branches-repo";
 import { getStudioMe, type StudioMe } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { StudioRoleProvider, studioAccess } from "@/lib/studio-role";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, signOutHere } from "@/lib/supabase";
 
 const PUBLIC_PATHS = ["/cookies", "/reset", "/set-password"];
 
@@ -26,7 +26,7 @@ const PUBLIC_PATHS = ["/cookies", "/reset", "/set-password"];
  * sidebar, each one listing nothing they could edit. Read once when the
  * session starts, not per page.
  *
- * Nobody else needs it: a website admin carries their websites already, and a
+ * Nobody else needs it: a workspace admin carries their websites already, and a
  * super admin reaches all of them.
  */
 async function branchWorkspacesFor(me: StudioMe): Promise<string[]> {
@@ -115,7 +115,7 @@ function AccountScreen({
 }
 
 function signOut() {
-  void getSupabase().auth.signOut();
+  void signOutHere();
 }
 
 export function StudioFrame({ children }: { children: React.ReactNode }) {

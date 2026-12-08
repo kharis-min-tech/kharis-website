@@ -69,9 +69,14 @@ jobs:
       # yet threw Error 1101 (loadManifest preview-props.json) on every request.
       # content studio may gate routes behind auth, so a 4xx is a warning (the
       # worker ran), while a 5xx / unreachable / exception page fails the job.
+      #
+      # The real hostname, not *.workers.dev: attaching content.kharis.org as a
+      # custom domain took the worker off its workers.dev address, which now
+      # 404s. A 404 only counts as a warning here, so the old URL left the
+      # check passing while testing nothing.
       - name: Smoke test (post-deploy health check)
         run: |
-          URL="https://kharis-content.itadmin-a94.workers.dev/"
+          URL="https://content.kharis.org/"
           echo "Health-checking $URL"
           code=000
           for i in $(seq 1 6); do

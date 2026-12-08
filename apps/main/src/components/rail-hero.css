@@ -14,6 +14,7 @@
   --rail-accent: var(--purple);
 
   position: relative;
+  /* Keep the portrait rail’s layers below the persistent site header. */
   z-index: 0;
   isolation: isolate;
   display: flex;
@@ -94,26 +95,44 @@ html[data-theme="dark"] .rail-hero {
   height: 100%;
 }
 
-.rail-hero__loading {
-  background: var(--surface-0);
-}
-
-/* The rail arrives as a finished picture - see the note in RailHero for
-   what is happening behind this while it is still at nothing. A plain fade:
-   it does not rise, slide or scale, because the one thing this is hiding is
-   the component resizing itself and a second movement over the top of that
-   would only draw the eye to it. */
-.rail-hero__rail {
-  opacity: 0;
+.rail-hero__poster {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
   transition: opacity 0.5s ease;
 }
 
-.rail-hero__rail[data-settled="true"] {
+.rail-hero__poster > div {
+  position: relative;
+  height: 86%;
+  max-height: 50rem;
+  max-width: 100%;
+  aspect-ratio: 270 / 340;
+}
+
+.rail-hero__poster img {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.rail-hero__rail > .ds-portraits {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease;
+}
+
+.rail-hero__rail[data-settled="true"] > .ds-portraits {
   opacity: 1;
+  visibility: visible;
+}
+
+.rail-hero__rail[data-settled="true"] > .rail-hero__poster {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-hero__rail {
+  .rail-hero__rail > .ds-portraits,
+  .rail-hero__poster {
     transition: none;
   }
 }

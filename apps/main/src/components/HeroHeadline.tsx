@@ -114,7 +114,7 @@ export function HeroHeadline() {
         {LEAD}
       </span>
       <div className="hero-headline" style={HEADLINE_STYLE}>
-        <HeroPhrases />
+        <HeroPhrases animate={!reduced} />
       </div>
     </div>
   );

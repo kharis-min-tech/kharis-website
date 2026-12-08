@@ -4,6 +4,36 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### "Website admin" is now "Workspace admin"
+
+- The role is unchanged -- same reach, same accounts, nothing to redo. Only the
+  name is different. It was misleading for anyone given the **Mobile App**,
+  which is a workspace but not a website, so the studio called them a website
+  admin for running something that is not a website.
+- Older entries on this page still say "website admin". They are a record of
+  what shipped at the time, so they have been left as they were.
+
+### The studio no longer calls the API across the public internet
+
+- Signing in could fail on a filtered network -- a school, an office, or a
+  home router with a DNS blocker -- with only **We couldn't check your access**
+  to go on, even though the password was right. The studio reached its API on a
+  shared Cloudflare address that such filters routinely block.
+- It now reaches the API through its own address instead, so there is nothing
+  left for a filter to object to.
+
+### Reset your own password
+
+- **Forgotten your password?** on the sign-in screen emails you a reset link, so being locked out no longer means waiting for a super admin. They can still send one from [Users](/administration/users). See [Signing In](/getting-started/signing-in#forgotten-your-password).
+- An expired or already-used link now offers **Email me a new link** on the spot.
+
+### A quieter studio
+
+- The studio has been redesigned around the thing people actually sign in to do: change a sentence or swap a photo.
+- The **overview** is now a short list of what you look after, with a gold badge where pictures are still missing. The counts, the recent-messages panel, the quick actions and the daily verse are gone -- almost nobody signed in to read a number. Messages and visitors are still in the **General** workspace.
+- **Site contents** now reads down a page in the order a visitor would, with thumbnails of what is in each spot, a search box, and a filter for just the empty ones. See [Site Contents](/studio/site-contents).
+- New sign-in screen, and one typeface throughout.
+
 ### Two people can edit pictures at once
 
 - Saving a **Site contents** page now saves that page alone. Before, it wrote back every page you had loaded, so two people working on different pages quietly undid each other's work. Website admins make that likelier, which is why it is fixed now.

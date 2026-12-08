@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/studio/crud-page";
+import { ReadingPlan } from "@/components/studio/reading-plan";
 import { PickWorkspace } from "@/components/studio/pick-workspace";
 import { deleteDaily, listDaily, saveDaily } from "@/lib/content-repo";
 import type { DailyEntryRow, DailyKind } from "@/lib/types";
@@ -37,6 +38,13 @@ export function DailyList({
         { key: "body", label: "Body", kind: "textarea" },
       ]}
       load={() => listDaily(workspace, kind)}
+      extraAction={
+        kind === "reading"
+          ? ({ rows, refresh }) => (
+              <ReadingPlan workspace={workspace} existing={rows} onDone={refresh} />
+            )
+          : undefined
+      }
       blank={() => ({
         date: "",
         title: "",
@@ -52,9 +60,10 @@ export function DailyList({
       titleOf={(row) => row.title || "Untitled"}
       metaOf={(row) => [row.date?.slice(0, 10), row.reference].filter(Boolean).join(" · ")}
       searchOf={(row) => `${row.title ?? ""} ${row.reference ?? ""} ${row.body ?? ""}`}
-      save={(draft, id) =>
+      save={(draft, id, version) =>
         saveDaily({
           id,
+          version,
           workspace,
           kind,
           date: draft.date || null,

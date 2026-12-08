@@ -27,3 +27,16 @@ export function getSupabase(): SupabaseClient {
   }
   return client;
 }
+
+/**
+ * Signs out of this browser only.
+ *
+ * supabase-js defaults `signOut()` to `scope: "global"`, which revokes every
+ * refresh token the account holds. Signing out of the studio on a phone would
+ * take the laptop down with it. Studio accounts are expected to be signed in
+ * on more than one device at a time, so the device in front of you is the only
+ * one a sign out button should touch.
+ */
+export async function signOutHere() {
+  await getSupabase().auth.signOut({ scope: "local" });
+}

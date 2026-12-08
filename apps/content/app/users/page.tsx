@@ -65,7 +65,7 @@ const ROLE_TONES = {
 const ROLE_HINTS: Record<StudioRole, string> = {
   super_admin: "Can edit everything in the studio and manage users. Covers every branch.",
   workspace_admin:
-    "Runs the websites you tick below: their site contents, events, announcements and branches. Cannot read messages, visitors or testimonies.",
+    "Runs the workspaces you tick below: their site contents, events, announcements and branches. Cannot read messages, visitors or testimonies.",
   branch_admin:
     "Can edit only the branches you assign below, and those branches' events. Cannot read messages or visitors.",
   none: "Cannot use Content Studio until a super admin gives them a role.",
@@ -183,7 +183,7 @@ export default function UsersPage() {
       return;
     }
     if (draft.role === "workspace_admin" && !draft.workspaces.length) {
-      toast.error("Choose at least one website for a website admin.");
+      toast.error("Choose at least one workspace for a workspace admin.");
       return;
     }
     const branchIds = draft.role === "branch_admin" ? draft.branchIds : [];
@@ -253,7 +253,7 @@ export default function UsersPage() {
       <PageHeader
         icon={<IconTile icon={UserCog} className="h-12 w-12 rounded-2xl" />}
         title="Users"
-        description="Invite people with their role in one step. Website admins run the sites you tick; branch admins look after the branches you assign. Password resets are sent by email."
+        description="Invite people with their role in one step. Workspace admins run the workspaces you tick; branch admins look after the branches you assign. Password resets are sent by email."
         action={
           <Button onClick={openInvite}>
             <UserPlus className="h-4 w-4" />
@@ -270,7 +270,7 @@ export default function UsersPage() {
             tone="brand"
           />
           <StatCard
-            label="Website admins"
+            label="Workspace admins"
             value={users.filter((user) => user.role === "workspace_admin").length}
             icon={Globe}
             tone="brand"
@@ -379,14 +379,14 @@ export default function UsersPage() {
           <form className="space-y-4" onSubmit={onSave}>
             {editing.user ? (
               <p className="text-sm text-muted-foreground">
-                Change their role, the websites a website admin runs, or the branches a branch admin
-                can edit. They pick this up the next time they open the studio.
+                Change their role, the workspaces a workspace admin runs, or the branches a branch
+                admin can edit. They pick this up the next time they open the studio.
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Set their email, role, and what it reaches: websites for a website admin, branches
-                for a branch admin. Access is assigned with the invite; you do not need a second
-                step.
+                Set their email, role, and what it reaches: workspaces for a workspace admin,
+                branches for a branch admin. Access is assigned with the invite; you do not need a
+                second step.
               </p>
             )}
             {editing.user ? null : (
@@ -469,7 +469,7 @@ function WorkspacePicker({
   return (
     <fieldset>
       <legend className="mb-1.5 block text-[13px] font-medium text-foreground/85">
-        Websites they run
+        Workspaces they run
       </legend>
       <div className="space-y-1 rounded-lg border border-border p-2">
         {GRANTABLE_WORKSPACES.map((workspace) => (
@@ -489,8 +489,8 @@ function WorkspacePicker({
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         {value.length
-          ? `${value.length} website${value.length === 1 ? "" : "s"} assigned.`
-          : "Tick at least one website this admin runs."}
+          ? `${value.length} workspace${value.length === 1 ? "" : "s"} assigned.`
+          : "Tick at least one workspace this admin runs."}
       </p>
     </fieldset>
   );

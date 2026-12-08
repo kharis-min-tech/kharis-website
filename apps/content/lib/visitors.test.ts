@@ -4,27 +4,23 @@ import { visitorListNotes, visitorPayload, visitorToDraft } from "./visitors";
 describe("visitorPayload", () => {
   it("saves the live visitors columns, trimmed, with blanks as null", () => {
     expect(
-      visitorPayload(
-        {
-          name: "  Ama Mensah ",
-          email: " ama@example.com ",
-          phone: "",
-          branch_name: "Reading",
-          message: "  ",
-        },
-        "abc",
-      ),
+      visitorPayload({
+        name: "  Ama Mensah ",
+        email: " ama@example.com ",
+        phone: "",
+        branch_name: "Reading",
+        message: "  ",
+      }),
     ).toEqual({
       name: "Ama Mensah",
       email: "ama@example.com",
       phone: null,
       branch_name: "Reading",
       message: null,
-      id: "abc",
     });
   });
 
-  it("leaves the id out for a new visitor", () => {
+  it("is the columns only, never the id", () => {
     const payload = visitorPayload({ ...visitorToDraft({}), name: "Kofi" });
     expect(payload).not.toHaveProperty("id");
   });

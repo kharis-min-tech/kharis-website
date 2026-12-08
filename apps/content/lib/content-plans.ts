@@ -99,6 +99,12 @@ export type ContentPlan = {
 
 export type ContentPlansStore = {
   plans: ContentPlan[];
+  /**
+   * When this store was last written, as an ISO timestamp. Saves are made
+   * conditional on it so two editors cannot overwrite each other; see
+   * content-plans-repo.ts. Empty on a store written before saves were stamped.
+   */
+  updatedAt: string;
 };
 
 export function emptyQuizQuestion(): PlanQuizQuestion {
@@ -154,7 +160,7 @@ export function emptyContentPlan(): ContentPlan {
 }
 
 export function emptyContentPlansStore(): ContentPlansStore {
-  return { plans: [] };
+  return { plans: [], updatedAt: "" };
 }
 
 export function modeLabel(mode: PlanMode) {
@@ -391,7 +397,8 @@ export function parseContentPlansStore(value: unknown): ContentPlansStore {
   const plans = Array.isArray(root.plans)
     ? root.plans.map(parsePlan).filter((plan): plan is ContentPlan => Boolean(plan))
     : [];
-  return { plans };
+  const updatedAt = typeof root.updatedAt === "string" ? root.updatedAt : "";
+  return { plans, updatedAt };
 }
 
 function normalizeQuestion(question: PlanQuizQuestion): PlanQuizQuestion {

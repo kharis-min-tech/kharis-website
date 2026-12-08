@@ -1,6 +1,6 @@
 # Daily Prayers
 
-Daily Prayers sets the prayer shown in the Kharis app each day. It works like [Daily Reading](/mobile-app/daily-reading), but is stored separately.
+Daily Prayers sets the prayer shown in the Kharis app each day. It works like [Daily Reading](/mobile-app/daily-reading), on its own schedule.
 
 <Screenshot name="daily-prayers" alt="Daily prayers list with a prayer for each date" />
 

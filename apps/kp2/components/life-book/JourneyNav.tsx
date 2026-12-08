@@ -96,7 +96,7 @@ export function JourneyNav() {
     };
   }, [open]);
 
-  const label = chapter === "The Events" && eventLabel ? eventLabel : (chapter ?? "Contents");
+  const label = chapter === "Our Moments" && eventLabel ? eventLabel : (chapter ?? "Contents");
   const number = Math.max(1, CHAPTERS.findIndex((c) => c.label === chapter) + 1);
 
   return (

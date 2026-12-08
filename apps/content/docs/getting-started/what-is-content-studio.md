@@ -2,21 +2,23 @@
 
 Content Studio is where Kharis Church edits what the public sees. The main website at kharis.org, the KP2 site at kharis.org/kp2, and the Kharis mobile app all read from it. Change a service time here and it changes everywhere that service time is shown.
 
-<Screenshot name="overview" alt="Content Studio overview with branch, event, visitor and message counts, upcoming events, and recent messages" />
+<Screenshot name="overview" alt="Content Studio overview showing a row for each workspace the signed-in person looks after" />
 
 ## The problem it solves
 
-Before the studio, a new service time meant asking a developer, a new event meant editing three places, and a message from the website sat in an inbox nobody owned. Branch teams could not update their own branch, and nobody could see at a glance what had come in that week.
+Before the studio, changing a service time or swapping a photo meant asking whoever maintained the websites and waiting. A new event meant editing three places. A message from the website sat in an inbox nobody owned, and branch teams could not update their own branch page.
 
 > "Let all things be done decently and in order." (1 Corinthians 14:40)
 
-That's the design principle behind Content Studio, and the verse on its sign-in screen.
+That is the design principle behind Content Studio.
 
 ## What makes it different
 
-**One place, every surface.** Branches, events, announcements, and testimonies are written once and shown wherever they belong. An event can appear on the main website, the KP2 site, and the app at the same time, from a single entry.
+**Words and pictures, not code.** The photos on each page of a website are listed where you'd look for them, by page, in the order a visitor reads them, so changing one is finding it and dropping a file in. See [Site Contents](/studio/site-contents).
 
-**Role-aware by default.** A branch admin sees their branches and nothing else; a website admin sees the sites they run. Neither can open the inbox at all, because those screens are not available to them — and the database would refuse the request even if they were.
+**One place, everywhere it shows.** Branches, events, announcements, and testimonies are written once and shown wherever they belong. An event can appear on the main website, the KP2 website, and the app at the same time, from a single entry.
+
+**Role-aware by default.** A branch admin sees their branches and nothing else; a workspace admin sees the workspaces they run. Neither can open the inbox, on any screen or by any address. Contact messages and planned visits stay with super admins.
 
 **Safe changes.** Branches, venues, and services are deactivated rather than deleted, so nothing is lost by accident. Every delete asks first.
 
@@ -29,6 +31,7 @@ Content Studio is for what the public reads and watches, not for membership regi
 | Question                                          | Content Studio |
 | ------------------------------------------------- | -------------- |
 | What time is the Sunday service at our branch?    | Yes            |
+| Which photo is at the top of the About page?      | Yes            |
 | Who sent a message through the website?           | Yes            |
 | Which event should be on the website's home page? | Yes            |
 | Who attended on Sunday?                           | No             |

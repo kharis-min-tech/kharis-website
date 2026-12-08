@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "../../../../shared/lock-page-scroll";
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AudioLines, MapPin, MessageSquareText, Search, X } from "lucide-react";
 import { ChatIcon } from "@/components/ChatIcon";
@@ -341,11 +342,7 @@ export function LifeChatbot({
   useEffect(() => {
     // Only the phone sheet covers the page; the desktop popup leaves it scrollable.
     if ((!open && !startSheetOpen) || !window.matchMedia("(max-width: 639px)").matches) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return lockPageScroll();
   }, [open, startSheetOpen]);
 
   const openChat = () => {

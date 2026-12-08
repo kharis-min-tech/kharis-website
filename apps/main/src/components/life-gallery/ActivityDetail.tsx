@@ -291,9 +291,6 @@ export function ActivityDetail({ work, works, onClose, onSelect, downloads }: Ac
                       <strong>{next.activity.title}</strong>
                       <span>{next.caption}</span>
                     </span>
-                    <span className="life-detail__more-arrow" aria-hidden>
-                      ↗
-                    </span>
                   </button>
                 </li>
               ))}

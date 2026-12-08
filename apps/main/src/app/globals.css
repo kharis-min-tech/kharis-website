@@ -1302,9 +1302,10 @@ html[data-theme="dark"] .testimony-card__read {
 }
 
 .testimony-viewport {
+  --testimony-bleed: min(var(--gutter), 5.5vw, 3.25rem);
   position: relative;
   overflow: hidden;
-  margin-inline: calc(-1 * min(5.5vw, 3.25rem));
+  margin-inline: calc(-1 * var(--testimony-bleed));
 }
 
 .testimony-viewport::before,
@@ -1313,7 +1314,7 @@ html[data-theme="dark"] .testimony-card__read {
   position: absolute;
   top: 0;
   bottom: 0.35rem;
-  width: min(5.5vw, 3.25rem);
+  width: var(--testimony-bleed);
   z-index: 2;
   pointer-events: none;
 }
@@ -1339,7 +1340,7 @@ html[data-theme="dark"] .testimony-card__read {
   -webkit-overflow-scrolling: touch;
   cursor: grab;
   padding-bottom: 0.5rem;
-  padding-inline: min(5.5vw, 3.25rem);
+  padding-inline: var(--testimony-bleed);
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
@@ -3811,6 +3812,35 @@ html[data-theme="dark"] .testimony-card__read {
   gap: 1.35rem;
 }
 
+@media (max-width: 799px) {
+  .msg-listen__steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 0.5rem;
+    margin-inline: auto;
+    max-width: 26rem;
+  }
+
+  .msg-listen__steps .msg-listen__step {
+    flex: 0 0 calc((100% - 1rem) / 3);
+    min-width: 0;
+    gap: 0.35rem;
+  }
+
+  .msg-listen__steps .msg-listen__step-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0;
+  }
+
+  .msg-listen__steps .msg-listen__step strong {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+}
+
 /* Five columns for five platforms. It was four, so Amazon Music dropped onto
  * a row of its own underneath the other four. */
 @media (min-width: 800px) {
@@ -6276,23 +6306,29 @@ html[data-theme="light"] .msg-filter-results__empty {
   color: var(--fg-soft);
 }
 
-/* Phones: topics swipe edge to edge, the year dropdown stays pinned on the right.
- * The gutter lives on .msg-filter now, so the left side is dropped there
- * rather than being cancelled again on the inner. */
 @media (max-width: 767px) {
-  .msg-filter {
-    padding-left: 0;
+  .msg-filter__inner .msg-filter__topics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
   }
 
-  .msg-filter__inner {
-    padding-right: 0;
-    padding-left: 0;
+  .msg-filter__topics .msg-filter__chip {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
   }
 
-  .msg-filter__topics {
-    padding-left: var(--msg-gutter);
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent);
+  .msg-filter-results__clear {
+    min-height: 44px;
   }
 }
 
@@ -7811,7 +7847,11 @@ html[data-theme="dark"] .locations-empty a {
 .footer-strap__track {
   display: flex;
   width: max-content;
-  animation: footer-strap-run var(--cycle, 52s) linear infinite;
+  animation: footer-strap-run var(--cycle, 52s) linear infinite paused;
+}
+
+.footer-strap[data-in-view] .footer-strap__track {
+  animation-play-state: running;
 }
 
 /* Each pair is half the track, so translating by -50% lands the second pair
@@ -7871,10 +7911,40 @@ html[data-theme="dark"] .locations-empty a {
   }
 }
 
-/* The globe component stops itself under reduced motion; this only needs to
- * hold the strapline still. */
 @media (prefers-reduced-motion: reduce) {
+  .footer-strap {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
   .footer-strap__track {
+    display: block;
+    width: 100%;
     animation: none;
+  }
+
+  .footer-strap__pair {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .footer-strap__line {
+    display: block;
+    white-space: normal;
+  }
+
+  .footer-strap__pair[data-copy],
+  .footer-strap__dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-section-title > span {
+    color: inherit !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

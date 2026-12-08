@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useSiteFeatures } from "@/components/SiteFeaturesProvider";
@@ -35,11 +35,13 @@ const secondary = [{ label: "KP2", href: KP2_URL }];
 export function MobileNavigation({
   open,
   onClose,
+  triggerRef,
   pathname,
   dark,
 }: {
   open: boolean;
   onClose: () => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
   pathname: string;
   dark: boolean;
 }) {
@@ -59,7 +61,7 @@ export function MobileNavigation({
       setFastingOpen(fastingActive);
     }
   }, [open, aboutActive, fastingActive]);
-  const ref = useDialog(open, onClose);
+  const ref = useDialog(open, onClose, triggerRef);
   const reduce = usePrefersReducedMotion();
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -74,7 +76,20 @@ export function MobileNavigation({
   const current = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence
+      onExitComplete={() => {
+        // Wait for the focused menu link to leave the DOM before restoring focus.
+        window.requestAnimationFrame(() => {
+          const trigger = triggerRef.current;
+          if (
+            trigger?.getAttribute("aria-expanded") === "false" &&
+            document.activeElement === document.body
+          ) {
+            trigger.focus({ preventScroll: true });
+          }
+        });
+      }}
+    >
       {open && (
         <motion.div
           key="mobile-navigation"
@@ -94,6 +109,7 @@ export function MobileNavigation({
           <motion.div
             ref={ref}
             id="mobile-navigation"
+            data-no-smooth-nav
             role="dialog"
             aria-modal="true"
             aria-label="Main navigation"

@@ -7,23 +7,26 @@
  * that one source, so an activity that is renamed, hidden or taken out of
  * season changes the gallery without anything here being touched.
  *
- * WHY NINE
- * --------
- * Nine works is what the corridor is built around - enough that there is
- * always something ahead of you and something receding behind, few enough
- * that each one is a real place rather than wallpaper. The list view still
- * shows every active activity; the nine are the featured series, not the
- * whole church.
+ * THE RAIL HANGS EVERYTHING
+ * -------------------------
+ * The corridor used to carry a featured nine, with the list view showing the
+ * rest. Two views of one page that disagreed about what was on it is a thing
+ * to explain rather than a thing to look at, and an activity that was good
+ * enough to be on Life was good enough to be on the wall. So the rail now
+ * hangs every active activity, and GALLERY and LIST are the same set seen two
+ * ways. The rail loops, so its length is how long you walk before a
+ * photograph comes round again, not how much fits.
  *
- * FEATURED, AND WHAT HAPPENS WHEN ONE IS NOT ACTIVE
- * -------------------------------------------------
- * `FEATURED` names the nine we want, in the order they appear round the
- * room. Any of them can go inactive - a `hidden` flag while its photography
- * is being shot, a `season` switched off - and the wall must not be left
- * empty. `galleryWorks()` therefore drops an inactive entry and pulls up the
- * next active activity that is not already hanging, in list order, so the
- * corridor always has nine distinct works without this file needing to be
- * edited every time a flag moves.
+ * ORDER, AND WHAT HAPPENS WHEN ONE IS NOT ACTIVE
+ * ----------------------------------------------
+ * `OPENING` is the order the first stretch of the corridor is hung in,
+ * chosen to alternate the quiet and the loud - a baptism, then a living
+ * room, then a man alone on the steps - rather than to group the spiritual
+ * and the social, which is not how this church thinks about either. Anything
+ * not named there follows it in list order, so adding an activity needs no
+ * edit here. Any of the named ones can go inactive - a `hidden` flag while
+ * its photography is being shot, a `season` switched off - and it simply
+ * does not hang; the ones after it close up.
  */
 
 import {
@@ -32,16 +35,15 @@ import {
   type LifeActivitySlug,
 } from "@/lib/life-activities";
 
-/** How many works hang in the corridor before the series repeats. */
-export const GALLERY_SIZE = 9;
+export const LIFE_GALLERY_WIDE_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
 /**
- * The nine, in the order they are passed walking forward. Chosen to alternate
- * the quiet and the loud - a baptism, then a living room, then a man alone on
- * the steps - rather than to group the spiritual and the social, which is not
- * how this church thinks about either.
+ * The order the corridor opens in, as far as it goes. Everything active that
+ * is not named here hangs after it, in list order, so this is a running order
+ * rather than a guest list: leaving an activity out of it changes where it
+ * hangs, never whether it does.
  */
-const FEATURED: LifeActivitySlug[] = [
+const OPENING: LifeActivitySlug[] = [
   "baptism",
   "k-group",
   "fasting",
@@ -126,36 +128,36 @@ function toWork(activity: LifeActivity): GalleryWork {
 }
 
 /**
- * The featured series, resolved against whatever is active right now. Always
- * at most `GALLERY_SIZE` works, and fewer only if the church genuinely has
- * fewer active activities than that.
+ * Every active activity, in the order the corridor hangs them.
+ *
+ * Same set as `allWorks`, different order: this one opens with `OPENING` and
+ * the list view groups by value instead. Nothing is left off either, so a
+ * visitor switching between the two views never loses sight of something.
  */
 export function galleryWorks(active: LifeActivity[] = activeLifeActivities()): GalleryWork[] {
   const bySlug = new Map(active.map((a) => [a.slug, a]));
   const taken = new Set<LifeActivitySlug>();
   const works: LifeActivity[] = [];
 
-  for (const slug of FEATURED) {
+  /* An activity named in OPENING that is hidden or out of season is not in
+     `active` at all, so it is skipped here and the ones after it close up. */
+  for (const slug of OPENING) {
     const activity = bySlug.get(slug);
     if (!activity) continue;
     taken.add(slug);
     works.push(activity);
   }
 
-  /* A featured activity that is hidden or out of season leaves a gap. The
-     next active activity nobody is using fills it, so the corridor is never
-     short of a wall and never hangs the same work twice. */
   for (const activity of active) {
-    if (works.length >= GALLERY_SIZE) break;
     if (taken.has(activity.slug)) continue;
     taken.add(activity.slug);
     works.push(activity);
   }
 
-  return works.slice(0, GALLERY_SIZE).map(toWork);
+  return works.map(toWork);
 }
 
-/** Every active activity as a work, for the list view. */
+/** Every active activity as a work, in list order, for the list view. */
 export function allWorks(active: LifeActivity[] = activeLifeActivities()): GalleryWork[] {
   return active.map(toWork);
 }

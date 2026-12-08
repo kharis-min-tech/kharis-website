@@ -109,7 +109,7 @@ export async function uploadVideo(
   subfolder?: string | null,
 ) {
   const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(file.name);
-  if (!isVideo) throw new Error("Choose a video file (.mp4, .mov, or .webm).");
+  if (!isVideo) throw new Error("Choose a video file (.mp4, .mov, .m4v, or .webm).");
   if (file.size > MAX_MEDIA_VIDEO_BYTES) {
     throw new Error("Videos need to be 95MB or smaller. Export a smaller copy and try again.");
   }
