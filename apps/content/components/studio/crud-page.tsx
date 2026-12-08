@@ -2,7 +2,7 @@
 
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Avatar,
@@ -21,6 +21,8 @@ import { Panel } from "@/components/studio/panel";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { confirmDelete } from "@/lib/confirm";
+import { isStaleRowError, versionOf, type Versioned } from "@/lib/row-version";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
 import { cn } from "@/lib/utils";
 
 function initialsOf(name: string) {
@@ -44,7 +46,7 @@ export type Field =
 
 export type Draft = Record<string, string>;
 
-type Row = { id: string };
+type Row = { id: string } & Versioned;
 
 export type PublishFilter = "all" | "published" | "draft";
 
@@ -84,7 +86,8 @@ export function CrudPage<T extends Row>({
   load: () => Promise<T[]>;
   blank: () => Draft;
   toDraft: (row: T) => Draft;
-  save: (draft: Draft, id?: string) => Promise<void>;
+  /** `version` is the row's `updated_at` when the editor opened; pass it on so the save can refuse to overwrite someone else. */
+  save: (draft: Draft, id?: string, version?: string | null) => Promise<void>;
   remove: (id: string) => Promise<void>;
   titleOf: (row: T) => string;
   metaOf?: (row: T) => string;
@@ -98,18 +101,33 @@ export function CrudPage<T extends Row>({
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [publishFilter, setPublishFilter] = useState<PublishFilter>("all");
-  const [editing, setEditing] = useState<{ id?: string; draft: Draft } | null>(null);
+  const [editing, setEditing] = useState<{
+    id?: string;
+    version?: string | null;
+    draft: Draft;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((value) => value + 1), []);
+  const loadedKey = useRef<string | null>(null);
+
+  // Not while the editor is open: the form is filled from the row, and swapping
+  // it underneath someone mid-edit loses whatever they had typed.
+  const markRefreshed = useRefreshWhenVisible(refresh, !editing);
 
   useEffect(() => {
     let cancelled = false;
     setError("");
-    setRows(null);
+    // Clear the list only when the scope changed. Refetching the same list,
+    // after a save or because the tab came back to the front, keeps what is on
+    // screen rather than flashing a skeleton over it.
+    if (loadedKey.current !== loadKey) setRows(null);
+    loadedKey.current = loadKey;
     load()
       .then((next) => {
-        if (!cancelled) setRows(next);
+        if (cancelled) return;
+        setRows(next);
+        markRefreshed();
       })
       .catch((caught) => {
         if (cancelled) return;
@@ -120,6 +138,7 @@ export function CrudPage<T extends Row>({
       cancelled = true;
     };
     // `load` is recreated by the page; loadKey is the stable scope (workspace, kind).
+    // `markRefreshed` is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadKey, tick]);
 
@@ -150,12 +169,18 @@ export function CrudPage<T extends Row>({
     if (!editing) return;
     setSaving(true);
     try {
-      await save(editing.draft, editing.id);
+      await save(editing.draft, editing.id, editing.version);
       toast.success(editing.id ? "Saved" : "Created");
       setEditing(null);
       refresh();
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Save failed");
+      // Somebody else got there first. Close the form, since what is in it was
+      // built on a row that no longer exists, and reload so the list is theirs.
+      if (isStaleRowError(caught)) {
+        setEditing(null);
+        refresh();
+      }
     } finally {
       setSaving(false);
     }
@@ -260,7 +285,9 @@ export function CrudPage<T extends Row>({
                 <button
                   type="button"
                   className="flex min-w-0 flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                  onClick={() => setEditing({ id: row.id, draft: toDraft(row) })}
+                  onClick={() =>
+                    setEditing({ id: row.id, version: versionOf(row), draft: toDraft(row) })
+                  }
                 >
                   {image ? (
                     <img
@@ -286,7 +313,9 @@ export function CrudPage<T extends Row>({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setEditing({ id: row.id, draft: toDraft(row) })}
+                    onClick={() =>
+                      setEditing({ id: row.id, version: versionOf(row), draft: toDraft(row) })
+                    }
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Edit

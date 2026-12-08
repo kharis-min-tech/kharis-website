@@ -23,6 +23,21 @@ The messages you're most likely to see, what they mean, and what to do.
 | Choose at least one branch for a branch admin.       | Tick a branch in the invite, or choose a different role        |
 | Choose at least one workspace for a workspace admin. | Tick a workspace in the invite, or choose a different role     |
 
+## Two people at once
+
+More than one person can be signed in and working at the same time, and that's fine. What the studio will not do is let one person's save quietly wipe out another's.
+
+| You see                                                                                               | What it means                                                                                 | What to do                                                                          |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Someone else saved this while you had it open. Your changes were not applied, so theirs are not lost. | They pressed Save first. Nothing you typed was written, and nothing of theirs was lost either | Close the form, open the item again to see their version, and redo your edit on top |
+| This was deleted while you had it open.                                                               | Somebody removed the item while your form was open                                            | Close the form. If it should still exist, create it again                           |
+| Saved, but someone else had changed this page. Yours is what's live now.                              | On Site Contents and Plans only. Your save went through and replaced theirs                   | Check the page or plan and put back anything of theirs that mattered                |
+| Site contents are being saved by someone else. Try again in a moment.                                 | Several people saved the same thing within a second or two                                    | Wait a moment and press Save again                                                  |
+
+A list refreshes itself when you come back to the tab, so a window left open in the background catches up on its own. It does not refresh while you have a form open, so nothing is pulled out from under you mid-edit.
+
+Signing out only signs out the device you're on. Your other devices stay signed in.
+
 ## Uploading
 
 | You see                                                                 | What to do                                                                         |

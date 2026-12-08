@@ -11,7 +11,7 @@ import {
   Route,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   EmptyState,
@@ -58,6 +58,7 @@ import {
   type PlanStatus,
 } from "@/lib/content-plans";
 import { deleteContentPlan, listContentPlans, saveContentPlan } from "@/lib/content-plans-repo";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
 import {
   PLAN_STEPS,
   checkPlan,
@@ -110,20 +111,27 @@ export function PlansEditor() {
   const [triedSave, setTriedSave] = useState(false);
   const [activeDayIndex, setActiveDayIndex] = useState(0);
   const [audienceInput, setAudienceInput] = useState("");
+  const baseline = useRef<ContentPlan | null>(null);
 
-  function refresh() {
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((value) => value + 1), []);
+  // Not while a plan is open for editing, or a reload would discard the draft.
+  const markRefreshed = useRefreshWhenVisible(refresh, !draft);
+
+  useEffect(() => {
     setError("");
     listContentPlans()
-      .then((next) => setPlans(next))
+      .then((next) => {
+        setPlans(next);
+        markRefreshed();
+      })
       .catch((caught) => {
         setPlans([]);
         setError(caught instanceof Error ? caught.message : "Could not load plans.");
       });
-  }
-
-  useEffect(() => {
-    refresh();
-  }, [saving]);
+    // `markRefreshed` is stable; listing it would re-run this on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saving, tick]);
 
   const visible = useMemo(() => {
     if (!plans) return [];
@@ -158,6 +166,7 @@ export function PlansEditor() {
     setStep("basics");
     setActiveDayIndex(0);
     setAudienceInput("");
+    baseline.current = null;
     setDraft(emptyContentPlan());
   }
 
@@ -166,6 +175,9 @@ export function PlansEditor() {
     setStep("basics");
     setActiveDayIndex(0);
     setAudienceInput("");
+    // What the stored plan looked like when this editor opened, so a save can
+    // tell whether someone else changed it in the meantime.
+    baseline.current = plan;
     setDraft({ ...plan, days: plan.days.map((day) => ({ ...day, items: [...day.items] })) });
   }
 
@@ -199,8 +211,13 @@ export function PlansEditor() {
     }
     setSaving(true);
     try {
-      await saveContentPlan(draft);
-      toast.success("Plan saved");
+      const saved = await saveContentPlan(draft, baseline.current);
+      if (saved.overwrote) {
+        toast.warning("Saved, but someone else had changed this plan. Yours is what's live now.");
+      } else {
+        toast.success("Plan saved");
+      }
+      baseline.current = null;
       setDraft(null);
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Save failed");

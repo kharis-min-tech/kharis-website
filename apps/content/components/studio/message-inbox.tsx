@@ -13,7 +13,7 @@ import {
   Reply,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Avatar,
@@ -33,6 +33,7 @@ import { confirmDelete } from "@/lib/confirm";
 import { deleteMessage, listMessages, setMessageStatus } from "@/lib/content-repo";
 import { messageSource } from "@/lib/message-source";
 import { timeAgo } from "@/lib/studio-dashboard";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
 import { useStudioRole } from "@/lib/studio-role";
 import type { ContactMessage, ContactStatus } from "@/lib/types";
 import { cn, formatWhen } from "@/lib/utils";
@@ -61,13 +62,25 @@ export function MessageInbox() {
     if (workspace) setScope(workspace);
   }, [workspace]);
 
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((value) => value + 1), []);
+  const loadedFilter = useRef<string | null>(null);
+  // Not while a message is open; the reader is looking at one of these rows.
+  const markRefreshed = useRefreshWhenVisible(refresh, !openId);
+
   useEffect(() => {
     let cancelled = false;
-    setRows(null);
+    const filter = `${scope}/${status}`;
     setError("");
+    // Changing website or status is a different list, so empty it first. The
+    // same list refetched keeps what is on screen.
+    if (loadedFilter.current !== filter) setRows(null);
+    loadedFilter.current = filter;
     listMessages({ workspace: scope, status })
       .then((next) => {
-        if (!cancelled) setRows(next);
+        if (cancelled) return;
+        setRows(next);
+        markRefreshed();
       })
       .catch((caught) => {
         if (cancelled) return;
@@ -77,7 +90,9 @@ export function MessageInbox() {
     return () => {
       cancelled = true;
     };
-  }, [scope, status]);
+    // `markRefreshed` is stable; listing it would re-run this on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, status, tick]);
 
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();

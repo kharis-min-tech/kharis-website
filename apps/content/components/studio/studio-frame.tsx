@@ -14,7 +14,7 @@ import { listBranchOptions } from "@/lib/branches-repo";
 import { getStudioMe, type StudioMe } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { StudioRoleProvider, studioAccess } from "@/lib/studio-role";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, signOutHere } from "@/lib/supabase";
 
 const PUBLIC_PATHS = ["/cookies", "/reset", "/set-password"];
 
@@ -113,7 +113,7 @@ function AccountScreen({
 }
 
 function signOut() {
-  void getSupabase().auth.signOut();
+  void signOutHere();
 }
 
 export function StudioFrame({ children }: { children: React.ReactNode }) {

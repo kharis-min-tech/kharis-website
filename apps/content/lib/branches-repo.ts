@@ -14,6 +14,7 @@ import {
   type VenueImageRecord,
 } from "@/lib/media-repo";
 import { branchFamily, type BranchFamily } from "@/lib/branch-family";
+import { updateIfUnchanged, versionOf } from "@/lib/row-version";
 import { studioData } from "@/lib/studio-data";
 import type { BranchOption } from "@/lib/types";
 import { isWorkspaceId, type WorkspaceId } from "@/lib/workspaces";
@@ -101,6 +102,7 @@ export function branchToDraft(
 
   return {
     id: row.id,
+    version: versionOf(row),
     name: row.name ?? "",
     slug: row.slug ?? "",
     country: row.subtitle ?? (venueDrafts[0]?.country || DEFAULT_COUNTRY),
@@ -242,8 +244,19 @@ export async function saveBranch(
 
   // Branch admins may update their branch but not create one, so an upsert would be refused.
   let branchId = draft.id ?? "";
-  if (branchId) await studioData.update("branches", branchId, payload);
-  else branchId = (await studioData.insert<{ id: string }>("branches", payload)).id;
+  if (branchId) {
+    // The branch row is the version for the whole form. Venues and services are
+    // deleted and recreated below on every save, so nothing else here is worth
+    // versioning separately: if someone else saved this branch since the form
+    // opened, the update refuses and the venue churn never starts.
+    if (draft.version) {
+      await updateIfUnchanged("branches", branchId, draft.version, payload, "branch");
+    } else {
+      await studioData.update("branches", branchId, payload);
+    }
+  } else {
+    branchId = (await studioData.insert<{ id: string }>("branches", payload)).id;
+  }
 
   const oldVenueIds = originalIds.venues;
   const oldServiceIds = originalIds.services;

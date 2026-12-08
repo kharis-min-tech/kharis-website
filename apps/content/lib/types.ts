@@ -20,6 +20,8 @@ export type EventRow = {
   category: EventCategory | null;
   sites: EventSite[] | null;
   workspace: string | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type NewsRow = {
@@ -30,6 +32,8 @@ export type NewsRow = {
   image: string | null;
   published: boolean | null;
   created_at?: string | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type TestimonyRow = {
@@ -45,6 +49,8 @@ export type TestimonyRow = {
   is_featured: boolean | null;
   is_featured_giving: boolean | null;
   is_published: boolean | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type VisitorRow = {
@@ -55,6 +61,8 @@ export type VisitorRow = {
   branch_name: string | null;
   message: string | null;
   created_at?: string | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type DailyKind = "reading" | "prayer";
@@ -67,6 +75,8 @@ export type DailyEntryRow = {
   title: string | null;
   body: string | null;
   reference: string | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type DailyMessageRow = {
@@ -74,6 +84,8 @@ export type DailyMessageRow = {
   date: string;
   sermon_id: string | null;
   note: string | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type ContactStatus = "new" | "read" | "archived";

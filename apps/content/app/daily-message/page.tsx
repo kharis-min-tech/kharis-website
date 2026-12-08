@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { confirmDelete } from "@/lib/confirm";
 import { deleteDailyMessage, listDailyMessages, saveDailyMessage } from "@/lib/content-repo";
+import { isStaleRowError, versionOf } from "@/lib/row-version";
 import { lookupSermons } from "@/lib/sermon-search";
 import type { CatalogueSermon } from "@/lib/sermon-catalogue";
 import type { DailyMessageRow } from "@/lib/types";
@@ -31,7 +32,9 @@ export default function DailyMessagePage() {
   const [date, setDate] = useState(todayIso);
   const [picked, setPicked] = useState<CatalogueSermon | null>(null);
   const [note, setNote] = useState("");
-  const [editingId, setEditingId] = useState<string | undefined>();
+  // The row being edited, and its `updated_at` when the form was filled from
+  // it, so a save can refuse to overwrite someone else's.
+  const [editing, setEditing] = useState<{ id: string; version: string | null } | null>(null);
   const [saving, setSaving] = useState(false);
 
   const remember = useCallback((sermons: CatalogueSermon[]) => {
@@ -84,7 +87,8 @@ export default function DailyMessagePage() {
     setSaving(true);
     try {
       await saveDailyMessage({
-        id: editingId,
+        id: editing?.id,
+        version: editing?.version,
         date,
         sermonId: picked.id,
         sermonTitle: picked.title,
@@ -92,20 +96,28 @@ export default function DailyMessagePage() {
         workspace,
       });
       remember([picked]);
-      toast.success(editingId ? "Message updated" : "Message scheduled");
-      setEditingId(undefined);
+      toast.success(editing ? "Message updated" : "Message scheduled");
+      setEditing(null);
       setPicked(null);
       setNote("");
       refresh();
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Could not save the message.");
+      // Somebody else got there first, so nothing was written. Drop out of edit
+      // mode, since the row the form came from has moved on, and reload.
+      if (isStaleRowError(caught)) {
+        setEditing(null);
+        setPicked(null);
+        setNote("");
+        refresh();
+      }
     } finally {
       setSaving(false);
     }
   }
 
   function edit(row: DailyMessageRow) {
-    setEditingId(row.id);
+    setEditing({ id: row.id, version: versionOf(row) });
     setDate(row.date.slice(0, 10));
     setNote(row.note ?? "");
     const match = row.sermon_id ? known[row.sermon_id] : undefined;
@@ -145,7 +157,7 @@ export default function DailyMessagePage() {
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <SectionCard
-          title={editingId ? "Update schedule" : "Schedule a day"}
+          title={editing ? "Update schedule" : "Schedule a day"}
           className="studio-card-enter"
           bodyClassName="p-5"
         >
@@ -165,14 +177,14 @@ export default function DailyMessagePage() {
             />
             <div className="flex gap-2">
               <Button type="submit" disabled={saving}>
-                {saving ? "Saving…" : editingId ? "Update" : "Schedule"}
+                {saving ? "Saving…" : editing ? "Update" : "Schedule"}
               </Button>
-              {editingId ? (
+              {editing ? (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    setEditingId(undefined);
+                    setEditing(null);
                     setPicked(null);
                     setNote("");
                   }}
