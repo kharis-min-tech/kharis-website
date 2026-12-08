@@ -176,6 +176,22 @@ export const SHOTS = [
   },
   { name: "daily-reading", path: "/daily?workspace=app", ready: "text=The Good Shepherd" },
   {
+    name: "reading-plan",
+    path: "/daily?workspace=app",
+    ready: "text=The Good Shepherd",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Schedule a run" }).click();
+      await page.getByLabel("Starts").fill("2026-12-01");
+      const books = page.getByLabel("Book");
+      await books.first().selectOption("Isaiah");
+      await page.locator("#plan-from-0").fill("60");
+      await page.locator("#plan-to-0").fill("66");
+      await page.getByRole("button", { name: "Add a book" }).click();
+      await page.getByLabel("Book").nth(1).selectOption("Ruth");
+      await page.getByText(/readings from/).waitFor();
+    },
+  },
+  {
     name: "daily-message",
     path: "/daily-message?workspace=app",
     ready: "text=Upcoming",
