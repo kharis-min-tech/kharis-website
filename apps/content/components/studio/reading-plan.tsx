@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 
 import { bibleBooks } from "@/lib/bible-reference";
-import { saveDaily } from "@/lib/content-repo";
+import { duplicateDayMessage, saveDaily } from "@/lib/content-repo";
 import {
   buildPlan,
   chaptersIn,
@@ -77,20 +77,37 @@ export function ReadingPlan({
     if (!plan.days.length) return;
     setSaving(true);
     setDone(0);
+    let created = 0;
+    let clashed = 0;
     try {
       for (const day of plan.days) {
-        await saveDaily({
-          workspace,
-          kind: "reading",
-          date: day.date,
-          title: day.title,
-          reference: day.reference,
-          body: "",
-        });
+        try {
+          await saveDaily({
+            workspace,
+            kind: "reading",
+            date: day.date,
+            title: day.title,
+            reference: day.reference,
+            body: "",
+          });
+          created += 1;
+        } catch (caught) {
+          // A day that was taken since this list loaded, by someone else or in
+          // another tab. Leave it as it is and carry on: abandoning the run
+          // halfway would leave the month half scheduled with no way to tell
+          // where it stopped.
+          const message = caught instanceof Error ? caught.message : "";
+          if (message !== duplicateDayMessage("reading")) throw caught;
+          clashed += 1;
+        }
         setDone((value) => value + 1);
       }
       toast.success(
-        `Scheduled ${plan.days.length} ${plan.days.length === 1 ? "reading" : "readings"}`,
+        clashed
+          ? `Scheduled ${created} ${created === 1 ? "reading" : "readings"}, left ${clashed} ${
+              clashed === 1 ? "day" : "days"
+            } that already had one`
+          : `Scheduled ${created} ${created === 1 ? "reading" : "readings"}`,
       );
       setOpen(false);
       setSegments([wholeBook("Luke")]);

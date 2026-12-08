@@ -1,4 +1,4 @@
-import { bibleBooks, referenceFromPassage } from "./bible-reference";
+import { bibleBooks, referenceFromPassage } from "@/lib/bible-reference";
 
 /**
  * Laying a reading plan across a stretch of dates.
