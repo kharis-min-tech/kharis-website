@@ -1,4 +1,10 @@
-import type { LifeActivity } from "@/lib/life-activities";
+import {
+  isLifeActivityLive,
+  LIFE_ACTIVITIES,
+  SEASONS,
+  type LifeActivity,
+  type LifeSeason,
+} from "@/lib/life-activities";
 import { localImage } from "@/lib/local-image";
 import { keyedSlot, listSlot, type SiteContents } from "@/lib/site-contents";
 
@@ -40,9 +46,31 @@ export function withStudioMedia(
       ...(gallery.length
         ? { gallery: gallery.map((item) => ({ src: item.url, alt: item.alt })) }
         : {}),
-      /* The flag means "standing in until the real photograph arrives". An
-         editor supplying one is that photograph arriving. */
-      ...(slot?.url.trim() ? { placeholder: undefined } : {}),
+      /* Both flags mean the same kind of thing: this entry is waiting on a
+         photograph. `placeholder` is standing in with somebody else's picture,
+         `hidden` is not on the site at all. An editor supplying the tunnel
+         photograph is that photograph arriving, so both are answered at once
+         and the activity goes live with no deploy. A season is not in here: it
+         is an editorial decision about the time of year, not readiness. */
+      ...(slot?.url.trim() ? { placeholder: undefined, hidden: undefined } : {}),
     };
   });
+}
+
+/**
+ * The activities /life should actually show, Studio's media already on them.
+ *
+ * The order matters. `activeLifeActivities()` filters on this file's own
+ * flags, so running it first would drop a `hidden` activity before anything
+ * had a chance to notice that an editor had supplied its photograph. Studio's
+ * media goes on first, which lifts `hidden` where it has been answered, and
+ * only then is the list filtered.
+ */
+export function liveLifeActivities(
+  contents: SiteContents,
+  seasons: Record<LifeSeason, boolean> = SEASONS,
+): LifeActivity[] {
+  return withStudioMedia(LIFE_ACTIVITIES, contents).filter((activity) =>
+    isLifeActivityLive(activity, seasons),
+  );
 }

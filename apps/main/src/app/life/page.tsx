@@ -1,6 +1,5 @@
 import { LifeGallery } from "@/components/LifeGallery";
-import { activeLifeActivities } from "@/lib/life-activities";
-import { withStudioMedia } from "@/lib/life-activity-media";
+import { liveLifeActivities } from "@/lib/life-activity-media";
 import { fetchSiteContents } from "@/lib/site-contents";
 import { fetchSiteDocuments } from "@/lib/site-documents";
 
@@ -9,8 +8,10 @@ export default async function LifePage() {
 
   /* Studio edits the photographs; the list still decides which activities
      exist and in what order. Slots are matched on slug, so hiding one or
-     turning a season on cannot shuffle anybody else's pictures. */
-  const activities = withStudioMedia(activeLifeActivities(), contents);
+     turning a season on cannot shuffle anybody else's pictures. An activity
+     that was waiting on its photography goes live as soon as Studio has the
+     photograph, which is why the media is laid on before the list is filtered. */
+  const activities = liveLifeActivities(contents);
 
   /* Whichever of the two fasting documents have been published. There used
      to be a second shape of this for `?open=fasting`, a reader sheet that
