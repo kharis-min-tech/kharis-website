@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, Church, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ShowInactiveToggle } from "@/components/studio/active-filter";
 import { IconTile } from "@/components/studio/blocks";
@@ -48,6 +48,7 @@ import {
 } from "@/lib/branches-repo";
 import { confirmAction } from "@/lib/confirm";
 import { syncBranchVideo, syncGallery, syncVenueImages } from "@/lib/media-repo";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
 import { useStudioRole } from "@/lib/studio-role";
 import { cn, slugify } from "@/lib/utils";
 import { useWorkspaceId } from "@/lib/workspace-context";
@@ -107,20 +108,36 @@ export function BranchEditor() {
     setQueuedVenuePhotos(0);
   }
 
-  function refresh() {
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((value) => value + 1), []);
+  const loaded = useRef(false);
+  // Not while a branch is open: the form holds unsaved edits and queued image
+  // uploads, and neither survives the list being replaced underneath it.
+  const markRefreshed = useRefreshWhenVisible(refresh, !draft);
+
+  useEffect(() => {
+    let cancelled = false;
     setError("");
-    setRows(null);
+    // Only the first load shows a skeleton. A refetch leaves the list up.
+    if (!loaded.current) setRows(null);
     listBranches()
-      .then(setRows)
+      .then((next) => {
+        if (cancelled) return;
+        loaded.current = true;
+        setRows(next);
+        markRefreshed();
+      })
       .catch((caught) => {
+        if (cancelled) return;
         setRows([]);
         setError(caught instanceof Error ? caught.message : "Could not load branches.");
       });
-  }
-
-  useEffect(() => {
-    refresh();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+    // `markRefreshed` is stable; listing it would re-run this on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick]);
 
   const editable = useMemo(
     () =>

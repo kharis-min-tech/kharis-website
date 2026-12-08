@@ -2,7 +2,7 @@
 
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Avatar,
@@ -21,6 +21,7 @@ import { Panel } from "@/components/studio/panel";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { confirmDelete } from "@/lib/confirm";
+import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
 import { cn } from "@/lib/utils";
 
 function initialsOf(name: string) {
@@ -102,14 +103,25 @@ export function CrudPage<T extends Row>({
   const [saving, setSaving] = useState(false);
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((value) => value + 1), []);
+  const loadedKey = useRef<string | null>(null);
+
+  // Not while the editor is open: the form is filled from the row, and swapping
+  // it underneath someone mid-edit loses whatever they had typed.
+  const markRefreshed = useRefreshWhenVisible(refresh, !editing);
 
   useEffect(() => {
     let cancelled = false;
     setError("");
-    setRows(null);
+    // Clear the list only when the scope changed. Refetching the same list,
+    // after a save or because the tab came back to the front, keeps what is on
+    // screen rather than flashing a skeleton over it.
+    if (loadedKey.current !== loadKey) setRows(null);
+    loadedKey.current = loadKey;
     load()
       .then((next) => {
-        if (!cancelled) setRows(next);
+        if (cancelled) return;
+        setRows(next);
+        markRefreshed();
       })
       .catch((caught) => {
         if (cancelled) return;
@@ -120,6 +132,7 @@ export function CrudPage<T extends Row>({
       cancelled = true;
     };
     // `load` is recreated by the page; loadKey is the stable scope (workspace, kind).
+    // `markRefreshed` is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadKey, tick]);
 

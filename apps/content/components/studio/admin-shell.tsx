@@ -13,7 +13,7 @@ import { countNewMessages } from "@/lib/content-repo";
 import { studioRoleLabel } from "@/lib/studio-api";
 import { initials } from "@/lib/studio-dashboard";
 import { useStudioRole } from "@/lib/studio-role";
-import { getSupabase } from "@/lib/supabase";
+import { signOutHere } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { WorkspaceProvider } from "@/lib/workspace-context";
 import { canOpenPath, hrefWithWorkspace, isWorkspaceId, workspacesForRole } from "@/lib/workspaces";
@@ -67,7 +67,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   }, [workspace, pathname]);
 
   async function signOut() {
-    await getSupabase().auth.signOut();
+    await signOutHere();
   }
 
   return (
