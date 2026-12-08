@@ -11,11 +11,13 @@
  *
  * TWO WAYS TO LOOK, ONE SET OF THINGS
  * -----------------------------------
- * GALLERY and LIST are the same activities: the rail carries the featured
- * series past you in the order they are hung, the list groups every one of
- * them under the value it belongs to. Neither is a fallback for the other
- * and neither is a different page - they are one component with a switch,
- * and the switch is in the same place in both.
+ * GALLERY and LIST are the same activities, and that is meant exactly: the
+ * same set, never a subset. The rail carries them past you in the order they
+ * are hung, the list groups every one of them under the value it belongs to.
+ * Neither is a fallback for the other and neither is a different page - they
+ * are one component with a switch, and the switch is in the same place in
+ * both. Anything true of one is true of the other, so a visitor can move
+ * between them without wondering what they just stopped being shown.
  *
  * WHICH IS THE REAL PAGE
  * ----------------------
@@ -66,8 +68,9 @@ const PerspectiveStage = dynamic(
  * hangs in each.
  *
  * This is the page's own running order, and it is not the gallery's: the
- * rail carries nine works chosen to alternate the quiet and the loud, and this
- * groups every activity by what it is for. Both are views of one list.
+ * rail hangs every activity in a walking order that alternates the quiet and
+ * the loud, and this groups the same ones by what they are for. Two orders,
+ * one set.
  */
 const programme = [
   {
