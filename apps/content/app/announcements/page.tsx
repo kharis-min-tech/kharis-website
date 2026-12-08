@@ -32,9 +32,10 @@ export default function AnnouncementsPage() {
       titleOf={(row) => row.title}
       metaOf={(row) => (row.published ? "Published" : "Draft")}
       searchOf={(row) => `${row.title} ${row.body ?? ""}`}
-      save={(draft, id) =>
+      save={(draft, id, version) =>
         saveNews({
           id,
+          version,
           workspace,
           title: draft.title ?? "",
           body: draft.body ?? "",

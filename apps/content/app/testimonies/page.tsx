@@ -123,9 +123,10 @@ export default function TestimoniesPage() {
       }
       imageOf={(row) => row.image_url}
       publishedOf={(row) => Boolean(row.is_published)}
-      save={(draft, id) =>
+      save={(draft, id, version) =>
         saveTestimony({
           id,
+          version,
           workspace: saveWorkspace(workspace, draft.site, draft.site),
           name: draft.name ?? "",
           branch_name: draft.branch ?? "",

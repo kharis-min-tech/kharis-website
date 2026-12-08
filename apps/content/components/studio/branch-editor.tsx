@@ -49,6 +49,7 @@ import {
 import { confirmAction } from "@/lib/confirm";
 import { syncBranchVideo, syncGallery, syncVenueImages } from "@/lib/media-repo";
 import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
+import { isStaleRowError } from "@/lib/row-version";
 import { useStudioRole } from "@/lib/studio-role";
 import { cn, slugify } from "@/lib/utils";
 import { useWorkspaceId } from "@/lib/workspace-context";
@@ -377,6 +378,13 @@ export function BranchEditor() {
       refresh();
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Save failed");
+      // Somebody else saved this branch first, so nothing here was written.
+      // Close the form, which was built on a row that has moved on, and reload.
+      if (isStaleRowError(caught)) {
+        clearPendingImages();
+        setDraft(null);
+        refresh();
+      }
     } finally {
       setSaving(false);
     }

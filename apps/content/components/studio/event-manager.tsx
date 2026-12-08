@@ -25,6 +25,7 @@ import { confirmDelete } from "@/lib/confirm";
 import { deleteEvent, listEvents, saveEvent } from "@/lib/content-repo";
 import { EVENT_STEPS, checkEvent, issuesFor, type EventStep } from "@/lib/event-checks";
 import { useRefreshWhenVisible } from "@/lib/refresh-when-visible";
+import { isStaleRowError, versionOf } from "@/lib/row-version";
 import { useStudioRole } from "@/lib/studio-role";
 import type { BranchOption, EventCategory, EventRow, EventSite } from "@/lib/types";
 import { cn, formatWhen, splitTimestamp, toTimestamp } from "@/lib/utils";
@@ -40,6 +41,8 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 type EventDraft = {
   id?: string;
+  /** The row's `updated_at` when this draft was made, so a save can refuse to overwrite someone. */
+  version?: string | null;
   title: string;
   description: string;
   date: string;
@@ -86,6 +89,7 @@ function fromRow(row: EventRow): EventDraft {
   );
   return {
     id: row.id,
+    version: versionOf(row),
     title: row.title ?? "",
     description: row.description ?? "",
     date: start.date,
@@ -234,6 +238,7 @@ export function EventManager() {
       const branch = branches.find((item) => item.id === draft.branchId);
       await saveEvent({
         id: draft.id,
+        version: draft.version,
         title: draft.title,
         description: draft.description,
         location: draft.location,
@@ -254,6 +259,12 @@ export function EventManager() {
       setDraft(null);
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Save failed");
+      // Somebody else got there first. Close the form, since it was built on a
+      // row that no longer exists, and reload so the list is theirs.
+      if (isStaleRowError(caught)) {
+        setDraft(null);
+        refresh();
+      }
     } finally {
       setSaving(false);
     }

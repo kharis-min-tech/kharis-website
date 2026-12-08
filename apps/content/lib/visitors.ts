@@ -31,7 +31,8 @@ export function visitorListNotes(message: string | null | undefined) {
 }
 
 /** The row saved to public.visitors: trimmed, with empty optional fields stored as null. */
-export function visitorPayload(draft: VisitorDraft, id?: string) {
+/** The columns a visitor row is made of. The id, when there is one, is the caller's to add. */
+export function visitorPayload(draft: VisitorDraft) {
   const name = draft.name.trim();
   if (!name) throw new Error("A visitor needs a name.");
   const optional = (value: string) => value.trim() || null;
@@ -41,6 +42,5 @@ export function visitorPayload(draft: VisitorDraft, id?: string) {
     phone: optional(draft.phone),
     branch_name: optional(draft.branch_name),
     message: optional(draft.message),
-    ...(id ? { id } : {}),
   };
 }

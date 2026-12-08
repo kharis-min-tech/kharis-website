@@ -52,6 +52,8 @@ export type BranchRow = {
   is_active: boolean | null;
   venues: VenueRow[] | null;
   services: ServiceRow[] | null;
+  /** Version stamp for compare-and-set saves. See lib/row-version.ts. */
+  updated_at?: string | null;
 };
 
 export type VenueDraft = {
@@ -93,6 +95,8 @@ export type GalleryItem = {
 
 export type BranchDraft = {
   id?: string;
+  /** The branch row's `updated_at` when this draft was made. See lib/row-version.ts. */
+  version?: string | null;
   name: string;
   slug: string;
   /** Saved as the branch subtitle; the websites group branches by it. */

@@ -60,9 +60,10 @@ export function DailyList({
       titleOf={(row) => row.title || "Untitled"}
       metaOf={(row) => [row.date?.slice(0, 10), row.reference].filter(Boolean).join(" · ")}
       searchOf={(row) => `${row.title ?? ""} ${row.reference ?? ""} ${row.body ?? ""}`}
-      save={(draft, id) =>
+      save={(draft, id, version) =>
         saveDaily({
           id,
+          version,
           workspace,
           kind,
           date: draft.date || null,

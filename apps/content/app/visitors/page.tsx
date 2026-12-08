@@ -66,7 +66,7 @@ export default function VisitorsPage() {
       searchOf={(row) =>
         `${row.name ?? ""} ${row.email ?? ""} ${row.branch_name ?? ""} ${row.message ?? ""}`
       }
-      save={(draft, id) => saveVisitor(visitorToDraft(draft), id)}
+      save={(draft, id, version) => saveVisitor(visitorToDraft(draft), id, version)}
       remove={deleteVisitor}
     />
   );
