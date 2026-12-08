@@ -56,7 +56,7 @@ export interface SeasonalFeatures {
 }
 
 export const DEFAULT_FASTING_SETTINGS: FastingSettings = {
-  isEnabled: true,
+  isEnabled: false,
   dateBadge: FASTING_SCHEDULE.badge,
   title: FASTING_SCHEDULE.title,
   coverImageUrl: "",
@@ -122,6 +122,24 @@ export function parseSeasonalFeatures(value: unknown): SeasonalFeatures | null {
 export function fastingToolbarLabel(dateBadge: string): string {
   const trimmed = dateBadge.trim();
   return trimmed ? `Fasting Booklet · ${trimmed}` : "Fasting Booklet";
+}
+
+/**
+ * Resolves effective Fasting settings:
+ * - When configured in Content Studio (`remote !== null`), uses the stored toggle & fields.
+ * - When connected to the API (`apiConfigured === true`) with no saved row yet, defaults to OFF
+ *   (`isEnabled: false`) so Fasting stays hidden on production until enabled in Content Studio.
+ * - When offline (`apiConfigured === false`), enables local preview (`isEnabled: true`).
+ */
+export function resolveFastingSettings(
+  remote: FastingSettings | null | undefined,
+  apiConfigured: boolean,
+): FastingSettings {
+  if (remote) return remote;
+  return {
+    ...DEFAULT_FASTING_SETTINGS,
+    isEnabled: !apiConfigured,
+  };
 }
 
 export const FASTING_GUIDE: FastingGuideData = {

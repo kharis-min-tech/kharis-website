@@ -9,9 +9,10 @@ import { SiteSpotlight } from "@/components/spotlight/SiteSpotlight";
 import { SmoothNavigation } from "@/components/SmoothNavigation";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteIntro } from "@/components/SiteIntro";
+import { kharisApiConfigured } from "@/lib/kharis-api";
 import { fetchSiteContents } from "@/lib/site-contents";
 import { SITE_INTRO_BOOTSTRAP } from "@/lib/site-intro";
-import { DEFAULT_FASTING_SETTINGS, DEFAULT_SEASONAL_FEATURES } from "../../../../shared/fasting";
+import { DEFAULT_SEASONAL_FEATURES, resolveFastingSettings } from "../../../../shared/fasting";
 import "./globals.css";
 import "./motion.css";
 import "./mobile.css";
@@ -53,11 +54,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let fastingEnabled = DEFAULT_FASTING_SETTINGS.isEnabled;
+  let fastingEnabled = !kharisApiConfigured;
   let mascotChristmasHat = DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
   try {
     const contents = await fetchSiteContents("kharis");
-    if (contents.fasting) fastingEnabled = contents.fasting.isEnabled;
+    fastingEnabled = resolveFastingSettings(contents.fasting, kharisApiConfigured).isEnabled;
     if (contents.seasonal) mascotChristmasHat = contents.seasonal.mascotChristmasHat;
   } catch {
     // Keep defaults when remote Content Studio API is unavailable.

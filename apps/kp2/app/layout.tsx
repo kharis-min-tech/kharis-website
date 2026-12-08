@@ -9,8 +9,9 @@ import { GraceChat } from "@/components/GraceChat";
 import { KpIntro } from "@/components/KpIntro";
 import { KpSiteFeaturesProvider } from "@/components/KpSiteFeaturesProvider";
 import { KpSiteSpotlight } from "@/components/spotlight/KpSiteSpotlight";
+import { kharisApiConfigured } from "@/lib/kharis-api";
 import { fetchSiteContents } from "@/lib/site-contents";
-import { DEFAULT_FASTING_SETTINGS, DEFAULT_SEASONAL_FEATURES } from "../../../shared/fasting";
+import { DEFAULT_SEASONAL_FEATURES, resolveFastingSettings } from "../../../shared/fasting";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -210,11 +211,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let fastingEnabled = DEFAULT_FASTING_SETTINGS.isEnabled;
+  let fastingEnabled = !kharisApiConfigured;
   let mascotChristmasHat = DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
   try {
     const contents = await fetchSiteContents("kp2");
-    if (contents.fasting) fastingEnabled = contents.fasting.isEnabled;
+    fastingEnabled = resolveFastingSettings(contents.fasting, kharisApiConfigured).isEnabled;
     if (contents.seasonal) mascotChristmasHat = contents.seasonal.mascotChristmasHat;
   } catch {
     // Keep defaults when remote Content Studio API is unavailable.

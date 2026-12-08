@@ -6,6 +6,7 @@ import {
   fastingToolbarLabel,
   parseFastingSettings,
   parseSeasonalFeatures,
+  resolveFastingSettings,
 } from "./fasting";
 
 describe("shared/fasting settings", () => {
@@ -37,8 +38,17 @@ describe("shared/fasting settings", () => {
     });
   });
 
-  it("fills defaults cleanly via cleanFastingSettings", () => {
+  it("fills defaults cleanly via cleanFastingSettings (off by default)", () => {
     expect(cleanFastingSettings({})).toEqual(DEFAULT_FASTING_SETTINGS);
+    expect(DEFAULT_FASTING_SETTINGS.isEnabled).toBe(false);
+  });
+
+  it("resolves fasting to off when API is configured with no saved row, and on for offline dev", () => {
+    expect(resolveFastingSettings(null, true).isEnabled).toBe(false);
+    expect(resolveFastingSettings(null, false).isEnabled).toBe(true);
+    expect(
+      resolveFastingSettings({ ...DEFAULT_FASTING_SETTINGS, isEnabled: true }, true).isEnabled,
+    ).toBe(true);
   });
 
   it("formats the toolbar label from the date badge", () => {

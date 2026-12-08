@@ -302,13 +302,10 @@ function KpGuideContent() {
   );
 }
 
-export function KpFastingExperience({
-  page,
-  schedule = DEFAULT_FASTING_SETTINGS,
-}: KpFastingExperienceProps) {
+export function KpFastingExperience({ page, schedule }: KpFastingExperienceProps) {
   const router = useRouter();
   const { fastingEnabled } = useKpSiteFeatures();
-  const enabled = fastingEnabled && schedule.isEnabled !== false;
+  const enabled = schedule ? schedule.isEnabled : fastingEnabled;
 
   useEffect(() => {
     if (!enabled) router.replace("/");
@@ -320,7 +317,11 @@ export function KpFastingExperience({
     <div className="min-h-screen overflow-x-hidden bg-background font-body-md text-on-surface">
       <SiteHeader />
       <main>
-        {page === "schedule" ? <KpScheduleContent schedule={schedule} /> : <KpGuideContent />}
+        {page === "schedule" ? (
+          <KpScheduleContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
+        ) : (
+          <KpGuideContent />
+        )}
       </main>
       <SiteFooter />
       <ThemeToggle />

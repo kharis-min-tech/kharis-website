@@ -289,13 +289,10 @@ function GuideContent() {
   );
 }
 
-export function FastingExperience({
-  page,
-  schedule = DEFAULT_FASTING_SETTINGS,
-}: FastingExperienceProps) {
+export function FastingExperience({ page, schedule }: FastingExperienceProps) {
   const router = useRouter();
   const { fastingEnabled } = useSiteFeatures();
-  const enabled = fastingEnabled && schedule.isEnabled !== false;
+  const enabled = schedule ? schedule.isEnabled : fastingEnabled;
 
   useEffect(() => {
     if (!enabled) router.replace("/");
@@ -307,7 +304,11 @@ export function FastingExperience({
     <div className="min-h-screen bg-[var(--surface-0)] text-[var(--fg)]">
       <SiteHeader />
       <main>
-        {page === "schedule" ? <ScheduleContent schedule={schedule} /> : <GuideContent />}
+        {page === "schedule" ? (
+          <ScheduleContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
+        ) : (
+          <GuideContent />
+        )}
       </main>
       <SiteFooter />
     </div>
