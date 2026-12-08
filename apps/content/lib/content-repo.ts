@@ -151,6 +151,22 @@ export async function listDaily(workspace: WorkspaceId, kind: DailyKind) {
   });
 }
 
+/**
+ * Postgres refusing a second entry on a day that already has one.
+ *
+ * 012_daily_entries_one_per_day.sql added the index. The studio treats the
+ * clash as something to tell the person about rather than something to work
+ * around, so this only has to recognise it.
+ */
+export function isDuplicateDayError(message: string) {
+  return /daily_entries_one_per_day|duplicate key value/i.test(message);
+}
+
+export function duplicateDayMessage(kind: DailyKind) {
+  const what = kind === "reading" ? "reading" : "prayer";
+  return `There is already a ${what} on that date. Open that day to change it.`;
+}
+
 export async function saveDaily(row: Omit<DailyEntryRow, "id"> & { id?: string }) {
   if (!row.title?.trim()) throw new Error("Add a title.");
   if (row.kind === "reading" && row.reference?.trim()) {
@@ -166,7 +182,13 @@ export async function saveDaily(row: Omit<DailyEntryRow, "id"> & { id?: string }
     reference: row.reference?.trim() || null,
     ...(row.id ? { id: row.id } : {}),
   };
-  await studioData.upsert("daily_entries", payload);
+  try {
+    await studioData.upsert("daily_entries", payload);
+  } catch (caught) {
+    const message = caught instanceof Error ? caught.message : "";
+    if (isDuplicateDayError(message)) throw new Error(duplicateDayMessage(row.kind ?? "reading"));
+    throw caught;
+  }
 }
 
 export async function deleteDaily(id: string) {
