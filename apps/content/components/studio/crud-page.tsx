@@ -71,11 +71,14 @@ export function CrudPage<T extends Row>({
   searchOf,
   imageOf,
   publishedOf,
+  extraAction,
   emptyText = "Nothing here yet.",
 }: {
   title: string;
   description?: string;
   emptyText?: string;
+  /** An extra header button, given the loaded rows and a way to reload them. */
+  extraAction?: (context: { rows: T[] | null; refresh: () => void }) => React.ReactNode;
   loadKey: string;
   fields: Field[];
   load: () => Promise<T[]>;
@@ -177,10 +180,13 @@ export function CrudPage<T extends Row>({
         title={title}
         description={description}
         action={
-          <Button onClick={() => setEditing({ draft: blank() })}>
-            <Plus className="h-4 w-4" />
-            New
-          </Button>
+          <div className="flex items-center gap-2">
+            {extraAction?.({ rows, refresh })}
+            <Button onClick={() => setEditing({ draft: blank() })}>
+              <Plus className="h-4 w-4" />
+              New
+            </Button>
+          </div>
         }
       />
       <Toolbar>
