@@ -15,6 +15,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImageDrop, VideoDrop } from "@/components/studio/image-drop";
+import { YoutubeOverridesEditor } from "@/components/studio/youtube-overrides-editor";
+import { youtubeVideoId } from "../../../../shared/youtube-video-id";
 import { TextField } from "@/components/studio/fields";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -934,6 +936,17 @@ export function SiteContentsPageEditor({
   async function onSave(event: React.FormEvent) {
     event.preventDefault();
     if (!contents) return;
+    if (workspace === "kp2" && pageId === "messages") {
+      const slot = contents.pages.messages?.youtubeOverrides as ListSlot | undefined;
+      if (
+        slot?.items.some(
+          (item) => !youtubeVideoId(item.url) || (item.key && !youtubeVideoId(item.key)),
+        )
+      ) {
+        toast.error("Enter a valid YouTube link for each replacement and original message.");
+        return;
+      }
+    }
     setSaving(true);
     try {
       const saved = await saveSitePage(workspace, pageId, contents, baseline.current);
@@ -1025,6 +1038,19 @@ export function SiteContentsPageEditor({
       ) : (
         <div className="mt-5 max-w-[55rem] divide-y divide-border pb-28">
           {sections.map((section) => {
+            if (section.editor === "youtube-overrides") {
+              return (
+                <YoutubeOverridesEditor
+                  key={section.id}
+                  value={(pageContents[section.id] as ListSlot | undefined) ?? emptyListSlot()}
+                  open={openSection === section.id}
+                  onToggle={() =>
+                    setOpenSection((current) => (current === section.id ? null : section.id))
+                  }
+                  onChange={(next) => patchSection(section.id, next)}
+                />
+              );
+            }
             return (
               <SectionEditor
                 key={section.id}

@@ -13,6 +13,7 @@ export type MediaItem = {
   url: string;
   posterUrl: string;
   alt: string;
+  key?: string;
 };
 
 export type SingleSlot = {
@@ -47,6 +48,7 @@ function readMediaItem(value: unknown): MediaItem {
     url: readString(row.url),
     posterUrl: readString(row.posterUrl),
     alt: readString(row.alt),
+    ...(readString(row.key) ? { key: readString(row.key) } : {}),
   };
 }
 

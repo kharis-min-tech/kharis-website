@@ -73,8 +73,10 @@ type PersistedQuizState = {
 
 export default function DepartmentQuizPage({
   heroImages,
+  childrensIllustration,
 }: {
   heroImages: { src: string; alt: string }[];
+  childrensIllustration: string;
 }) {
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [screen, setScreen] = useState<"quiz" | "result">("quiz");
@@ -584,7 +586,10 @@ export default function DepartmentQuizPage({
                               className="group relative flex aspect-video w-full items-center justify-center bg-gradient-to-br from-primary to-on-background p-6 text-center cursor-pointer"
                               aria-label={`Play ${t.departments[topThree[0]].title ?? topThree[0]} department video`}
                             >
-                              <DepartmentIllustration department={topThree[0]} />
+                              <DepartmentIllustration
+                                department={topThree[0]}
+                                image={childrensIllustration}
+                              />
                               <div className="halftone-bg pointer-events-none absolute inset-0 opacity-20" />
                               <div className="relative z-10 flex flex-col items-center gap-3">
                                 <span className="flex h-16 w-16 items-center justify-center rounded-none border-2 border-black bg-secondary-container text-on-secondary-container shadow-[4px_4px_0_0_#000] transition-transform duration-200 group-hover:scale-110">
@@ -653,7 +658,10 @@ export default function DepartmentQuizPage({
                                   className="group relative flex aspect-video w-full items-center justify-center bg-gradient-to-br from-surface-container-high to-surface-container-lowest p-4 text-center cursor-pointer"
                                   aria-label={`Play ${displayTitle} department video`}
                                 >
-                                  <DepartmentIllustration department={deptName} />
+                                  <DepartmentIllustration
+                                    department={deptName}
+                                    image={childrensIllustration}
+                                  />
                                   <div className="relative z-10 flex items-center gap-2 rounded-none border border-black bg-on-background px-3 py-1.5 text-xs font-bold uppercase text-surface shadow-[2px_2px_0_0_#000] group-hover:bg-primary transition-colors">
                                     <span className="material-symbols-outlined text-sm">
                                       play_arrow
@@ -763,7 +771,10 @@ export default function DepartmentQuizPage({
                                             onClick={() => setActiveVideo(`explore-${deptName}`)}
                                             className="group relative flex aspect-video w-full items-center justify-center bg-gradient-to-br from-surface-container-high to-surface-container-lowest p-4 text-center cursor-pointer"
                                           >
-                                            <DepartmentIllustration department={deptName} />
+                                            <DepartmentIllustration
+                                              department={deptName}
+                                              image={childrensIllustration}
+                                            />
                                             <div className="relative z-10 flex items-center gap-2 rounded-none border border-black bg-on-background px-3 py-1.5 text-xs font-bold uppercase text-surface shadow-[2px_2px_0_0_#000] group-hover:bg-primary transition-colors">
                                               <span className="material-symbols-outlined text-sm">
                                                 play_arrow
