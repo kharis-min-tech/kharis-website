@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ErrorNotice, IconTile, SectionCard } from "@/components/studio/blocks";
 import { TextField, ToggleField } from "@/components/studio/fields";
-import { ImageDrop, PdfDrop } from "@/components/studio/image-drop";
+import { ImageDrop, PdfDrop, safeMediaUrl } from "@/components/studio/image-drop";
 import { PageHeader } from "@/components/studio/page-header";
 import { PickWorkspace } from "@/components/studio/pick-workspace";
 import { Badge } from "@/components/ui/badge";
@@ -25,21 +25,6 @@ import {
   type FastingSettings,
 } from "../../../../shared/fasting";
 
-function safeHttpOrRelativeUrl(raw: string | null | undefined): string {
-  const trimmed = (raw ?? "").trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
-    return trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
-  } catch {
-    return "";
-  }
-  return "";
-}
-
 function FastingEditor({ workspace }: { workspace: SiteContentsWorkspace }) {
   const { role, reach } = useStudioRole();
   const [draft, setDraft] = useState<FastingSettings | null>(null);
@@ -47,14 +32,14 @@ function FastingEditor({ workspace }: { workspace: SiteContentsWorkspace }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const safeCoverUrl = safeHttpOrRelativeUrl(draft?.coverImageUrl);
+  const safeCoverUrl = safeMediaUrl(draft?.coverImageUrl);
   const devLocalCoverUrl =
     process.env.NODE_ENV === "development" &&
     safeCoverUrl.startsWith("https://images.kharis.org/site-media/")
       ? `/api/media/${safeCoverUrl.slice("https://images.kharis.org/".length)}`
       : "";
   const previewCoverSrc = useDevLocalCover && devLocalCoverUrl ? devLocalCoverUrl : safeCoverUrl;
-  const safePdfUrl = safeHttpOrRelativeUrl(draft?.pdfUrl);
+  const safePdfUrl = safeMediaUrl(draft?.pdfUrl);
 
   useEffect(() => {
     setUseDevLocalCover(false);

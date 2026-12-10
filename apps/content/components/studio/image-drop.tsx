@@ -22,25 +22,29 @@ async function clearUrl(url: string) {
 }
 
 /** Allow only http(s), safe root-relative paths, or optional blob: object URLs in DOM src/href sinks. */
-function safeMediaUrl(raw: string | null | undefined, allowBlob = false): string {
+export function safeMediaUrl(raw: string | null | undefined, allowBlob = false): string {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) return "";
+
+  let candidate = "";
   if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
-    return trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol === "https:" ||
-      parsed.protocol === "http:" ||
-      (allowBlob && parsed.protocol === "blob:")
-    ) {
-      return parsed.href;
+    candidate = trimmed;
+  } else {
+    try {
+      const parsed = new URL(trimmed);
+      if (
+        parsed.protocol === "https:" ||
+        parsed.protocol === "http:" ||
+        (allowBlob && parsed.protocol === "blob:")
+      ) {
+        candidate = parsed.href;
+      }
+    } catch {
+      return "";
     }
-  } catch {
-    return "";
   }
-  return "";
+
+  return candidate.replace(/["'<>]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
 export function ImageDrop({
