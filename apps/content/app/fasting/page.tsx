@@ -25,11 +25,40 @@ import {
   type FastingSettings,
 } from "../../../../shared/fasting";
 
+function safeHttpOrRelativeUrl(raw: string | null | undefined): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+  } catch {
+    return "";
+  }
+  return "";
+}
+
 function FastingEditor({ workspace }: { workspace: SiteContentsWorkspace }) {
   const { role, reach } = useStudioRole();
   const [draft, setDraft] = useState<FastingSettings | null>(null);
+  const [useDevLocalCover, setUseDevLocalCover] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const safeCoverUrl = safeHttpOrRelativeUrl(draft?.coverImageUrl);
+  const devLocalCoverUrl =
+    process.env.NODE_ENV === "development" &&
+    safeCoverUrl.startsWith("https://images.kharis.org/site-media/")
+      ? `/api/media/${safeCoverUrl.slice("https://images.kharis.org/".length)}`
+      : "";
+  const previewCoverSrc = useDevLocalCover && devLocalCoverUrl ? devLocalCoverUrl : safeCoverUrl;
+  const safePdfUrl = safeHttpOrRelativeUrl(draft?.pdfUrl);
+
+  useEffect(() => {
+    setUseDevLocalCover(false);
+  }, [safeCoverUrl]);
 
   const isKp2 = workspace === "kp2";
   const siteLabel = isKp2 ? "KP2 Website" : "Kharis Website";
@@ -185,18 +214,13 @@ function FastingEditor({ workspace }: { workspace: SiteContentsWorkspace }) {
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Preview · {fastingToolbarLabel(draft.dateBadge)}
               </p>
-              {draft.coverImageUrl.trim() ? (
+              {previewCoverSrc ? (
                 <div className="mx-auto max-w-md overflow-hidden border border-border bg-background">
                   <img
-                    src={draft.coverImageUrl.trim()}
+                    src={previewCoverSrc}
                     alt={draft.coverImageAlt || draft.title}
-                    onError={(event) => {
-                      if (
-                        process.env.NODE_ENV === "development" &&
-                        event.currentTarget.src.startsWith("https://images.kharis.org/site-media/")
-                      ) {
-                        event.currentTarget.src = `/api/media/${event.currentTarget.src.slice("https://images.kharis.org/".length)}`;
-                      }
+                    onError={() => {
+                      if (!useDevLocalCover && devLocalCoverUrl) setUseDevLocalCover(true);
                     }}
                     className="block h-auto w-full object-contain"
                   />
@@ -255,13 +279,13 @@ function FastingEditor({ workspace }: { workspace: SiteContentsWorkspace }) {
               placeholder="https://images.kharis.org/site-media/fasting/..."
             />
 
-            {draft.pdfUrl.trim() ? (
+            {safePdfUrl ? (
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-xs">
                 <span className="truncate font-medium text-foreground">
                   PDF linked and ready to download
                 </span>
                 <a
-                  href={draft.pdfUrl.trim()}
+                  href={safePdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline"

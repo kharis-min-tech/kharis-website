@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, ImagePlus, Video, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,28 @@ import { cn } from "@/lib/utils";
 async function clearUrl(url: string) {
   const path = pathFromPublicUrl(url);
   if (path) await removeStored(path).catch(() => undefined);
+}
+
+/** Allow only http(s), safe root-relative paths, or optional blob: object URLs in DOM src/href sinks. */
+function safeMediaUrl(raw: string | null | undefined, allowBlob = false): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      (allowBlob && parsed.protocol === "blob:")
+    ) {
+      return parsed.href;
+    }
+  } catch {
+    return "";
+  }
+  return "";
 }
 
 export function ImageDrop({
@@ -45,8 +67,21 @@ export function ImageDrop({
   const [progress, setProgress] = useState<number | null>(null);
   const [paste, setPaste] = useState("");
   const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const [useDevLocal, setUseDevLocal] = useState(false);
   const waitingForSave = Boolean(branch && !branch.id);
   const needsSave = waitingForSave && !onQueue;
+
+  const basePreviewSrc = safeMediaUrl(localPreview, true) || safeMediaUrl(value);
+  const devFallbackSrc =
+    process.env.NODE_ENV === "development" &&
+    basePreviewSrc.startsWith("https://images.kharis.org/site-media/")
+      ? `/api/media/${basePreviewSrc.slice("https://images.kharis.org/".length)}`
+      : "";
+  const previewSrc = useDevLocal && devFallbackSrc ? devFallbackSrc : basePreviewSrc;
+
+  useEffect(() => {
+    setUseDevLocal(false);
+  }, [basePreviewSrc]);
 
   async function takeFile(file: File | undefined) {
     if (!file) return;
@@ -109,17 +144,12 @@ export function ImageDrop({
           void takeFile(event.dataTransfer.files[0]);
         }}
       >
-        {localPreview || value ? (
+        {previewSrc ? (
           <img
-            src={localPreview || value}
+            src={previewSrc}
             alt=""
-            onError={(event) => {
-              if (
-                process.env.NODE_ENV === "development" &&
-                event.currentTarget.src.startsWith("https://images.kharis.org/site-media/")
-              ) {
-                event.currentTarget.src = `/api/media/${event.currentTarget.src.slice("https://images.kharis.org/".length)}`;
-              }
+            onError={() => {
+              if (!useDevLocal && devFallbackSrc) setUseDevLocal(true);
             }}
             className="max-h-36 rounded-md object-cover"
           />
@@ -158,7 +188,9 @@ export function ImageDrop({
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              if (paste.trim()) onChange(paste.trim());
+              const safe = safeMediaUrl(paste);
+              if (safe) onChange(safe);
+              else if (paste.trim()) toast.error("Enter a valid http(s) or relative image URL.");
               setPaste("");
             }
           }}
@@ -166,7 +198,9 @@ export function ImageDrop({
         <Button
           variant="outline"
           onClick={() => {
-            if (paste.trim()) onChange(paste.trim());
+            const safe = safeMediaUrl(paste);
+            if (safe) onChange(safe);
+            else if (paste.trim()) toast.error("Enter a valid http(s) or relative image URL.");
             setPaste("");
           }}
         >
@@ -366,9 +400,11 @@ export function VideoDrop({
     }
   }
 
+  const safeVideoSrc = safeMediaUrl(value);
   const isDirectVideo =
-    Boolean(value) &&
-    (/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(value) || value.includes("/storage/v1/object/public/"));
+    Boolean(safeVideoSrc) &&
+    (/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(safeVideoSrc) ||
+      safeVideoSrc.includes("/storage/v1/object/public/"));
 
   return (
     <div>
@@ -378,7 +414,7 @@ export function VideoDrop({
           <div className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
             {isDirectVideo ? (
               <video
-                src={value}
+                src={safeVideoSrc}
                 controls
                 playsInline
                 preload="metadata"
@@ -491,6 +527,7 @@ export function PdfDrop({
     await onChange("");
   }
 
+  const safePdfHref = safeMediaUrl(value);
   const fileName = value ? decodeURIComponent(value.split("/").pop()?.split("?")[0] || "PDF") : "";
 
   return (
@@ -501,14 +538,18 @@ export function PdfDrop({
           <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-3">
             <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <a
-                href={value}
-                target="_blank"
-                rel="noreferrer"
-                className="block truncate text-sm font-medium text-primary underline-offset-2 hover:underline"
-              >
-                {fileName}
-              </a>
+              {safePdfHref ? (
+                <a
+                  href={safePdfHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block truncate text-sm font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {fileName}
+                </a>
+              ) : (
+                <p className="truncate text-sm font-medium text-muted-foreground">{fileName}</p>
+              )}
               <p className="text-xs text-muted-foreground">PDF ready on the site</p>
             </div>
             <div className="flex shrink-0 gap-2">
