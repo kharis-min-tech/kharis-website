@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
+import { EVENT_CHAPTERS, EXTRA_ISSUES } from "../../kp2/components/life-book/data";
+import { sectionDefaults } from "./site-contents-defaults";
 import {
   emptyListSlot,
   pagesForWorkspace,
@@ -7,6 +9,39 @@ import {
   type MediaItem,
   type SectionDef,
 } from "./site-contents-schema";
+
+describe("KP2 Life media", () => {
+  it("exposes every displayed chapter and adventure, with the site's current galleries as defaults", () => {
+    const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
+    for (const chapter of EVENT_CHAPTERS) {
+      for (const part of ["splash", "panels", "video", "gallery"]) {
+        expect(sections.some((section) => section.id === `event-${chapter.id}-${part}`)).toBe(true);
+      }
+      expect(
+        sectionDefaults("kp2", "life", `event-${chapter.id}-gallery`).map((item) => item.url),
+      ).toEqual(chapter.gallery.map((photo) => photo.src));
+    }
+    for (const issue of EXTRA_ISSUES) {
+      expect(sections.some((section) => section.id === `issue-${issue.id}-cover`)).toBe(true);
+      expect(
+        sectionDefaults("kp2", "life", `issue-${issue.id}-gallery`).map((item) => item.url),
+      ).toEqual(issue.gallery.map((photo) => photo.src));
+    }
+  });
+
+  it("keeps media slots for stories that are not currently displayed", () => {
+    const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
+    for (const id of [
+      "event-fun-day-gallery",
+      "issue-bible-speak-gallery",
+      "issue-serve-gallery",
+    ]) {
+      expect(sections.find((section) => section.id === id)?.label).toContain(
+        "not currently displayed",
+      );
+    }
+  });
+});
 
 function lifeSections(): SectionDef[] {
   const life = pagesForWorkspace("kharis").find((page) => page.id === "life");

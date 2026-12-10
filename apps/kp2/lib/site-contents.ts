@@ -22,6 +22,7 @@ export type SingleSlot = {
 
 export type ListSlot = {
   items: MediaItem[];
+  customized?: boolean;
 };
 
 export type PageContents = Record<string, SingleSlot | ListSlot>;
@@ -57,7 +58,10 @@ function readSingle(value: unknown): SingleSlot {
 function readList(value: unknown): ListSlot {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const rawItems = Array.isArray(row.items) ? row.items : [];
-  return { items: rawItems.map(readMediaItem) };
+  return {
+    items: rawItems.map(readMediaItem),
+    ...(row.customized === true ? { customized: true } : {}),
+  };
 }
 
 function isListSlot(value: unknown): value is ListSlot {

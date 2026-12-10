@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MobileMenu, type MobileNavItem } from "@/components/MobileMenu";
 import { useKpSiteFeatures } from "@/components/KpSiteFeaturesProvider";
 import { pageReloadStorageKey } from "@/lib/page-reload";
+import { useSiteMedia } from "@/components/SiteMedia";
 
 type NavItem = MobileNavItem;
 
@@ -46,9 +47,8 @@ const NAV_ITEMS: NavItem[] = [
 const linkBase =
   "kp-nav-link relative font-body-md text-[13px] font-bold uppercase tracking-wide text-on-background transition-colors duration-200";
 
-const KP2_LOGO = "https://images.kharis.org/site-images/kp2/2d0d7fb8b146df33/kp2-logo-new.png";
-
 export function SiteHeader() {
+  const { headerLogo } = useSiteMedia();
   const pathname = usePathname() || "/";
   const { fastingEnabled } = useKpSiteFeatures();
   const visibleNavItems = fastingEnabled
@@ -120,7 +120,7 @@ export function SiteHeader() {
             className="kp-header-logo shrink-0 flex items-center group"
           >
             <img
-              src={KP2_LOGO}
+              src={headerLogo}
               alt="KP2 Kharis Phase 2"
               width={600}
               height={600}
@@ -255,7 +255,7 @@ export function SiteHeader() {
         open={open}
         onClose={closeMobile}
         items={visibleNavItems}
-        logo={KP2_LOGO}
+        logo={headerLogo}
         isActive={isActive}
         isCurrent={(to) => pathname === to}
       />

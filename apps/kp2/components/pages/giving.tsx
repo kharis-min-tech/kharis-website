@@ -12,9 +12,11 @@ type HeroPhoto = { src: string; alt: string; position: string };
 function GivingPage({
   branches,
   heroStack,
+  buildingPhoto,
 }: {
   branches: GivingLocation[];
   heroStack: HeroPhoto[];
+  buildingPhoto: string;
 }) {
   return (
     <div className="bg-background text-on-background font-body-md selection:bg-secondary-container selection:text-on-secondary-container">
@@ -64,7 +66,7 @@ function GivingPage({
             <figure className="relative">
               <div className="absolute inset-0 translate-x-3 translate-y-3 bg-[#f7be1d] border-4 border-black" />
               <img
-                src={SPURGEONS_CENTRE.image}
+                src={buildingPhoto}
                 alt="An artist's impression of the renovated Spurgeon's Centre in South London"
                 loading="lazy"
                 decoding="async"

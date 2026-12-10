@@ -100,6 +100,11 @@ export default async function Home() {
     ),
     testimonyPhotos,
     appScreens,
+    knowKharis: listOrFallback(listSlot(contents, "home", "knowKharis"), [
+      KP2_PHOTOS.baptismFamily.src,
+      KP2_PHOTOS.serviceTogether.src,
+      KP2_PHOTOS.serviceSaxophone.src,
+    ]),
   };
 
   return <Page testimonials={testimonials} branchPins={branchPins} media={media} />;

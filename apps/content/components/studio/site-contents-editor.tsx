@@ -114,9 +114,10 @@ function previewList(
   defaults: DefaultMedia[],
 ): Array<{ item: DefaultMedia; usingDefault: boolean }> {
   const items = value?.items ?? [];
+  if (section.kind === "orderedList" && value?.customized && items.length === 0) return [];
   const studioFilled = items.some((item) => item.url.trim());
 
-  if (!studioFilled) {
+  if (!studioFilled && !value?.customized) {
     if (defaults.length) {
       return defaults.map((item) => ({ item, usingDefault: true }));
     }
@@ -148,7 +149,7 @@ function previewList(
         usingDefault: false,
       };
     }
-    if (fallback) return { item: fallback, usingDefault: true };
+    if (fallback && !value?.customized) return { item: fallback, usingDefault: true };
     return {
       item: { kind: "image" as const, url: "", posterUrl: "", alt: "" },
       usingDefault: true,
@@ -235,7 +236,7 @@ function SectionPreview({
           ))
         ) : (
           <div className="col-span-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No default media mapped for this section yet.
+            No media in this section.
           </div>
         )}
       </div>
@@ -512,7 +513,10 @@ function SectionEditor({
       setActiveSlotIndex(index);
       return;
     }
-    const next = [...list.items];
+    const next =
+      list.items.length === 0 && !list.customized && workspace === "kp2" && pageId === "life"
+        ? sectionDefaults(workspace, pageId, section.id).map((item) => ({ ...item }))
+        : [...list.items];
     while (next.length <= index) next.push(emptyMediaItem(allowVideo ? "image" : "image"));
     onChange({ items: next });
     setActiveSlotIndex(index);
@@ -667,9 +671,19 @@ function SectionEditor({
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      const nextIndex = (value as ListSlot).items.length;
+                      const current = (value as ListSlot).items;
+                      const items =
+                        current.length === 0 &&
+                        !(value as ListSlot).customized &&
+                        workspace === "kp2" &&
+                        pageId === "life"
+                          ? sectionDefaults(workspace, pageId, section.id).map((item) => ({
+                              ...item,
+                            }))
+                          : current;
+                      const nextIndex = items.length;
                       onChange({
-                        items: [...(value as ListSlot).items, emptyMediaItem()],
+                        items: [...items, emptyMediaItem()],
                       });
                       setActiveSlotIndex(nextIndex);
                     }}
@@ -899,11 +913,19 @@ export function SiteContentsPageEditor({
     setContents((current) => {
       if (!current) return current;
       const page = current.pages[pageId] ?? {};
+      const section = def?.sections.find((item) => item.id === sectionId);
+      const saved =
+        workspace === "kp2" &&
+        pageId === "life" &&
+        section?.kind === "orderedList" &&
+        "items" in next
+          ? { ...next, customized: true }
+          : next;
       return {
         ...current,
         pages: {
           ...current.pages,
-          [pageId]: { ...page, [sectionId]: next },
+          [pageId]: { ...page, [sectionId]: saved },
         },
       };
     });

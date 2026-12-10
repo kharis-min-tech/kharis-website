@@ -14,7 +14,6 @@ import { WhyWeServe } from "@/components/WhyWeServe";
 import {
   QUIZ_BRANCHES,
   QUIZ_LANGUAGES,
-  QUIZ_HERO_IMAGES,
   QUIZ_TRANSLATIONS,
   UPCOMING_LANGUAGES,
   type QuizOption,
@@ -72,7 +71,11 @@ type PersistedQuizState = {
   scores?: Record<string, number>;
 };
 
-export default function DepartmentQuizPage() {
+export default function DepartmentQuizPage({
+  heroImages,
+}: {
+  heroImages: { src: string; alt: string }[];
+}) {
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [screen, setScreen] = useState<"quiz" | "result">("quiz");
   const [hydrated, setHydrated] = useState(false);
@@ -183,10 +186,10 @@ export default function DepartmentQuizPage() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      setHeroSlide((current) => (current + 1) % QUIZ_HERO_IMAGES.length);
+      setHeroSlide((current) => (current + 1) % heroImages.length);
     }, 4500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [heroImages.length]);
 
   const t = useMemo(() => QUIZ_TRANSLATIONS[lang] ?? QUIZ_TRANSLATIONS.en, [lang]);
 
@@ -326,7 +329,7 @@ export default function DepartmentQuizPage() {
 
       <header className="kp-quiz-hero relative box-border w-full border-b-4 border-primary bg-[#151218] text-white">
         <div className="absolute inset-0 overflow-hidden">
-          {QUIZ_HERO_IMAGES.map((image, index) => (
+          {heroImages.map((image, index) => (
             <img
               key={image.src}
               src={image.src}
