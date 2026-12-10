@@ -2,7 +2,14 @@ import Page from "@/components/pages/giving";
 import { pageMeta } from "@/lib/seo";
 import { listBranches } from "@/lib/branches";
 import { KP2_PHOTOS } from "@/lib/photography";
-import { fetchSiteContents, listOrFallback, listSlot } from "@/lib/site-contents";
+import {
+  fetchSiteContents,
+  listOrFallback,
+  listSlot,
+  mediaOrFallback,
+  singleSlot,
+} from "@/lib/site-contents";
+import { SPURGEONS_CENTRE } from "@/lib/spurgeons";
 
 export const revalidate = 60;
 
@@ -34,6 +41,10 @@ export default async function Giving() {
     <Page
       branches={branches.map(({ slug, name, givingLink }) => ({ slug, name, givingLink }))}
       heroStack={heroStack}
+      buildingPhoto={mediaOrFallback(
+        singleSlot(contents, "giving", "building"),
+        SPURGEONS_CENTRE.image,
+      )}
     />
   );
 }

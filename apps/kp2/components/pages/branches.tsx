@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteMedia } from "@/components/SiteMedia";
+
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -12,8 +14,6 @@ import { hasCoords, mapsQuery, splitServices, type Branch } from "@/lib/branches
 import { mapsDirectionsUrl } from "@/lib/calendar";
 import "@/components/comic-map.css";
 import "@/components/branch-cards.css";
-
-const BRANCH_MARK = "https://images.kharis.org/site-images/main/113a6a24b1d3741b/kharis-logo.png";
 
 const normalizeText = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -63,6 +63,7 @@ type SearchOrigin = { lat: number; lng: number; label: string; query: string };
 
 function BranchesPage({ branches }: { branches: Branch[] }) {
   const router = useRouter();
+  const { churchLogo } = useSiteMedia();
   const [query, setQuery] = useState("");
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const [searchOrigin, setSearchOrigin] = useState<SearchOrigin | null>(null);
@@ -402,7 +403,7 @@ function BranchesPage({ branches }: { branches: Branch[] }) {
                       <img src={branch.image} alt="" loading="lazy" decoding="async" />
                     ) : (
                       <span className="kp-branch-card__fallback">
-                        <img src={BRANCH_MARK} alt="" />
+                        <img src={churchLogo} alt="" />
                         <span>{branch.city || branch.name}</span>
                       </span>
                     )}

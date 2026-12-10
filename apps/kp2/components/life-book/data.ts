@@ -12,8 +12,8 @@
  */
 
 import { LIFE_ACTIVITIES } from "../../../../shared/life-activities";
-import { KP2_PHOTOS } from "@/lib/photography";
-import { publicAsset } from "@/lib/public-asset";
+import { KP2_PHOTOS } from "../../lib/photography";
+import { publicAsset } from "../../lib/public-asset";
 
 export type BookPhoto = { src: string; alt: string; position?: string };
 export type BookVideo = { src: string; poster: string };
@@ -690,6 +690,18 @@ export const EXTRA_ISSUES: ExtraIssue[] = [
       ),
     ],
   },
+];
+
+/** Include saved, currently hidden stories so editors can prepare their media. */
+export const EDITABLE_EVENT_CHAPTERS: EventChapter[] = [
+  ...EVENT_CHAPTERS,
+  ...[...SAVED_EVENT_CHAPTERS, ...NEW_EVENT_CHAPTERS].filter(
+    (event) => !EVENT_CHAPTERS.some((shown) => shown.id === event.id),
+  ),
+];
+export const EDITABLE_EXTRA_ISSUES: ExtraIssue[] = [
+  ...EXTRA_ISSUES,
+  ...ALL_EXTRA_ISSUES.filter((issue) => !EXTRA_ISSUES.some((shown) => shown.id === issue.id)),
 ];
 
 /** The contents page, the inside cover and the page counter all read from this. */

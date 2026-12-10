@@ -6,6 +6,7 @@ export type MediaItem = {
   url: string;
   posterUrl: string;
   alt: string;
+  key?: string;
 };
 
 export type SingleSlot = {
@@ -15,6 +16,7 @@ export type SingleSlot = {
 
 export type ListSlot = {
   items: MediaItem[];
+  customized?: boolean;
 };
 
 export type PageContents = Record<string, SingleSlot | ListSlot>;
@@ -36,6 +38,7 @@ function readMediaItem(value: unknown): MediaItem {
     url: readString(row.url),
     posterUrl: readString(row.posterUrl),
     alt: readString(row.alt),
+    ...(readString(row.key) ? { key: readString(row.key) } : {}),
   };
 }
 
@@ -47,7 +50,10 @@ function readSingle(value: unknown): SingleSlot {
 function readList(value: unknown): ListSlot {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const rawItems = Array.isArray(row.items) ? row.items : [];
-  return { items: rawItems.map(readMediaItem) };
+  return {
+    items: rawItems.map(readMediaItem),
+    ...(row.customized === true ? { customized: true } : {}),
+  };
 }
 
 function isListSlot(value: unknown): value is ListSlot {

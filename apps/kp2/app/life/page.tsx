@@ -1,6 +1,8 @@
 import Page from "@/components/pages/life";
 import { getUpcomingEvents, type ChurchEvent } from "@/lib/events";
 import { pageMeta } from "@/lib/seo";
+import { fetchSiteContents } from "@/lib/site-contents";
+import { lifeBookMedia } from "@/components/life-book/studio-media";
 
 export const revalidate = 60;
 
@@ -18,5 +20,6 @@ export default async function Life() {
   } catch {
     // The comic still reads without the diary.
   }
-  return <Page events={events} />;
+  const contents = await fetchSiteContents("kp2");
+  return <Page events={events} media={lifeBookMedia(contents)} />;
 }

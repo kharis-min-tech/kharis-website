@@ -1,10 +1,16 @@
-export function DepartmentIllustration({ department }: { department: string }) {
+export function DepartmentIllustration({
+  department,
+  image,
+}: {
+  department: string;
+  image: string;
+}) {
   if (department !== "Children's Department") return null;
 
   return (
     <>
       <img
-        src="https://images.kharis.org/site-images/kp2/43bd4a0c466fb815/illustrations/childrens-ministry-v2.webp"
+        src={image}
         alt="Illustration of a teacher sharing a Bible story with children"
         loading="lazy"
         decoding="async"

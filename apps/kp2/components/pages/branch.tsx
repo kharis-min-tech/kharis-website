@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteMedia } from "@/components/SiteMedia";
+
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -25,8 +27,6 @@ import type { ChurchEvent } from "@/lib/events";
 import "@/components/branch-cards.css";
 import { HONEYPOT_FIELD, TURNSTILE_FIELD } from "../../../../shared/form-fields";
 import { HoneypotField, useTurnstile } from "../../../../shared/form-widgets";
-
-const BRANCH_MARK = "https://images.kharis.org/site-images/main/113a6a24b1d3741b/kharis-logo.png";
 
 function usablePhone(phone: string) {
   const national = phone.replace(/\D/g, "").replace(/^44/, "");
@@ -107,6 +107,7 @@ function BranchPage({
   events: ChurchEvent[];
 }) {
   const router = useRouter();
+  const { churchLogo } = useSiteMedia();
   const nextVisit = visitItem(branch);
   const directions = visitDirections(branch);
   const { sunday, midweek } = splitServices(branch.services);
@@ -372,7 +373,7 @@ function BranchPage({
                 />
               ) : (
                 <span className="kp-branch-card__fallback">
-                  <img src={BRANCH_MARK} alt="" />
+                  <img src={churchLogo} alt="" />
                   <span>{branch.city || branch.name}</span>
                 </span>
               )}
@@ -886,7 +887,7 @@ function BranchPage({
                       />
                     ) : (
                       <span className="kp-branch-card__fallback">
-                        <img src={BRANCH_MARK} alt="" />
+                        <img src={churchLogo} alt="" />
                         <span>{item.city || item.name}</span>
                       </span>
                     )}

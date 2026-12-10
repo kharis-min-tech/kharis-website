@@ -3,6 +3,12 @@ import { HERO_SLIDES } from "../../../shared/hero-media";
 import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
 import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
 import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
+import {
+  EDITABLE_EVENT_CHAPTERS,
+  EDITABLE_EXTRA_ISSUES,
+  EVENT_CHAPTERS,
+  EXTRA_ISSUES,
+} from "../../kp2/components/life-book/data";
 import type { WorkspaceId } from "@/lib/workspaces";
 
 /** Website workspaces that own site-contents config. */
@@ -36,6 +42,8 @@ export type SingleSlot = {
 
 export type ListSlot = {
   items: MediaItem[];
+  /** Distinguishes a deliberately empty gallery from an untouched default. */
+  customized?: boolean;
 };
 
 export type SectionKind = "single" | "fixedList" | "orderedList" | "deferred";
@@ -59,6 +67,8 @@ export type SectionDef = {
   maxItems?: number;
   /** Allow video (+ poster) in list/single slots */
   allowVideo?: boolean;
+  /** Replace selected videos in the automatic YouTube message feed. */
+  editor?: "youtube-overrides";
 };
 
 export type PageDef = {
@@ -152,6 +162,63 @@ const ACTIVITY_GALLERY_SECTIONS: SectionDef[] = LIFE_ACTIVITIES.map((activity) =
   minItems: 0,
   maxItems: 60,
 }));
+
+const KP2_LIFE_SECTIONS: SectionDef[] = [
+  { id: "cover", label: "Book cover", hint: "The front cover photograph.", kind: "single" },
+  { id: "welcome", label: "Welcome page", hint: "The first page photograph.", kind: "single" },
+  {
+    id: "origin",
+    label: "Origin story photographs",
+    hint: "Grow, serve and belong panels.",
+    kind: "fixedList",
+    itemCount: 3,
+  },
+  ...EDITABLE_EVENT_CHAPTERS.flatMap((event): SectionDef[] => [
+    {
+      id: `event-${event.id}-splash`,
+      label: `${event.title}${EVENT_CHAPTERS.some((shown) => shown.id === event.id) ? "" : " (not currently displayed)"}: main photograph`,
+      hint: "The chapter's opening photograph.",
+      kind: "single",
+    },
+    {
+      id: `event-${event.id}-panels`,
+      label: `${event.title}${EVENT_CHAPTERS.some((shown) => shown.id === event.id) ? "" : " (not currently displayed)"}: story photographs`,
+      hint: "The two photographs on the story page.",
+      kind: "fixedList",
+      itemCount: 2,
+    },
+    {
+      id: `event-${event.id}-video`,
+      label: `${event.title}${EVENT_CHAPTERS.some((shown) => shown.id === event.id) ? "" : " (not currently displayed)"}: opening video`,
+      hint: "Optional video and its poster for the opening page.",
+      kind: "fixedList",
+      itemCount: 1,
+      allowVideo: true,
+    },
+    {
+      id: `event-${event.id}-gallery`,
+      label: `${event.title}${EVENT_CHAPTERS.some((shown) => shown.id === event.id) ? "" : " (not currently displayed)"}: gallery`,
+      hint: "Photographs shown when the gallery is opened.",
+      kind: "orderedList",
+      maxItems: 60,
+    },
+  ]),
+  ...EDITABLE_EXTRA_ISSUES.flatMap((issue): SectionDef[] => [
+    {
+      id: `issue-${issue.id}-cover`,
+      label: `${issue.title}${EXTRA_ISSUES.some((shown) => shown.id === issue.id) ? "" : " (not currently displayed)"}: cover`,
+      hint: "The adventure's cover photograph.",
+      kind: "single",
+    },
+    {
+      id: `issue-${issue.id}-gallery`,
+      label: `${issue.title}${EXTRA_ISSUES.some((shown) => shown.id === issue.id) ? "" : " (not currently displayed)"}: gallery`,
+      hint: "Photographs shown when the adventure is opened.",
+      kind: "orderedList",
+      maxItems: 60,
+    },
+  ]),
+];
 
 export const KHARIS_PAGES: PageDef[] = [
   {
@@ -365,10 +432,42 @@ export const KHARIS_PAGES: PageDef[] = [
 
 export const KP2_PAGES: PageDef[] = [
   {
+    id: "site",
+    label: "Site-wide",
+    hint: "Logos shown across KP2.",
+    sections: [
+      {
+        id: "headerLogo",
+        label: "Header logo",
+        hint: "The KP2 logo in the navigation.",
+        kind: "single",
+      },
+      {
+        id: "churchLogo",
+        label: "Church logo",
+        hint: "The logo on the loading screen and branch placeholders.",
+        kind: "single",
+      },
+      {
+        id: "footerLogo",
+        label: "Footer logo",
+        hint: "The Evangelical Alliance logo in the footer.",
+        kind: "single",
+      },
+    ],
+  },
+  {
     id: "home",
     label: "Home",
     hint: "Hero mosaic, intro, pastor, testimonies and app screens.",
     sections: [
+      {
+        id: "knowKharis",
+        label: "Get to know Kharis",
+        hint: "The About Us, The way we live and Our service to God cards.",
+        kind: "fixedList",
+        itemCount: 3,
+      },
       {
         id: "heroMosaic",
         label: "Hero mosaic",
@@ -444,36 +543,27 @@ export const KP2_PAGES: PageDef[] = [
   {
     id: "life",
     label: "Life",
-    /* The print hero this page used to open with was replaced by the comic
-       book: fourteen event chapters, each with a splash photograph and some
-       with a clip, plus the extra issues on the ring.
-
-       Wiring it needs a per-chapter editor rather than the flat slots this
-       page model has, which is why it is still listed as deferred.
-
-       It is not, as this comment used to claim, the largest run of pictures
-       Studio cannot reach: the book holds thirteen (ten stills and three
-       clips), against the 196 behind Kharis Life, which is now wired. The
-       claim sent at least one reader at the wrong one first. */
-    hint: "The Life comic book. Its chapters are curated in code for now.",
-    sections: [
-      {
-        id: "lifeBook",
-        label: "Comic book chapters",
-        hint: "Coming soon. Each chapter's splash, panels and gallery stay in code for now.",
-        kind: "deferred",
-      },
-    ],
+    hint: "Photographs and videos throughout the Life comic book.",
+    sections: KP2_LIFE_SECTIONS,
   },
   {
     id: "messages",
     label: "Messages",
-    hint: "Messages page background. YouTube stays live from the API.",
+    hint: "Messages page background and individual YouTube video replacements.",
     sections: [
+      {
+        id: "youtubeOverrides",
+        label: "Message videos",
+        hint: "Replace a video or its thumbnail while keeping the automatic YouTube feed.",
+        kind: "orderedList",
+        maxItems: 120,
+        allowVideo: true,
+        editor: "youtube-overrides",
+      },
       {
         id: "heroBackground",
         label: "Hero background",
-        hint: "Background photograph behind the messages hero.",
+        hint: "Shown when no message video is available for the hero.",
         kind: "single",
       },
     ],
@@ -483,6 +573,12 @@ export const KP2_PAGES: PageDef[] = [
     label: "Giving",
     hint: "Giving page hero stack.",
     sections: [
+      {
+        id: "building",
+        label: "Building fund photograph",
+        hint: "The Spurgeon's Centre picture.",
+        kind: "single",
+      },
       {
         id: "heroStack",
         label: "Hero stack",
@@ -515,6 +611,26 @@ export const KP2_PAGES: PageDef[] = [
         label: "Hero",
         hint: "Media page parallax photograph.",
         kind: "single",
+      },
+    ],
+  },
+  {
+    id: "quiz",
+    label: "Department quiz",
+    hint: "The photographs behind the quiz introduction. Department videos are managed under Department Videos.",
+    sections: [
+      {
+        id: "childrensIllustration",
+        label: "Children's department illustration",
+        hint: "The background on children's department recommendations.",
+        kind: "single",
+      },
+      {
+        id: "heroPhotos",
+        label: "Quiz slideshow",
+        hint: "The seven photographs in the opening slideshow.",
+        kind: "fixedList",
+        itemCount: 7,
       },
     ],
   },

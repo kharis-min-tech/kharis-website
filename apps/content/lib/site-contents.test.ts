@@ -10,7 +10,7 @@ vi.mock("./studio-data", () => ({
   studioData: { list, upsert, updateWhere },
 }));
 
-const { saveSitePage } = await import("./site-contents");
+const { saveSitePage, parseSiteContents } = await import("./site-contents");
 
 type Stored = {
   pages: Record<string, Record<string, unknown>>;
@@ -43,6 +43,50 @@ beforeEach(() => {
 });
 
 describe("saveSitePage", () => {
+  it("preserves a message's original YouTube link when saving a replacement", async () => {
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", {}));
+    updateWhere.mockResolvedValue(1);
+    await saveSitePage(
+      "kp2",
+      "messages",
+      contentsWith("messages", {
+        youtubeOverrides: {
+          items: [
+            {
+              kind: "video",
+              key: "https://youtu.be/NOiT8EPTMrg",
+              url: "https://youtu.be/KBFfpU0mX2U",
+              posterUrl: "",
+              alt: "New message",
+            },
+          ],
+        },
+      }),
+    );
+    const [, , patch] = updateWhere.mock.calls[0];
+    const stored = (patch as { value: Stored }).value;
+    expect(parseSiteContents("kp2", stored).pages.messages?.youtubeOverrides).toMatchObject({
+      items: [{ key: "https://youtu.be/NOiT8EPTMrg", url: "https://youtu.be/KBFfpU0mX2U" }],
+    });
+  });
+  it("preserves an intentionally empty KP2 Life gallery when publishing", async () => {
+    const section = "event-bass-gallery";
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", {}));
+    updateWhere.mockResolvedValue(1);
+    await saveSitePage(
+      "kp2",
+      "life",
+      contentsWith("life", {
+        [section]: { items: [], customized: true },
+      }),
+    );
+    const [, , patch] = updateWhere.mock.calls[0];
+    const stored = (patch as { value: Stored }).value;
+    expect(parseSiteContents("kp2", stored).pages.life?.[section]).toEqual({
+      items: [],
+      customized: true,
+    });
+  });
   it("keeps the pages it is not editing", async () => {
     list.mockResolvedValue(
       row("2026-12-01T10:00:00.000Z", {

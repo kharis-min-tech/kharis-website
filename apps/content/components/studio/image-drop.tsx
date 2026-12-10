@@ -21,6 +21,9 @@ async function clearUrl(url: string) {
   if (path) await removeStored(path).catch(() => undefined);
 }
 
+// Site contents are published only on Save, and the same file may be used in
+// several slots. Keep the old object when changing an unsaved draft.
+
 export function ImageDrop({
   label,
   value,
@@ -73,7 +76,7 @@ export function ImageDrop({
           file,
           onProgress: setProgress,
         });
-        if (value) await clearUrl(value);
+        if (value && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.publicUrl, uploaded.key);
       } else {
         const uploaded = await uploadImage(
@@ -83,7 +86,7 @@ export function ImageDrop({
           mediaBranchId,
           subfolder,
         );
-        if (value) await clearUrl(value);
+        if (value && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.url, uploaded.path);
       }
       toast.success("Image uploaded");
@@ -166,7 +169,7 @@ export function ImageDrop({
             size="icon"
             aria-label="Remove image"
             onClick={() => {
-              void clearUrl(value);
+              if (folder !== "site-contents") void clearUrl(value);
               onChange("");
             }}
           >
@@ -344,7 +347,7 @@ export function VideoDrop({
         mediaBranchId,
         subfolder,
       );
-      if (value) await clearUrl(value);
+      if (value && folder !== "site-contents") await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("Video uploaded");
     } catch (error) {
@@ -400,7 +403,7 @@ export function VideoDrop({
                 size="sm"
                 disabled={uploading}
                 onClick={async () => {
-                  await clearUrl(value);
+                  if (folder !== "site-contents") await clearUrl(value);
                   await onChange("");
                 }}
               >

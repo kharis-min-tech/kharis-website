@@ -73,7 +73,7 @@ function readList(value: unknown, section: SectionDef): ListSlot {
   }
 
   const max = section.maxItems ?? 24;
-  return { items: items.slice(0, max) };
+  return { items: items.slice(0, max), ...(row.customized === true ? { customized: true } : {}) };
 }
 
 function emptySection(section: SectionDef): SingleSlot | ListSlot {
@@ -195,7 +195,10 @@ function cleanPage(page: PageDef, incoming: PageContents): PageContents {
       const max = section.maxItems ?? 24;
       items = items.slice(0, max);
     }
-    nextPage[section.id] = { items };
+    nextPage[section.id] = {
+      items,
+      ...(section.kind === "orderedList" && list.customized ? { customized: true } : {}),
+    };
   }
   return nextPage;
 }
