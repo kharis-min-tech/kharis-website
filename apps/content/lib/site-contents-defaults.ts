@@ -602,6 +602,15 @@ const KP2: WorkspaceMeta = {
     },
   },
   quiz: {
+    childrensIllustration: {
+      path: "/quiz",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/kp2/43bd4a0c466fb815/illustrations/childrens-ministry-v2.webp",
+          "A teacher sharing a Bible story with children",
+        ),
+      ],
+    },
     heroPhotos: {
       path: "/quiz",
       defaults: [

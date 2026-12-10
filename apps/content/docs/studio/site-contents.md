@@ -59,7 +59,7 @@ Some spots are a set rather than a single picture: the hero rail, the pastor por
 
 On KP2's Life page, each chapter and adventure has its own cover or main image and gallery. Search by its name to find it. The first edit brings the existing gallery into the editor, so you can replace or reorder pictures without losing the rest. Removing every picture leaves that gallery empty. Items marked **not currently displayed** can be prepared here, but will not appear on the site until the corresponding story is made visible.
 
-Branch photos and videos are edited on the relevant branch under **Branches**. Quiz department videos are under **Department Videos**. The Messages page's teaching list and thumbnails come automatically from YouTube; they are not selected in Site contents.
+Branch photos and videos are edited on the relevant branch under **Branches**. Quiz department videos are under **Department Videos**. The Messages page receives new teachings automatically from YouTube. In **Messages → Message videos**, you can replace a particular video, change its thumbnail, or add a message without switching off the automatic feed. Pick an existing message or paste its original link, then add the replacement YouTube link and optional title and thumbnail.
 
 ### Video
 

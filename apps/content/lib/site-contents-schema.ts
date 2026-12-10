@@ -67,6 +67,8 @@ export type SectionDef = {
   maxItems?: number;
   /** Allow video (+ poster) in list/single slots */
   allowVideo?: boolean;
+  /** Replace selected videos in the automatic YouTube message feed. */
+  editor?: "youtube-overrides";
 };
 
 export type PageDef = {
@@ -547,12 +549,21 @@ export const KP2_PAGES: PageDef[] = [
   {
     id: "messages",
     label: "Messages",
-    hint: "Messages page background. YouTube stays live from the API.",
+    hint: "Messages page background and individual YouTube video replacements.",
     sections: [
+      {
+        id: "youtubeOverrides",
+        label: "Message videos",
+        hint: "Replace a video or its thumbnail while keeping the automatic YouTube feed.",
+        kind: "orderedList",
+        maxItems: 120,
+        allowVideo: true,
+        editor: "youtube-overrides",
+      },
       {
         id: "heroBackground",
         label: "Hero background",
-        hint: "Background photograph behind the messages hero.",
+        hint: "Shown when no message video is available for the hero.",
         kind: "single",
       },
     ],
@@ -608,6 +619,12 @@ export const KP2_PAGES: PageDef[] = [
     label: "Department quiz",
     hint: "The photographs behind the quiz introduction. Department videos are managed under Department Videos.",
     sections: [
+      {
+        id: "childrensIllustration",
+        label: "Children's department illustration",
+        hint: "The background on children's department recommendations.",
+        kind: "single",
+      },
       {
         id: "heroPhotos",
         label: "Quiz slideshow",

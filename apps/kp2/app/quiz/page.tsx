@@ -1,7 +1,7 @@
 import Page from "@/components/pages/quiz";
 import { pageMeta } from "@/lib/seo";
 import { QUIZ_HERO_IMAGES } from "@/data/quiz";
-import { fetchSiteContents, listSlot } from "@/lib/site-contents";
+import { fetchSiteContents, listSlot, mediaOrFallback, singleSlot } from "@/lib/site-contents";
 
 export const revalidate = 60;
 
@@ -19,5 +19,9 @@ export default async function Quiz() {
     src: items[index]?.url || image.src,
     alt: items[index]?.alt || image.alt,
   }));
-  return <Page heroImages={heroImages} />;
+  const childrensIllustration = mediaOrFallback(
+    singleSlot(contents, "quiz", "childrensIllustration"),
+    "https://images.kharis.org/site-images/kp2/43bd4a0c466fb815/illustrations/childrens-ministry-v2.webp",
+  );
+  return <Page heroImages={heroImages} childrensIllustration={childrensIllustration} />;
 }
