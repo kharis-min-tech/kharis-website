@@ -139,6 +139,7 @@ export function SpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let paintStatic: (() => void) | null = null;
 
     const resize = () => {
       width = window.innerWidth;
@@ -149,6 +150,7 @@ export function SpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion && paintStatic) paintStatic();
     };
 
     resize();
@@ -192,7 +194,27 @@ export function SpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
         }
       };
 
-      drawFrame();
+      if (reducedMotion) {
+        paintStatic = () => {
+          const resizedFlakes = createSnowflakes(width, height);
+          ctx.clearRect(0, 0, width, height);
+          for (const flake of resizedFlakes) {
+            if (flake.crystal) {
+              drawCrystal(ctx, flake.x, flake.y, flake.radius, flake.rotation, flake.alpha);
+            } else {
+              ctx.beginPath();
+              ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+              ctx.fillStyle = flake.warm
+                ? `rgba(255, 226, 138, ${flake.alpha * 0.85})`
+                : `rgba(255, 255, 255, ${flake.alpha})`;
+              ctx.fill();
+            }
+          }
+        };
+        paintStatic();
+      } else {
+        drawFrame();
+      }
     } else if (theme === "nye") {
       const rockets: FireworkRocket[] = [];
       const particles: FireworkParticle[] = [];
@@ -214,28 +236,31 @@ export function SpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
       };
 
       if (reducedMotion) {
-        // Static crisp celebratory starbursts for reduced-motion users.
-        ctx.clearRect(0, 0, width, height);
-        const spots = [
-          [width * 0.12, height * 0.22, "#ffde59"],
-          [width * 0.88, height * 0.2, "#c4a6ff"],
-          [width * 0.1, height * 0.72, "#fff3c4"],
-          [width * 0.9, height * 0.68, "#ffde59"],
-        ] as const;
-        for (const [cx, cy, color] of spots) {
-          for (let i = 0; i < 18; i += 1) {
-            const angle = (Math.PI * 2 * i) / 18;
-            const len = 18 + (i % 3) * 12;
-            ctx.strokeStyle = color;
-            ctx.globalAlpha = 0.65;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(angle) * 6, cy + Math.sin(angle) * 6);
-            ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
-            ctx.stroke();
+        // Static crisp celebratory starbursts for reduced-motion users (repainted on resize).
+        paintStatic = () => {
+          ctx.clearRect(0, 0, width, height);
+          const spots = [
+            [width * 0.12, height * 0.22, "#ffde59"],
+            [width * 0.88, height * 0.2, "#c4a6ff"],
+            [width * 0.1, height * 0.72, "#fff3c4"],
+            [width * 0.9, height * 0.68, "#ffde59"],
+          ] as const;
+          for (const [cx, cy, color] of spots) {
+            for (let i = 0; i < 18; i += 1) {
+              const angle = (Math.PI * 2 * i) / 18;
+              const len = 18 + (i % 3) * 12;
+              ctx.strokeStyle = color;
+              ctx.globalAlpha = 0.65;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(angle) * 6, cy + Math.sin(angle) * 6);
+              ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+              ctx.stroke();
+            }
           }
-        }
-        ctx.globalAlpha = 1;
+          ctx.globalAlpha = 1;
+        };
+        paintStatic();
       } else {
         // Seed two initial bursts on the left/right edges so fireworks appear right away.
         spawnBurst(particles, width * 0.14, height * 0.26, "#ffde59");

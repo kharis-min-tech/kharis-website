@@ -29,6 +29,7 @@ function writeDismissed(campaignId: string) {
 }
 
 function readPreviewPreset(): SpotlightCampaign | null {
+  if (process.env.NODE_ENV === "production") return null;
   try {
     const param = new URLSearchParams(window.location.search).get("spotlight")?.toLowerCase();
     if (param === "christmas") {

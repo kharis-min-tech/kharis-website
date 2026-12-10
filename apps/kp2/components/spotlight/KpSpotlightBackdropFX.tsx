@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SpotlightTheme } from "@/lib/spotlight";
 
 interface SnowFlake {
@@ -89,7 +89,16 @@ function spawnBurst(particles: FireworkParticle[], x: number, y: number, primary
 
 export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const enabled = theme === "christmas" || theme === "nye";
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -98,10 +107,10 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let paintStatic: (() => void) | null = null;
 
     const resize = () => {
       width = window.innerWidth;
@@ -112,6 +121,7 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion && paintStatic) paintStatic();
     };
 
     resize();
@@ -120,24 +130,27 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
     let raf = 0;
 
     if (theme === "christmas") {
-      const count = Math.min(130, Math.max(55, Math.floor((width * height) / 14000)));
-      const flakes: SnowFlake[] = Array.from({ length: count }, () => {
-        const depth = Math.random();
-        const crystal = depth > 0.84;
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius: crystal ? 3.2 + Math.random() * 2.8 : 1 + depth * 2.5,
-          speedY: 0.5 + depth * 1.5,
-          driftX: (Math.random() - 0.5) * 0.45,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.32 + depth * 0.62,
-          crystal,
-          rotation: Math.random() * Math.PI,
-          spin: (Math.random() - 0.5) * 0.014,
-          warm: !crystal && Math.random() > 0.84,
-        };
-      });
+      const makeFlakes = () => {
+        const count = Math.min(130, Math.max(55, Math.floor((width * height) / 14000)));
+        return Array.from({ length: count }, (): SnowFlake => {
+          const depth = Math.random();
+          const crystal = depth > 0.84;
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: crystal ? 3.2 + Math.random() * 2.8 : 1 + depth * 2.5,
+            speedY: 0.5 + depth * 1.5,
+            driftX: (Math.random() - 0.5) * 0.45,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.32 + depth * 0.62,
+            crystal,
+            rotation: Math.random() * Math.PI,
+            spin: (Math.random() - 0.5) * 0.014,
+            warm: !crystal && Math.random() > 0.84,
+          };
+        });
+      };
+      const flakes = makeFlakes();
       let tick = 0;
 
       const drawFrame = () => {
@@ -172,7 +185,27 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
         }
       };
 
-      drawFrame();
+      if (reducedMotion) {
+        paintStatic = () => {
+          const staticFlakes = makeFlakes();
+          ctx.clearRect(0, 0, width, height);
+          for (const flake of staticFlakes) {
+            if (flake.crystal) {
+              drawCrystal(ctx, flake.x, flake.y, flake.radius, flake.rotation, flake.alpha);
+            } else {
+              ctx.beginPath();
+              ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+              ctx.fillStyle = flake.warm
+                ? `rgba(255, 222, 89, ${flake.alpha * 0.88})`
+                : `rgba(255, 255, 255, ${flake.alpha})`;
+              ctx.fill();
+            }
+          }
+        };
+        paintStatic();
+      } else {
+        drawFrame();
+      }
     } else if (theme === "nye") {
       const rockets: FireworkRocket[] = [];
       const particles: FireworkParticle[] = [];
@@ -194,27 +227,30 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
       };
 
       if (reducedMotion) {
-        ctx.clearRect(0, 0, width, height);
-        const spots = [
-          [width * 0.12, height * 0.22, "#ffde59"],
-          [width * 0.88, height * 0.2, "#9b5de5"],
-          [width * 0.1, height * 0.72, "#ffffff"],
-          [width * 0.9, height * 0.68, "#ffde59"],
-        ] as const;
-        for (const [cx, cy, color] of spots) {
-          for (let i = 0; i < 18; i += 1) {
-            const angle = (Math.PI * 2 * i) / 18;
-            const len = 18 + (i % 3) * 12;
-            ctx.strokeStyle = color;
-            ctx.globalAlpha = 0.7;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(angle) * 6, cy + Math.sin(angle) * 6);
-            ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
-            ctx.stroke();
+        paintStatic = () => {
+          ctx.clearRect(0, 0, width, height);
+          const spots = [
+            [width * 0.12, height * 0.22, "#ffde59"],
+            [width * 0.88, height * 0.2, "#9b5de5"],
+            [width * 0.1, height * 0.72, "#ffffff"],
+            [width * 0.9, height * 0.68, "#ffde59"],
+          ] as const;
+          for (const [cx, cy, color] of spots) {
+            for (let i = 0; i < 18; i += 1) {
+              const angle = (Math.PI * 2 * i) / 18;
+              const len = 18 + (i % 3) * 12;
+              ctx.strokeStyle = color;
+              ctx.globalAlpha = 0.7;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(angle) * 6, cy + Math.sin(angle) * 6);
+              ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+              ctx.stroke();
+            }
           }
-        }
-        ctx.globalAlpha = 1;
+          ctx.globalAlpha = 1;
+        };
+        paintStatic();
       } else {
         spawnBurst(particles, width * 0.14, height * 0.25, "#ffde59");
         spawnBurst(particles, width * 0.86, height * 0.24, "#9b5de5");
@@ -291,7 +327,7 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
       window.removeEventListener("resize", resize);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [enabled, theme]);
+  }, [enabled, theme, reducedMotion]);
 
   if (!enabled) return null;
 

@@ -327,7 +327,7 @@ function readDetails(value: unknown): SpotlightDetail[] | undefined {
       const row = entry && typeof entry === "object" ? (entry as Record<string, unknown>) : {};
       const label = readString(row.label);
       const val = readString(row.value);
-      return label && val ? { label, value: val } : null;
+      return label || val ? { label, value: val } : null;
     })
     .filter((item): item is SpotlightDetail => Boolean(item));
   return items.length ? items : undefined;
@@ -341,7 +341,7 @@ function readHighlights(value: unknown): SpotlightHighlight[] | undefined {
       const time = readString(row.time);
       const title = readString(row.title);
       const detail = readString(row.detail);
-      return title ? { time, title, detail } : null;
+      return title || time || detail ? { time, title, detail } : null;
     })
     .filter((item): item is SpotlightHighlight => Boolean(item));
   return items.length ? items : undefined;
@@ -484,12 +484,12 @@ export type RedirectTarget =
   | { kind: "external"; href: string }
   | { kind: "none"; href: "" };
 
-/** Classify a redirect URL safely, blocking unsafe schemes like javascript: or protocol-relative //. */
+/** Classify a redirect URL safely, blocking unsafe schemes like javascript: or protocol-relative // and /\. */
 export function classifyRedirectUrl(rawUrl: string): RedirectTarget {
   const trimmed = rawUrl.trim();
   if (!trimmed) return { kind: "none", href: "" };
 
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
     return { kind: "internal", href: trimmed };
   }
 
@@ -543,7 +543,7 @@ export function detectVideoSource(rawUrl: string): VideoSource {
   const trimmed = rawUrl.trim();
   if (!trimmed) return { kind: "none", src: "" };
 
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
     return { kind: "direct", src: trimmed };
   }
 

@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lockPageScroll } from "../../../../shared/lock-page-scroll";
 import { KpSpotlightBackdropFX } from "@/components/spotlight/KpSpotlightBackdropFX";
 import { KP2_SPOTLIGHT_THEMES } from "@/components/spotlight/kp2-spotlight-themes";
 import {
@@ -324,6 +325,8 @@ export function KpSpotlightModal({ campaign, open, onDismiss, onAction }: KpSpot
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onDismiss);
+  closeRef.current = onDismiss;
   const [mounted, setMounted] = useState(false);
   const [failedPosterUrl, setFailedPosterUrl] = useState<string | null>(null);
 
@@ -331,24 +334,53 @@ export function KpSpotlightModal({ campaign, open, onDismiss, onAction }: KpSpot
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panelRef.current?.focus();
+  useLayoutEffect(() => {
+    if (!open || !mounted) return;
+    const trigger = document.activeElement as HTMLElement | null;
+    const unlockScroll = lockPageScroll();
+    const controls = () =>
+      [
+        ...(panelRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+        ) ?? []),
+      ].filter((el) => el.getClientRects().length > 0);
+    const focusFirst = () => (controls()[0] ?? panelRef.current)?.focus();
+    focusFirst();
+    const focusFrame = window.requestAnimationFrame(() => {
+      if (!panelRef.current?.contains(document.activeElement)) focusFirst();
+    });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onDismiss();
+        event.stopPropagation();
+        closeRef.current();
+      }
+      if (event.key === "Tab") {
+        const items = controls();
+        event.preventDefault();
+        if (!items.length) {
+          panelRef.current?.focus();
+          return;
+        }
+        const index = items.findIndex((item) => item === document.activeElement);
+        const next =
+          index === -1
+            ? event.shiftKey
+              ? items.length - 1
+              : 0
+            : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+        items[next]?.focus();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
+      window.cancelAnimationFrame(focusFrame);
+      unlockScroll();
+      window.removeEventListener("keydown", onKeyDown, true);
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [open, onDismiss]);
+  }, [open, mounted]);
 
   const style = KP2_SPOTLIGHT_THEMES[campaign.theme];
   const redirect = classifyRedirectUrl(campaign.redirectUrl);
@@ -498,15 +530,22 @@ export function KpSpotlightModal({ campaign, open, onDismiss, onAction }: KpSpot
                       aria-label="Key event details"
                       className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
                     >
-                      {campaign.details.map((item) => (
-                        <div key={item.label} className={`p-4 ${style.detailCardClass}`}>
-                          <p
-                            className="text-[11px] font-bold uppercase tracking-widest opacity-65"
-                            style={{ fontFamily: "var(--font-space), monospace" }}
-                          >
-                            {item.label}
-                          </p>
-                          <p className="mt-1.5 text-sm font-bold leading-snug">{item.value}</p>
+                      {campaign.details.map((item, index) => (
+                        <div
+                          key={`${item.label}-${index}`}
+                          className={`p-4 ${style.detailCardClass}`}
+                        >
+                          {item.label ? (
+                            <p
+                              className="text-[11px] font-bold uppercase tracking-widest opacity-65"
+                              style={{ fontFamily: "var(--font-space), monospace" }}
+                            >
+                              {item.label}
+                            </p>
+                          ) : null}
+                          {item.value ? (
+                            <p className="mt-1.5 text-sm font-bold leading-snug">{item.value}</p>
+                          ) : null}
                         </div>
                       ))}
                     </section>
@@ -562,9 +601,11 @@ export function KpSpotlightModal({ campaign, open, onDismiss, onAction }: KpSpot
                                 {item.time}
                               </span>
                             ) : null}
-                            <h4 className="mt-2.5 text-lg font-extrabold leading-tight">
-                              {item.title}
-                            </h4>
+                            {item.title ? (
+                              <h4 className="mt-2.5 text-lg font-extrabold leading-tight">
+                                {item.title}
+                              </h4>
+                            ) : null}
                             {item.detail ? (
                               <p className="mt-1.5 text-sm leading-relaxed opacity-80">
                                 {item.detail}

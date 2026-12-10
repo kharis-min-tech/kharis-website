@@ -71,6 +71,60 @@ const MOCHI_STYLING: NonNullable<MochiProps["styling"]> = {
   align: "center",
 };
 
+function ChatMarkStatic({ size = 30 }: { size?: number }) {
+  const { mascotChristmasHat } = useKpSiteFeatures();
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+      style={{ display: "block", flexShrink: 0 }}
+    >
+      <rect
+        x="8"
+        y="16"
+        width="32"
+        height="26"
+        rx="9"
+        fill="#F3F1ED"
+        stroke="#D8D2C8"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M9.5 34.5C12 39 36 39 38.5 34.5V35C38.5 39 35 41.5 31 41.5H17C13 41.5 9.5 39 9.5 35V34.5Z"
+        fill="#E4DDD2"
+      />
+      <rect x="17" y="23.5" width="3.8" height="7" rx="1.9" fill="#1C1A19" />
+      <rect x="27.2" y="23.5" width="3.8" height="7" rx="1.9" fill="#1C1A19" />
+      <circle cx="18.3" cy="25.3" r="0.9" fill="#FFFFFF" />
+      <circle cx="28.5" cy="25.3" r="0.9" fill="#FFFFFF" />
+      {mascotChristmasHat ? (
+        <>
+          <rect x="9" y="34.5" width="30" height="4.8" rx="2.4" fill="#B5382F" />
+          <rect x="28.5" y="36.5" width="4.6" height="6.8" rx="2" fill="#9E2D25" />
+          <path
+            d="M12 17.5C14 8.5 24 5.5 32.5 9.5C35.2 10.8 36.6 13.5 36.2 17.5H12Z"
+            fill="#B5382F"
+          />
+          <rect
+            x="10.5"
+            y="15.2"
+            width="27"
+            height="4.8"
+            rx="2.4"
+            fill="#F3ECDD"
+            stroke="#DDD4C3"
+            strokeWidth="1"
+          />
+          <circle cx="35.8" cy="11.2" r="3.4" fill="#F3ECDD" stroke="#DDD4C3" strokeWidth="1" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
 function ChatMark({ size = 54 }: { size?: number }) {
   const { mascotChristmasHat } = useKpSiteFeatures();
   const stage = Math.round(size * 1.45);
@@ -246,7 +300,7 @@ export function GraceChat() {
         <section className="kp-grace__panel" aria-label="Chat with Grace">
           <header className="kp-grace__head">
             <span className="kp-grace__mark">
-              <ChatMark size={30} />
+              <ChatMarkStatic size={30} />
             </span>
             <div>
               <strong>Grace</strong>

@@ -119,6 +119,26 @@ describe("parseSpotlightCampaign and cleanSpotlightCampaign", () => {
     expect(cleaned.id).toBe("grace-glory-2026");
   });
 
+  it("preserves partial detail and highlight rows while omitting completely blank ones", () => {
+    const cleaned = cleanSpotlightCampaign({
+      ...SPOTLIGHT_PRESETS.christmas,
+      details: [
+        { label: "Venue", value: "Main Hall" },
+        { label: "Dress code", value: "   " },
+        { label: " ", value: " " },
+      ],
+      highlights: [
+        { time: "6:00 PM", title: "   ", detail: "Doors open" },
+        { time: "", title: "", detail: "" },
+      ],
+    });
+    expect(cleaned.details).toEqual([
+      { label: "Venue", value: "Main Hall" },
+      { label: "Dress code", value: "" },
+    ]);
+    expect(cleaned.highlights).toEqual([{ time: "6:00 PM", title: "", detail: "Doors open" }]);
+  });
+
   it("scopes sessionStorage dismiss key by campaign id", () => {
     expect(spotlightDismissKey("nye-2026")).toBe("kharis:spotlight:dismissed:nye-2026");
   });
@@ -135,6 +155,7 @@ describe("classifyRedirectUrl", () => {
       href: "https://kharis.org/give",
     });
     expect(classifyRedirectUrl("//evil.example")).toEqual({ kind: "none", href: "" });
+    expect(classifyRedirectUrl("/\\evil.example")).toEqual({ kind: "none", href: "" });
     expect(classifyRedirectUrl("javascript:alert(1)")).toEqual({ kind: "none", href: "" });
     expect(classifyRedirectUrl("")).toEqual({ kind: "none", href: "" });
   });
@@ -161,6 +182,8 @@ describe("detectVideoSource", () => {
       kind: "direct",
       src: "https://images.kharis.org/videos/crossover.mp4",
     });
+    expect(detectVideoSource("//evil.example/video.mp4")).toEqual({ kind: "none", src: "" });
+    expect(detectVideoSource("/\\evil.example/video.mp4")).toEqual({ kind: "none", src: "" });
     expect(detectVideoSource("javascript:alert(1)")).toEqual({ kind: "none", src: "" });
     expect(detectVideoSource("")).toEqual({ kind: "none", src: "" });
   });

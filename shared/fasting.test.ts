@@ -58,8 +58,12 @@ describe("shared/fasting settings", () => {
     expect(fastingToolbarLabel("  ")).toBe("Fasting Booklet");
   });
 
-  it("parses seasonal feature toggles cleanly", () => {
+  it("parses seasonal feature toggles cleanly (off by default)", () => {
+    expect(DEFAULT_SEASONAL_FEATURES.mascotChristmasHat).toBe(false);
     expect(parseSeasonalFeatures(null)).toBeNull();
+    expect(parseSeasonalFeatures({ mascotChristmasHat: true })).toEqual({
+      mascotChristmasHat: true,
+    });
     expect(parseSeasonalFeatures({ mascotChristmasHat: false })).toEqual({
       mascotChristmasHat: false,
     });

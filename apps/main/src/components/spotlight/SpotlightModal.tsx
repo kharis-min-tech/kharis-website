@@ -517,17 +517,21 @@ export function SpotlightModal({ campaign, open, onDismiss, onAction }: Spotligh
                       aria-label="Event details"
                       className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
                     >
-                      {campaign.details.map((item) => (
+                      {campaign.details.map((item, index) => (
                         <div
-                          key={item.label}
+                          key={`${item.label}-${index}`}
                           className={`border p-4 ${themeStyle.detailTileClass}`}
                         >
-                          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
-                            {item.label}
-                          </p>
-                          <p className="mt-1.5 text-sm font-semibold leading-snug text-white">
-                            {item.value}
-                          </p>
+                          {item.label ? (
+                            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
+                              {item.label}
+                            </p>
+                          ) : null}
+                          {item.value ? (
+                            <p className="mt-1.5 text-sm font-semibold leading-snug text-white">
+                              {item.value}
+                            </p>
+                          ) : null}
                         </div>
                       ))}
                     </section>
@@ -571,9 +575,11 @@ export function SpotlightModal({ campaign, open, onDismiss, onAction }: Spotligh
                                 {item.time}
                               </p>
                             ) : null}
-                            <h4 className="mt-1.5 font-display text-base font-extrabold text-white">
-                              {item.title}
-                            </h4>
+                            {item.title ? (
+                              <h4 className="mt-1.5 font-display text-base font-extrabold text-white">
+                                {item.title}
+                              </h4>
+                            ) : null}
                             {item.detail ? (
                               <p className="mt-1.5 text-sm leading-relaxed text-white/75">
                                 {item.detail}

@@ -66,7 +66,7 @@ export const DEFAULT_FASTING_SETTINGS: FastingSettings = {
 };
 
 export const DEFAULT_SEASONAL_FEATURES: SeasonalFeatures = {
-  mascotChristmasHat: true,
+  mascotChristmasHat: false,
 };
 
 function readTrimmed(value: unknown): string {

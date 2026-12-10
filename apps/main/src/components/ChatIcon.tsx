@@ -73,7 +73,72 @@ const MOCHI_STYLING: NonNullable<MochiProps["styling"]> = {
 };
 
 /**
- * Interactive Framer Mochi mascot wearing its Christmas hat, replacing Grace's chat icon.
+ * Lightweight inline SVG representation of Mochi for small repeated avatars
+ * (assistant messages, chat header, nudge) so only the floating launcher mounts
+ * a live WebGL2 context and animation loop.
+ */
+export function ChatIconStatic({ size = 26 }: { size?: number }) {
+  const { mascotChristmasHat } = useSiteFeatures();
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+      style={{ display: "block", flexShrink: 0 }}
+    >
+      {/* Rounded cream Mochi body */}
+      <rect
+        x="8"
+        y="16"
+        width="32"
+        height="26"
+        rx="9"
+        fill="#F3F1ED"
+        stroke="#D8D2C8"
+        strokeWidth="1.5"
+      />
+      {/* Subtle bottom shading */}
+      <path
+        d="M9.5 34.5C12 39 36 39 38.5 34.5V35C38.5 39 35 41.5 31 41.5H17C13 41.5 9.5 39 9.5 35V34.5Z"
+        fill="#E4DDD2"
+      />
+      {/* Capsule eyes */}
+      <rect x="17" y="23.5" width="3.8" height="7" rx="1.9" fill="#1C1A19" />
+      <rect x="27.2" y="23.5" width="3.8" height="7" rx="1.9" fill="#1C1A19" />
+      {/* Eye highlights */}
+      <circle cx="18.3" cy="25.3" r="0.9" fill="#FFFFFF" />
+      <circle cx="28.5" cy="25.3" r="0.9" fill="#FFFFFF" />
+      {mascotChristmasHat ? (
+        <>
+          {/* Festive scarf */}
+          <rect x="9" y="34.5" width="30" height="4.8" rx="2.4" fill="#B5382F" />
+          <rect x="28.5" y="36.5" width="4.6" height="6.8" rx="2" fill="#9E2D25" />
+          {/* Santa hat */}
+          <path
+            d="M12 17.5C14 8.5 24 5.5 32.5 9.5C35.2 10.8 36.6 13.5 36.2 17.5H12Z"
+            fill="#B5382F"
+          />
+          <rect
+            x="10.5"
+            y="15.2"
+            width="27"
+            height="4.8"
+            rx="2.4"
+            fill="#F3ECDD"
+            stroke="#DDD4C3"
+            strokeWidth="1"
+          />
+          <circle cx="35.8" cy="11.2" r="3.4" fill="#F3ECDD" stroke="#DDD4C3" strokeWidth="1" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
+/**
+ * Interactive Framer Mochi mascot, replacing Grace's launcher chat icon.
  */
 export function ChatIcon({ size = 56 }: { size?: number }) {
   const { mascotChristmasHat } = useSiteFeatures();
