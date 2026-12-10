@@ -10,7 +10,7 @@ vi.mock("./studio-data", () => ({
   studioData: { list, upsert, updateWhere },
 }));
 
-const { saveSitePage } = await import("./site-contents");
+const { saveSitePage, parseSiteContents } = await import("./site-contents");
 
 type Stored = {
   pages: Record<string, Record<string, unknown>>;
@@ -43,6 +43,24 @@ beforeEach(() => {
 });
 
 describe("saveSitePage", () => {
+  it("preserves an intentionally empty KP2 Life gallery when publishing", async () => {
+    const section = "event-bass-gallery";
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", {}));
+    updateWhere.mockResolvedValue(1);
+    await saveSitePage(
+      "kp2",
+      "life",
+      contentsWith("life", {
+        [section]: { items: [], customized: true },
+      }),
+    );
+    const [, , patch] = updateWhere.mock.calls[0];
+    const stored = (patch as { value: Stored }).value;
+    expect(parseSiteContents("kp2", stored).pages.life?.[section]).toEqual({
+      items: [],
+      customized: true,
+    });
+  });
   it("keeps the pages it is not editing", async () => {
     list.mockResolvedValue(
       row("2026-12-01T10:00:00.000Z", {

@@ -112,7 +112,7 @@ function OriginPanel({
  * "What is Kharis Life really about?" The page right after the cover: a splash headline whose
  * words punch in, then three panels that tilt up off the page at different parallax speeds.
  */
-export function OriginPages() {
+export function OriginPages({ photos }: { photos: BookPhoto[] }) {
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -151,9 +151,12 @@ export function OriginPages() {
       </motion.span>
 
       <div className="lb-origin__tier">
-        {PANELS.map((panel, i) => (
-          <OriginPanel key={panel.id} panel={panel} index={i} progress={progress} still={still} />
-        ))}
+        {PANELS.map((original, i) => {
+          const panel = { ...original, photo: photos[i] ?? original.photo };
+          return (
+            <OriginPanel key={panel.id} panel={panel} index={i} progress={progress} still={still} />
+          );
+        })}
       </div>
 
       <div className="lb-speedline" aria-hidden="true">

@@ -47,7 +47,13 @@ const PANELS: Panel[] = [
   },
 ];
 
-export function KnowKharisComic({ branchPins }: { branchPins: LocationPin[] }) {
+export function KnowKharisComic({
+  branchPins,
+  photos,
+}: {
+  branchPins: LocationPin[];
+  photos?: string[];
+}) {
   const [ref, phase] = useRevealOnView<HTMLDivElement>(0.2);
 
   return (
@@ -75,7 +81,7 @@ export function KnowKharisComic({ branchPins }: { branchPins: LocationPin[] }) {
                     <LocationsMapArt pins={branchPins} />
                   ) : (
                     <img
-                      src={panel.src}
+                      src={photos?.[i === 0 ? 0 : i - 1] || panel.src}
                       alt={panel.alt}
                       loading="lazy"
                       decoding="async"

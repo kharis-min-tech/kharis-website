@@ -57,6 +57,7 @@ function slotCount(section: SectionDef, value: SingleSlot | ListSlot | null, def
     return Math.max(sectionSlotCount(section), saved, defaults);
   }
   const saved = (value as ListSlot | null)?.items.length ?? 0;
+  if ((value as ListSlot | null)?.customized) return saved;
   return saved || defaults;
 }
 
@@ -83,7 +84,8 @@ export function sectionFill(
   const fill = { ...ZERO, slots: count };
   for (let index = 0; index < count; index += 1) {
     if (has(items[index]?.url)) fill.filled += 1;
-    else if (has(defaults[index]?.url)) fill.usingDefault += 1;
+    else if (!(value as ListSlot | null)?.customized && has(defaults[index]?.url))
+      fill.usingDefault += 1;
     else fill.empty += 1;
   }
   return fill;

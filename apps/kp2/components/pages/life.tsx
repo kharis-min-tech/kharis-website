@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LifeBook } from "@/components/life-book/LifeBook";
 import type { ChurchEvent } from "@/lib/events";
+import type { lifeBookMedia } from "@/components/life-book/studio-media";
 
 /**
  * The comic book sits outside the usual `bg-background` page wrapper on purpose: in dark mode
@@ -12,7 +13,13 @@ import type { ChurchEvent } from "@/lib/events";
  * ink lettering on the book's paper pages. The header and footer keep the wrapper as on every
  * other page.
  */
-function LifePage({ events = [] }: { events?: ChurchEvent[] }) {
+function LifePage({
+  events = [],
+  media,
+}: {
+  events?: ChurchEvent[];
+  media: ReturnType<typeof lifeBookMedia>;
+}) {
   return (
     <>
       <div className="bg-background text-on-background font-body-md">
@@ -20,7 +27,7 @@ function LifePage({ events = [] }: { events?: ChurchEvent[] }) {
       </div>
 
       <main className="pt-[74px] font-body-md" style={{ background: "var(--background)" }}>
-        <LifeBook events={events} />
+        <LifeBook events={events} media={media} />
       </main>
 
       <div className="bg-background text-on-background font-body-md">

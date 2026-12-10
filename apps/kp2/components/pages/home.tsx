@@ -25,6 +25,7 @@ export type HomeMedia = {
   pastorPhoto: string;
   testimonyPhotos: Array<{ src: string; alt: string; position?: string }>;
   appScreens: string[];
+  knowKharis: string[];
 };
 
 const DEFAULT_MOSAIC: HomeMedia["mosaic"] = [
@@ -240,7 +241,7 @@ function Index({
           </div>
         </section>
 
-        <KnowKharisComic branchPins={branchPins} />
+        <KnowKharisComic branchPins={branchPins} photos={media?.knowKharis} />
 
         <section
           className="py-24 bg-[#630ed4] dark:bg-[#151218] border-b-4 border-gray-900 relative overflow-hidden"

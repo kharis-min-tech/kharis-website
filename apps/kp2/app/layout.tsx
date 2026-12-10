@@ -6,6 +6,11 @@ import "./refinements.css";
 import "./grace-chat.css";
 import { GraceChat } from "@/components/GraceChat";
 import { KpIntro } from "@/components/KpIntro";
+import { SiteMediaProvider } from "@/components/SiteMedia";
+import { DEFAULT_SITE_MEDIA } from "@/lib/site-media-defaults";
+import { fetchSiteContents, mediaOrFallback, singleSlot } from "@/lib/site-contents";
+
+export const revalidate = 60;
 
 const anton = Anton({
   subsets: ["latin"],
@@ -204,7 +209,22 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const contents = await fetchSiteContents("kp2");
+  const media = {
+    headerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "headerLogo"),
+      DEFAULT_SITE_MEDIA.headerLogo,
+    ),
+    churchLogo: mediaOrFallback(
+      singleSlot(contents, "site", "churchLogo"),
+      DEFAULT_SITE_MEDIA.churchLogo,
+    ),
+    footerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "footerLogo"),
+      DEFAULT_SITE_MEDIA.footerLogo,
+    ),
+  };
   return (
     <html
       lang="en-GB"
@@ -226,15 +246,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <JsonLd data={organizationJsonLd()} />
-        <ScrollReveal />
-        <KpIntro />
-        <PageTurn />
-        <div id="kp-site-content" tabIndex={-1}>
-          {children}
-        </div>
-        <GraceChat />
-        <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
+        <SiteMediaProvider media={media}>
+          <JsonLd data={organizationJsonLd()} />
+          <ScrollReveal />
+          <KpIntro />
+          <PageTurn />
+          <div id="kp-site-content" tabIndex={-1}>
+            {children}
+          </div>
+          <GraceChat />
+          <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
+        </SiteMediaProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useSiteMedia } from "@/components/SiteMedia";
 
 const strokes = [
   "M17 13 Q30 2 52 14 C83 27 117 28 148 36 Q166 40 172 62 Q181 86 191 76 L205 60 Q214 58 220 45 Q230 32 261 31 L320 22 Q344 17 334 41",
@@ -12,6 +13,7 @@ const strokes = [
 ];
 
 export function KpLoadingMark() {
+  const { churchLogo } = useSiteMedia();
   const maskId = useId();
   return (
     <div className="kp-loading-mark">
@@ -31,12 +33,7 @@ export function KpLoadingMark() {
               <rect className="kp-dove-complete" width="350" height="338" fill="white" />
             </mask>
           </defs>
-          <image
-            href="https://images.kharis.org/site-images/kp2/113a6a24b1d3741b/kharis-logo.png"
-            width="350"
-            height="338"
-            mask={`url(#${maskId})`}
-          />
+          <image href={churchLogo} width="350" height="338" mask={`url(#${maskId})`} />
         </svg>
       </div>
       <p className="kp-loading-wordmark">

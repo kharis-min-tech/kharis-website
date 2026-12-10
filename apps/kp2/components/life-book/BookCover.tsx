@@ -10,7 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { COVER_ART, FIRST_PAGE_ART } from "./data";
+import type { BookPhoto } from "./data";
 import {
   SCRUB_SPRING,
   cdn,
@@ -37,7 +37,7 @@ const PAPER_IN = [0.84, 0.97];
  * zooms until it fills the screen and the story begins. Phones show one page, so the cover swings
  * away to reveal page one instead.
  */
-export function BookCover() {
+export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookPhoto }) {
   const sectionRef = useRef<HTMLElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion() ?? false;
@@ -150,11 +150,11 @@ export function BookCover() {
               <div className="lb-cover__first lb-paper">
                 <div className="lb-cover__first-art">
                   <img
-                    src={cdn(FIRST_PAGE_ART.src, 1600)}
-                    srcSet={cdnSet(FIRST_PAGE_ART.src, [640, 1000, 1600, 2200])}
+                    src={cdn(welcome.src, 1600)}
+                    srcSet={cdnSet(welcome.src, [640, 1000, 1600, 2200])}
                     sizes="100vw"
-                    alt={FIRST_PAGE_ART.alt}
-                    style={{ objectPosition: FIRST_PAGE_ART.position }}
+                    alt={welcome.alt}
+                    style={{ objectPosition: welcome.position }}
                   />
                 </div>
                 <p className="lb-caption lb-cover__first-caption">Come and behold the life</p>
@@ -169,11 +169,11 @@ export function BookCover() {
                 <motion.div className="lb-cover__front" style={{ visibility: frontVisible }}>
                   <div className="lb-cover__art">
                     <img
-                      src={cdn(COVER_ART.src, 900)}
-                      srcSet={cdnSet(COVER_ART.src, [480, 900, 1300])}
+                      src={cdn(cover.src, 900)}
+                      srcSet={cdnSet(cover.src, [480, 900, 1300])}
                       sizes="(max-width: 899px) 86vw, 34vw"
                       alt=""
-                      style={{ objectPosition: COVER_ART.position }}
+                      style={{ objectPosition: cover.position }}
                     />
                   </div>
                   <div className="lb-cover__masthead">
