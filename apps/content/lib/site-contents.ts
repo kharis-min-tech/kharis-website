@@ -1,5 +1,18 @@
 import { studioData } from "./studio-data";
 import {
+  cleanFastingSettings,
+  cleanSeasonalFeatures,
+  parseFastingSettings,
+  parseSeasonalFeatures,
+  type FastingSettings,
+  type SeasonalFeatures,
+} from "../../../shared/fasting";
+import {
+  cleanSpotlightCampaign,
+  parseSpotlightCampaign,
+  type SpotlightCampaign,
+} from "../../../shared/spotlight";
+import {
   emptyListSlot,
   emptyMediaItem,
   emptySingleSlot,
@@ -31,6 +44,9 @@ export type PageContents = Record<string, SingleSlot | ListSlot>;
 export type SiteContents = {
   pages: Record<string, PageContents>;
   updatedAt: string;
+  spotlight?: SpotlightCampaign | null;
+  fasting?: FastingSettings | null;
+  seasonal?: SeasonalFeatures | null;
 };
 
 function readString(value: unknown) {
@@ -95,6 +111,9 @@ export function emptySiteContents(workspace: SiteContentsWorkspace): SiteContent
       pagesForWorkspace(workspace).map((page) => [page.id, emptyPage(page)]),
     ),
     updatedAt: "",
+    spotlight: null,
+    fasting: null,
+    seasonal: null,
   };
 }
 
@@ -127,6 +146,9 @@ export function parseSiteContents(workspace: SiteContentsWorkspace, value: unkno
   return {
     pages,
     updatedAt: readString(root.updatedAt),
+    spotlight: parseSpotlightCampaign(root.spotlight),
+    fasting: parseFastingSettings(root.fasting),
+    seasonal: parseSeasonalFeatures(root.seasonal),
   };
 }
 
@@ -247,6 +269,9 @@ export async function saveSitePage(
     const next: SiteContents = {
       pages: { ...stored.pages, [pageId]: page },
       updatedAt: new Date().toISOString(),
+      ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      ...(stored.fasting ? { fasting: stored.fasting } : {}),
+      ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
     };
     const overwrote = Boolean(
       baseline && !samePage(def, stored.pages[pageId] ?? emptyPage(def), baseline),
@@ -300,4 +325,166 @@ export function ensurePage(
     ...contents,
     pages: { ...contents.pages, [pageId]: emptyPage(def) },
   };
+}
+
+/**
+ * Write `site_contents_<workspace>` using conditional `updateWhere` when the
+ * backend supports `PATCH /app_config`, falling back to `upsert` (`PUT`) if the
+ * currently deployed Kharis API still rejects `PATCH /app_config` with
+ * `"Studio can't update app_config"`.
+ */
+async function writeSiteContentsRow(
+  key: string,
+  hasRow: boolean,
+  previousUpdatedAt: string,
+  next: SiteContents,
+): Promise<boolean> {
+  if (!hasRow || !previousUpdatedAt) {
+    await studioData.upsert("app_config", { key, value: next });
+    return true;
+  }
+  try {
+    const changed = await studioData.updateWhere(
+      "app_config",
+      { key, updatedAt: previousUpdatedAt },
+      { value: next },
+    );
+    return Boolean(changed);
+  } catch (error) {
+    if (error instanceof Error && /can't update app_config/i.test(error.message)) {
+      await studioData.upsert("app_config", { key, value: next });
+      return true;
+    }
+    throw error;
+  }
+}
+
+export async function getSpotlightCampaign(
+  workspace: SiteContentsWorkspace,
+): Promise<SpotlightCampaign | null> {
+  const contents = await getSiteContents(workspace);
+  return contents.spotlight ?? null;
+}
+
+/**
+ * Save the Spotlight campaign onto `site_contents_<workspace>` while keeping
+ * every configured page media slot untouched via optimistic `updatedAt` locking.
+ */
+export async function saveSpotlightCampaign(
+  workspace: SiteContentsWorkspace,
+  campaign: SpotlightCampaign,
+): Promise<SpotlightCampaign> {
+  const cleaned = cleanSpotlightCampaign(campaign);
+  if (!cleaned.title) throw new Error("A spotlight campaign needs a title.");
+  if (!cleaned.startDate || !cleaned.endDate) {
+    throw new Error("Choose both a start date and an end date.");
+  }
+  if (cleaned.endDate < cleaned.startDate) {
+    throw new Error("End date must be on or after the start date.");
+  }
+
+  const key = siteContentsConfigKey(workspace);
+
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const [row] = await studioData.list<{ value: unknown }>("app_config", {
+      where: { key },
+      limit: 1,
+    });
+    const stored = parseSiteContents(workspace, row?.value);
+    const next: SiteContents = {
+      pages: stored.pages,
+      updatedAt: new Date().toISOString(),
+      spotlight: cleaned,
+      ...(stored.fasting ? { fasting: stored.fasting } : {}),
+      ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
+    };
+
+    if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+      return cleaned;
+    }
+  }
+
+  throw new Error("Spotlight settings are being saved by someone else. Try again in a moment.");
+}
+
+export async function getFastingSettings(
+  workspace: SiteContentsWorkspace,
+): Promise<FastingSettings | null> {
+  const contents = await getSiteContents(workspace);
+  return contents.fasting ?? null;
+}
+
+/**
+ * Save Fasting toggle & schedule media onto `site_contents_<workspace>` while
+ * preserving page slots, Spotlight, and Seasonal settings via `updatedAt` locking.
+ */
+export async function saveFastingSettings(
+  workspace: SiteContentsWorkspace,
+  settings: FastingSettings,
+): Promise<FastingSettings> {
+  const cleaned = cleanFastingSettings(settings);
+  const key = siteContentsConfigKey(workspace);
+
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const [row] = await studioData.list<{ value: unknown }>("app_config", {
+      where: { key },
+      limit: 1,
+    });
+    const stored = parseSiteContents(workspace, row?.value);
+    const next: SiteContents = {
+      pages: stored.pages,
+      updatedAt: new Date().toISOString(),
+      ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      fasting: cleaned,
+      ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
+    };
+
+    if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+      return cleaned;
+    }
+  }
+
+  throw new Error("Fasting settings are being saved by someone else. Try again in a moment.");
+}
+
+export async function getSeasonalFeatures(
+  workspace: SiteContentsWorkspace,
+): Promise<SeasonalFeatures | null> {
+  const contents = await getSiteContents(workspace);
+  return contents.seasonal ?? null;
+}
+
+/**
+ * Save seasonal feature toggles (e.g. Grace's Mochi Christmas hat) onto
+ * `site_contents_<workspace>` while preserving pages, Spotlight, and Fasting.
+ */
+export async function saveSeasonalFeatures(
+  workspace: SiteContentsWorkspace,
+  features: SeasonalFeatures,
+): Promise<SeasonalFeatures> {
+  const cleaned = cleanSeasonalFeatures(features);
+  const key = siteContentsConfigKey(workspace);
+
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const [row] = await studioData.list<{ value: unknown }>("app_config", {
+      where: { key },
+      limit: 1,
+    });
+    const stored = parseSiteContents(workspace, row?.value);
+    const next: SiteContents = {
+      pages: stored.pages,
+      updatedAt: new Date().toISOString(),
+      ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      ...(stored.fasting ? { fasting: stored.fasting } : {}),
+      seasonal: cleaned,
+    };
+
+    if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+      return cleaned;
+    }
+  }
+
+  throw new Error(
+    "Seasonal feature settings are being saved by someone else. Try again in a moment.",
+  );
 }

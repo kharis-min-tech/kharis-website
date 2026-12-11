@@ -48,7 +48,7 @@ describe("workspacesForRole", () => {
       expect(WORKSPACE_ADMIN_PAGES).toContain(item.href);
     }
     expect(workspaces[0]!.description).toBe(
-      "Site contents, Branches, Events and Announcements for KP2 Website.",
+      "Site contents, Spotlight, Fasting, Branches, Events and Announcements for KP2 Website.",
     );
   });
 

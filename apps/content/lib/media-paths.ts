@@ -19,6 +19,8 @@ export const MEDIA_FOLDERS = [
   "documents",
   "plans",
   "site-contents",
+  "spotlight",
+  "fasting",
 ] as const;
 
 export type MediaFolder = (typeof MEDIA_FOLDERS)[number];

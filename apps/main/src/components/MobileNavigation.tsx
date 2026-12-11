@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useSiteFeatures } from "@/components/SiteFeaturesProvider";
 import { useDialog } from "@/lib/use-dialog";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { KP2_URL } from "@/lib/kp2";
@@ -16,6 +17,7 @@ const primary = [
   { label: "About", href: "/about" },
   { label: "Find a Branch", href: "/locations" },
   { label: "Messages", href: "/messages" },
+  { label: "Fasting", href: "/fasting" },
   { label: "Life at Kharis", href: "/life" },
   { label: "Give", href: "/give" },
   { label: "Contact", href: "/contact" },
@@ -23,6 +25,10 @@ const primary = [
 const aboutPages = [
   { label: "About us", href: "/about" },
   { label: "Governance", href: "/governance" },
+];
+const fastingPages = [
+  { label: "Fasting Schedule", href: "/fasting/schedule" },
+  { label: "Fasting Guide", href: "/fasting/guide" },
 ];
 const secondary = [{ label: "KP2", href: KP2_URL }];
 
@@ -40,12 +46,21 @@ export function MobileNavigation({
   dark: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
+  const { fastingEnabled } = useSiteFeatures();
+  const visiblePrimary = fastingEnabled
+    ? primary
+    : primary.filter((item) => item.href !== "/fasting");
   const aboutActive =
     pathname === "/about" || pathname.startsWith("/about/") || pathname.startsWith("/governance");
+  const fastingActive = pathname === "/fasting" || pathname.startsWith("/fasting/");
   const [aboutOpen, setAboutOpen] = useState(aboutActive);
+  const [fastingOpen, setFastingOpen] = useState(fastingActive);
   useEffect(() => {
-    if (!open) setAboutOpen(aboutActive);
-  }, [open, aboutActive]);
+    if (!open) {
+      setAboutOpen(aboutActive);
+      setFastingOpen(fastingActive);
+    }
+  }, [open, aboutActive, fastingActive]);
   const ref = useDialog(open, onClose, triggerRef);
   const reduce = usePrefersReducedMotion();
   useEffect(() => setMounted(true), []);
@@ -119,7 +134,7 @@ export function MobileNavigation({
               </button>
             </div>
             <nav aria-label="Mobile" className="mobile-nav__links">
-              {primary.map((item, index) => (
+              {visiblePrimary.map((item, index) => (
                 <motion.div
                   key={item.href}
                   initial={reduce ? false : { opacity: 0, y: 10 }}
@@ -154,6 +169,45 @@ export function MobileNavigation({
                           >
                             <nav aria-label="About Kharis pages">
                               {aboutPages.map((page) => (
+                                <Link
+                                  key={page.href}
+                                  href={page.href}
+                                  aria-current={current(page.href) ? "page" : undefined}
+                                  onClick={onClose}
+                                >
+                                  {page.label}
+                                </Link>
+                              ))}
+                            </nav>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </>
+                  ) : item.href === "/fasting" ? (
+                    <>
+                      <button
+                        type="button"
+                        className="mobile-nav__parent"
+                        data-current={fastingActive || undefined}
+                        aria-expanded={fastingOpen}
+                        aria-controls="mobile-fasting-pages"
+                        onClick={() => setFastingOpen((value) => !value)}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown size={20} aria-hidden="true" />
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {fastingOpen && (
+                          <motion.div
+                            id="mobile-fasting-pages"
+                            className="mobile-nav__submenu"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: reduce ? 0 : 0.25 }}
+                          >
+                            <nav aria-label="Fasting pages">
+                              {fastingPages.map((page) => (
                                 <Link
                                   key={page.href}
                                   href={page.href}

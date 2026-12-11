@@ -36,10 +36,10 @@
 .life-chat__nudge-icon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 0;
-  background: #630ed4;
+  background: transparent;
   color: #fff;
   flex-shrink: 0;
 }
@@ -179,7 +179,7 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  background: #630ed4;
+  background: transparent;
   color: #fff;
   font-size: 0.78rem;
   font-weight: 800;

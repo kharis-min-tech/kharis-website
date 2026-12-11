@@ -33,8 +33,22 @@ interface R2BucketLike {
   }): Promise<{ objects: Array<{ key: string }>; truncated: boolean; cursor?: string }>;
 }
 
+function hasS3Credentials() {
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
+  const accountId = process.env.R2_ACCOUNT_ID?.trim();
+  const endpoint =
+    process.env.R2_ENDPOINT?.trim() ||
+    (accountId ? `https://${accountId}.eu.r2.cloudflarestorage.com` : "");
+  return Boolean(accessKeyId && secretAccessKey && endpoint);
+}
+
 /** Custom domain for stored image addresses. Empty in local dev falls back to /api/media. */
 export function branchImagePublicUrl(key: string, fallbackOrigin?: string) {
+  const isLocalMiniflare = process.env.NODE_ENV === "development" && !hasS3Credentials();
+  if (isLocalMiniflare) {
+    return fallbackOrigin ? `${fallbackOrigin.replace(/\/$/, "")}/api/media/${key}` : null;
+  }
   const configured = process.env.R2_PUBLIC_URL?.trim() || cloudflarePublicUrl();
   const base = configured.replace(/\/$/, "");
   if (base) return publicUrlForKey(base, key);
@@ -185,6 +199,9 @@ async function s3BucketFallback(): Promise<R2BucketLike | null> {
 
 /** The bound bucket, or S3 credentials fallback during local dev. */
 async function bucket(): Promise<R2BucketLike | null> {
+  if (process.env.NODE_ENV === "development" && hasS3Credentials()) {
+    return (await s3BucketFallback()) ?? (await nativeBucket());
+  }
   return (await nativeBucket()) ?? (await s3BucketFallback());
 }
 

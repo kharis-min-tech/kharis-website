@@ -10,16 +10,22 @@ vi.mock("./studio-data", () => ({
   studioData: { list, upsert, updateWhere },
 }));
 
-const { saveSitePage } = await import("./site-contents");
+const { saveFastingSettings, saveSeasonalFeatures, saveSitePage, saveSpotlightCampaign } =
+  await import("./site-contents");
 
 type Stored = {
   pages: Record<string, Record<string, unknown>>;
   updatedAt: string;
+  spotlight?: Record<string, unknown>;
 };
 
 /** The one app_config row, with a page per website section we care about. */
-function row(updatedAt: string, pages: Record<string, Record<string, unknown>>) {
-  return [{ value: { pages, updatedAt } satisfies Stored }];
+function row(
+  updatedAt: string,
+  pages: Record<string, Record<string, unknown>>,
+  spotlight?: Record<string, unknown>,
+) {
+  return [{ value: { pages, updatedAt, ...(spotlight ? { spotlight } : {}) } satisfies Stored }];
 }
 
 /** The `about` page's single `cover` slot, carrying `text` as its alt. */
@@ -155,5 +161,166 @@ describe("saveSitePage", () => {
       saveSitePage("kharis", "not-a-page", contentsWith("not-a-page", {})),
     ).rejects.toThrow(/not in the site contents map/i);
     expect(list).not.toHaveBeenCalled();
+  });
+
+  it("preserves an existing spotlight campaign when saving a page", async () => {
+    const spotlight = {
+      id: "carol-2026",
+      isEnabled: true,
+      theme: "christmas",
+      mediaType: "poster",
+      mediaUrl: "",
+      pillLabel: "Carol Service",
+      dateBadge: "20 Dec",
+      title: "Christmas Carol Service",
+      subtitle: "Join us",
+      ctaText: "Visit",
+      redirectUrl: "/locations",
+      startDate: "2026-12-01",
+      endDate: "2026-12-26",
+    };
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", { about: about("old") }, spotlight));
+    updateWhere.mockResolvedValue(1);
+
+    const saved = await saveSitePage("kharis", "about", contentsWith("about", about("new")));
+
+    const [, , patch] = updateWhere.mock.calls[0];
+    const written = (patch as { value: Stored }).value;
+    expect(written.spotlight?.id).toBe("carol-2026");
+    expect(saved.contents.spotlight?.id).toBe("carol-2026");
+  });
+});
+
+describe("saveSpotlightCampaign", () => {
+  it("preserves existing pages and writes conditionally on updatedAt", async () => {
+    list.mockResolvedValue(
+      row("2026-12-01T10:00:00.000Z", {
+        about: about("existing about"),
+      }),
+    );
+    updateWhere.mockResolvedValue(1);
+
+    const saved = await saveSpotlightCampaign("kharis", {
+      id: "nye-2026",
+      isEnabled: true,
+      theme: "nye",
+      mediaType: "video",
+      mediaUrl: "https://images.kharis.org/crossover.mp4",
+      pillLabel: "Crossover Night",
+      dateBadge: "31 Dec",
+      title: "NYE Crossover Night",
+      subtitle: "Step into 2027",
+      ctaText: "Find Your Branch",
+      redirectUrl: "/locations",
+      startDate: "2026-12-27",
+      endDate: "2027-01-02",
+    });
+
+    expect(saved.id).toBe("nye-2026");
+    const [, where, patch] = updateWhere.mock.calls[0];
+    expect(where).toEqual({ key: "site_contents_kharis", updatedAt: "2026-12-01T10:00:00.000Z" });
+    const written = (patch as { value: Stored }).value;
+    expect(written.pages.about.cover).toMatchObject({ alt: "existing about" });
+    expect(written.spotlight).toMatchObject({ id: "nye-2026", isEnabled: true });
+  });
+
+  it("rejects inverted start and end dates before hitting storage", async () => {
+    await expect(
+      saveSpotlightCampaign("kharis", {
+        id: "bad-dates",
+        isEnabled: true,
+        theme: "announcement",
+        mediaType: "poster",
+        mediaUrl: "",
+        pillLabel: "Event",
+        dateBadge: "Soon",
+        title: "Event",
+        subtitle: "",
+        ctaText: "View",
+        redirectUrl: "/life",
+        startDate: "2026-12-30",
+        endDate: "2026-12-01",
+      }),
+    ).rejects.toThrow(/end date/i);
+    expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe("saveFastingSettings and saveSeasonalFeatures", () => {
+  it("saves fasting settings while preserving pages and spotlight", async () => {
+    const spotlight = {
+      id: "carol-2026",
+      isEnabled: true,
+      theme: "christmas",
+      mediaType: "poster",
+      mediaUrl: "",
+      pillLabel: "Carol Service",
+      dateBadge: "20 Dec",
+      title: "Christmas Carol Service",
+      subtitle: "Join us",
+      ctaText: "Visit",
+      redirectUrl: "/locations",
+      startDate: "2026-12-01",
+      endDate: "2026-12-26",
+    };
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", { about: about("kept") }, spotlight));
+    updateWhere.mockResolvedValue(1);
+
+    const saved = await saveFastingSettings("kharis", {
+      isEnabled: false,
+      dateBadge: "1st - 21st June 2026",
+      title: "Fasting Schedule",
+      coverImageUrl: "https://images.kharis.org/site-media/fasting/cover.jpg",
+      coverImageAlt: "Fasting Schedule poster",
+      pdfUrl: "https://images.kharis.org/site-media/fasting/booklet.pdf",
+      downloadLabel: "Download Booklet (PDF)",
+    });
+
+    expect(saved.isEnabled).toBe(false);
+    expect(saved.coverImageUrl).toBe("https://images.kharis.org/site-media/fasting/cover.jpg");
+    const [, , patch] = updateWhere.mock.calls[0];
+    const written = (patch as { value: Stored & { fasting?: unknown } }).value;
+    expect(written.pages.about.cover).toMatchObject({ alt: "kept" });
+    expect(written.spotlight?.id).toBe("carol-2026");
+    expect(written.fasting).toMatchObject({
+      isEnabled: false,
+      pdfUrl: "https://images.kharis.org/site-media/fasting/booklet.pdf",
+    });
+  });
+
+  it("saves seasonal mascot hat toggle without overwriting existing pages", async () => {
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", { about: about("kept") }));
+    updateWhere.mockResolvedValue(1);
+
+    const saved = await saveSeasonalFeatures("kharis", { mascotChristmasHat: false });
+
+    expect(saved.mascotChristmasHat).toBe(false);
+    const [, where, patch] = updateWhere.mock.calls[0];
+    expect(where).toEqual({ key: "site_contents_kharis", updatedAt: "2026-12-01T10:00:00.000Z" });
+    const written = (patch as { value: Stored & { seasonal?: unknown } }).value;
+    expect(written.pages.about.cover).toMatchObject({ alt: "kept" });
+    expect(written.seasonal).toEqual({ mascotChristmasHat: false });
+  });
+
+  it("falls back to upsert when the deployed API rejects PATCH on app_config", async () => {
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", { about: about("kept") }));
+    updateWhere.mockRejectedValue(new Error("Studio can't update app_config"));
+    upsert.mockResolvedValue(undefined);
+
+    const saved = await saveFastingSettings("kharis", {
+      isEnabled: true,
+      dateBadge: "1st - 21st June 2026",
+      title: "Fasting Schedule",
+      coverImageUrl: "",
+      coverImageAlt: "Fasting Schedule",
+      pdfUrl: "https://images.kharis.org/site-media/fasting/booklet.pdf",
+      downloadLabel: "Download Booklet (PDF)",
+    });
+
+    expect(saved.pdfUrl).toBe("https://images.kharis.org/site-media/fasting/booklet.pdf");
+    expect(upsert).toHaveBeenCalledTimes(1);
+    const [resource, writtenRow] = upsert.mock.calls[0];
+    expect(resource).toBe("app_config");
+    expect((writtenRow as { key: string }).key).toBe("site_contents_kharis");
   });
 });

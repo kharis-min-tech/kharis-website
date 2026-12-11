@@ -15,6 +15,7 @@
 
   position: relative;
   /* Keep the portrait rail’s layers below the persistent site header. */
+  z-index: 0;
   isolation: isolate;
   display: flex;
   align-items: stretch;

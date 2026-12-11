@@ -1,6 +1,13 @@
 import { siteGet } from "@/lib/kharis-api";
 import { localImage } from "@/lib/local-image";
 import type { HeroSlide } from "@/lib/hero-media";
+import {
+  parseFastingSettings,
+  parseSeasonalFeatures,
+  type FastingSettings,
+  type SeasonalFeatures,
+} from "../../../../shared/fasting";
+import { parseSpotlightCampaign, type SpotlightCampaign } from "../../../../shared/spotlight";
 
 export type MediaItem = {
   kind: "image" | "video";
@@ -25,6 +32,9 @@ export type PageContents = Record<string, SingleSlot | ListSlot>;
 export type SiteContents = {
   pages: Record<string, PageContents>;
   updatedAt: string;
+  spotlight: SpotlightCampaign | null;
+  fasting: FastingSettings | null;
+  seasonal: SeasonalFeatures | null;
 };
 
 function readString(value: unknown) {
@@ -79,11 +89,17 @@ export function parseSiteContents(value: unknown): SiteContents {
     pages[pageId] = page;
   }
 
-  return { pages, updatedAt: readString(root.updatedAt) };
+  return {
+    pages,
+    updatedAt: readString(root.updatedAt),
+    spotlight: parseSpotlightCampaign(root.spotlight),
+    fasting: parseFastingSettings(root.fasting),
+    seasonal: parseSeasonalFeatures(root.seasonal),
+  };
 }
 
 export function emptySiteContents(): SiteContents {
-  return { pages: {}, updatedAt: "" };
+  return { pages: {}, updatedAt: "", spotlight: null, fasting: null, seasonal: null };
 }
 
 /** Public fetch. Empty / failed API → empty config so callers keep hardcoded fallbacks. */
