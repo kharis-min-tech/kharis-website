@@ -9,20 +9,56 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
-import { useCallback, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, useRef, type CSSProperties } from "react";
 import { ComicGallery } from "@/components/ComicGallery";
 import { EXTRA_ISSUES } from "./data";
 import { SCRUB_SPRING, cdn, useCompact } from "./motion";
 
 /** A drag this far (px) is a spin, not a tap on a cover. */
 const DRAG_SLOP = 6;
+/** How long a flick keeps the ring coasting, roughly (the time constant of its slow-down). */
+const COAST_SECONDS = 0.35;
+
+/** Desktop ring: a wider spread and slightly larger covers than phones, fitted to the window. */
+const DESKTOP_RING = {
+  /**
+   * Every desktop draws the same ring, just scaled: the radius and the perspective are fixed
+   * multiples of the card width (the look tuned at 1440×900: 260px cards, 360px radius, 1500px
+   * perspective), so the gaps and the depth look identical on every screen.
+   */
+  radius: 1.38,
+  perspective: 5.8,
+  cardMin: 200,
+  cardMax: 340,
+  /** The ring (about 3.8 card widths across) may use at most this share of the window width. */
+  maxWidthShare: 0.9,
+  /** Header, heading and breathing room above and below the ring, in px. */
+  chrome: 74 + 340,
+  /** How far the ring is pushed back, as a share of its radius. */
+  depth: 0.7,
+  /** How much each cover turns back towards the viewer, as a share of its ring angle. */
+  face: 0.5,
+};
+
+/** Window size, 0×0 until mounted so the server and first client render agree. */
+function useViewport() {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const measure = () => setSize({ width: window.innerWidth, height: window.innerHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return size;
+}
 
 /**
  * More adventures: the rest of the year's stories as a ring of comic covers that turns as you
  * scroll (scroll rotation), tipping towards you on the way in. The ring can also be dragged:
- * it follows the pointer, carries on with the flick's momentum and settles with a cover facing
- * front. Each cover opens its photos. Reduced motion lays the covers out as a rack instead.
+ * it follows the pointer and carries on with the flick's momentum, stopping wherever it slows
+ * down (no snapping to a cover). Each cover opens its photos. Reduced motion lays the covers out as a rack instead.
  */
 export function MoreIssues() {
   const ref = useRef<HTMLElement>(null);
@@ -51,8 +87,35 @@ export function MoreIssues() {
   const close = useCallback(() => setOpenId(null), []);
   const open = EXTRA_ISSUES.find((issue) => issue.id === openId);
 
-  const cardW = compact ? 150 : 220;
-  const radius = Math.round((cardW / 2 / Math.tan(Math.PI / count)) * 1.18);
+  // Desktop cards grow with the window so the ring fills more of the width, but never so tall
+  // that the ring and heading stop fitting the pinned screen. Phones keep their 150px cards.
+  const viewport = useViewport();
+  // Desktop: the card size is the one dial; everything else is a fixed multiple of it. It is
+  // set by whichever is tighter, the window height (so the front cover fits under the heading)
+  // or the window width (so the whole ring fits across).
+  const ringAcross = 2 * DESKTOP_RING.radius + 1; // ring width, in card widths
+  const cardW = compact
+    ? 150
+    : Math.round(
+        Math.max(
+          DESKTOP_RING.cardMin,
+          Math.min(
+            DESKTOP_RING.cardMax,
+            (viewport.height - DESKTOP_RING.chrome) / 1.75,
+            (viewport.width * DESKTOP_RING.maxWidthShare) / ringAcross,
+          ),
+        ),
+      );
+  // Phones: a snug ring, with just enough radius for the covers to sit side by side.
+  const snug = Math.round((cardW / 2 / Math.tan(Math.PI / count)) * 1.18);
+  const radius = compact ? snug : Math.round(cardW * DESKTOP_RING.radius);
+  const perspective = compact ? undefined : `${Math.round(cardW * DESKTOP_RING.perspective)}px`;
+  // Desktop pushes the ring part of the way back, so the front cover isn't magnified towards
+  // the viewer (and clipped at the bottom) while the side covers stay a good size.
+  const ringDepth = compact ? 0 : -Math.round(radius * DESKTOP_RING.depth);
+  // Desktop covers turn partly back towards the viewer, so the side covers show more of their
+  // face and the ring reads wider (a cover-flow feel). Phones keep covers square to the ring.
+  const face = compact ? 0 : DESKTOP_RING.face;
   // Degrees per pixel, so the front cover keeps up with the finger as it moves.
   const degPerPx = (180 / (Math.PI * radius)) * 1.1;
 
@@ -116,13 +179,22 @@ export function MoreIssues() {
     // The pointer stops before it lifts; an old reading is not a flick.
     const stale = performance.now() - d.lastT > 80;
     swallowClickUntil.current = performance.now() + 350;
-    // Coast on the flick's momentum (capped at a turn and a half), then land with a cover
-    // square to the front, wherever scrolling has put the ring.
+    // No snapping: the ring stays where it is let go, or coasts on the flick's momentum and
+    // slows to a stop wherever that takes it (capped at a turn and a half).
     const velocity = stale ? 0 : d.velocity * degPerPx * 1000; // deg/s
-    const coast = Math.max(-540, Math.min(540, velocity * 0.35));
-    const total = scrollSpin.get() + dragSpin.get() + coast;
-    const target = Math.round(total / step) * step - scrollSpin.get();
-    animate(dragSpin, target, { type: "spring", velocity, stiffness: 90, damping: 20 });
+    if (Math.abs(velocity) < 5) return;
+    const coast = Math.max(-540, Math.min(540, velocity * COAST_SECONDS));
+    // A critically damped spring with ω = 1 / COAST_SECONDS, started at the flick's speed, is
+    // a pure exponential slow-down onto exactly that point: no bounce, no jump in speed.
+    const omega = 1 / COAST_SECONDS;
+    animate(dragSpin, dragSpin.get() + coast, {
+      type: "spring",
+      velocity: coast * omega,
+      stiffness: omega * omega,
+      damping: 2 * omega,
+      mass: 1,
+      restDelta: 0.05,
+    });
   };
   // A drag that ends over a cover would otherwise open it.
   const onClickCapture = (event: React.MouseEvent) => {
@@ -173,23 +245,28 @@ export function MoreIssues() {
           <motion.div
             className="lb-more__stage"
             data-dragging={dragging || undefined}
-            style={{ y: lift }}
+            style={{ y: lift, perspective }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
             onClickCapture={onClickCapture}
           >
-            <motion.ul className="lb-more__ring" style={{ rotateX: tilt, rotateY: spin }}>
+            <motion.ul
+              className="lb-more__ring"
+              style={{ z: ringDepth, rotateX: tilt, rotateY: spin }}
+            >
               {EXTRA_ISSUES.map((issue, i) => (
-                <li
+                <RingSlot
                   key={issue.id}
-                  className="lb-more__slot"
-                  data-front={i === front || undefined}
-                  style={{ transform: `rotateY(${(360 / count) * i}deg) translateZ(${radius}px)` }}
+                  angle={step * i}
+                  radius={radius}
+                  face={face}
+                  spin={spin}
+                  front={i === front}
                 >
                   <IssueCard issue={issue} number={i + 1} onOpen={setOpenId} />
-                </li>
+                </RingSlot>
               ))}
             </motion.ul>
             <span className="lb-more__floor" aria-hidden="true" />
@@ -198,6 +275,48 @@ export function MoreIssues() {
       </div>
       {open ? <ComicGallery title={open.title} photos={open.gallery} onClose={close} /> : null}
     </section>
+  );
+}
+
+/**
+ * One cover on the ring. `face` turns it back towards the viewer by a share of its current
+ * angle from the front (wrapped to ±180°), so a cover arriving at the front always ends up
+ * square on, while the side covers show more of their face.
+ */
+function RingSlot({
+  angle,
+  radius,
+  face,
+  spin,
+  front,
+  children,
+}: {
+  angle: number;
+  radius: number;
+  face: number;
+  spin: MotionValue<number>;
+  front: boolean;
+  children: React.ReactNode;
+}) {
+  const transform = useTransform(spin, (s) => {
+    const fromFront = ((((s + angle) % 360) + 540) % 360) - 180;
+    return `rotateY(${angle}deg) translateZ(${radius}px) rotateY(${-fromFront * face}deg)`;
+  });
+  // With covers turned towards the viewer, the ones round the back would peek out from behind
+  // the side covers; fade them out as they pass 100–125° from the front (desktop only).
+  const opacity = useTransform(spin, (s) => {
+    if (!face) return 1;
+    const away = Math.abs(((((s + angle) % 360) + 540) % 360) - 180);
+    return Math.min(1, Math.max(0, (125 - away) / 25));
+  });
+  return (
+    <motion.li
+      className="lb-more__slot"
+      data-front={front || undefined}
+      style={{ transform, opacity }}
+    >
+      {children}
+    </motion.li>
   );
 }
 

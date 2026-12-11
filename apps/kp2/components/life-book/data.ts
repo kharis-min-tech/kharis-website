@@ -7,8 +7,8 @@
  *
  * MEDIA
  * Every picture and clip is an images.kharis.org URL from the R2 bucket. Entries marked
- * `placeholder: true` borrow a photo from another Kharis event until real ones exist (Camp has no
- * photographs yet). Speech bubbles talk to the reader; they are never quotes from real people.
+ * `placeholder: true` borrow a photo from another Kharis event until real ones exist.
+ * Speech bubbles talk to the reader; they are never quotes from real people.
  */
 
 import { LIFE_ACTIVITIES } from "../../../../shared/life-activities";
@@ -215,52 +215,6 @@ const SAVED_EVENT_CHAPTERS: EventChapter[] = [
         "The congregation at Praise Night",
       ),
       p(`${MAIN}/eaa93b789c189217/events/praise-night/0I1A0873.jpg`, "Praise at Praise Night"),
-    ],
-  },
-  {
-    id: "camp",
-    short: "Camp",
-    title: "Camp",
-    sfx: "Road trip!",
-    tagline: "Find a way to get closer.",
-    story:
-      "Days away together for long sessions of teaching and extended time in prayer, built to strengthen your faith and draw you closer to God and to one another.",
-    bubble: "I’m ready for the Word!",
-    facts: [
-      { label: "Expect", value: "Teaching · Prayer · Worship" },
-      { label: "Pack", value: "Your Bible and notebook" },
-      { label: "Leave", value: "Your worries at home" },
-    ],
-    accent: "gold",
-    placeholder: true,
-    splash: p(
-      `${PICKS}/67587be47ceeb3bd/life-picks/k-group/02-living-room.jpg`,
-      "A circle of members studying the Bible together",
-      "50% 45%",
-    ),
-    panels: [
-      p(
-        `${PICKS}/423f80133efadcb6/life-picks/fasting/14-group-praying-together.jpg`,
-        "A group praying together",
-      ),
-      p(
-        `${PICKS}/12674f47125bccf9/life-picks/innovation-project/01-group.jpg`,
-        "A group of young adults together",
-      ),
-    ],
-    gallery: [
-      p(
-        `${PICKS}/67587be47ceeb3bd/life-picks/k-group/02-living-room.jpg`,
-        "A circle of members studying the Bible together",
-      ),
-      p(
-        `${PICKS}/423f80133efadcb6/life-picks/fasting/14-group-praying-together.jpg`,
-        "A group praying together",
-      ),
-      p(
-        `${PICKS}/12674f47125bccf9/life-picks/innovation-project/01-group.jpg`,
-        "A group of young adults together",
-      ),
     ],
   },
   {
@@ -519,7 +473,6 @@ const EVENT_ORDER = [
   "sports-day",
   "jesus-campaign",
   "singles-seminar",
-  "camp",
   "football",
   "campus",
   "summer-fellowships",
