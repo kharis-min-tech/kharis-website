@@ -10,6 +10,19 @@ describe("Life book Studio media", () => {
     expect(result.issues).toEqual(EXTRA_ISSUES);
   });
 
+  it("uses the events book background selected in Studio", () => {
+    const result = lifeBookMedia(
+      parseSiteContents({
+        pages: {
+          life: {
+            eventsBackdrop: { url: "https://images.kharis.org/backdrop.jpg", alt: "Backdrop" },
+          },
+        },
+      }),
+    );
+    expect(result.eventsBackdrop).toBe("https://images.kharis.org/backdrop.jpg");
+  });
+
   it("uses replacements for the correct chapter without changing other chapters", () => {
     const chapter = EVENT_CHAPTERS[0]!;
     const image = {

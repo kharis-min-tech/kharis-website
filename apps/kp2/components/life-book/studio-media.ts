@@ -34,6 +34,7 @@ function gallery(items: MediaItem[], fallback: BookPhoto[], customized = false):
 export function lifeBookMedia(contents: SiteContents): {
   cover: BookPhoto;
   welcome: BookPhoto;
+  eventsBackdrop: string;
   origin: BookPhoto[];
   chapters: EventChapter[];
   issues: ExtraIssue[];
@@ -47,6 +48,9 @@ export function lifeBookMedia(contents: SiteContents): {
   return {
     cover: photo(single("cover"), COVER_ART),
     welcome: photo(single("welcome"), FIRST_PAGE_ART),
+    eventsBackdrop:
+      single("eventsBackdrop")?.url ||
+      "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
     origin: [KP2_PHOTOS.serviceBible, KP2_PHOTOS.serviceSaxophone, KP2_PHOTOS.welcomeSmile].map(
       (fallback, index) => photo(list("origin")[index], fallback),
     ),

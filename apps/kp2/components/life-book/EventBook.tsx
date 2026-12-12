@@ -481,11 +481,6 @@ function Leaf({
 /* The book                                                                                    */
 /* ------------------------------------------------------------------------------------------ */
 
-/** The photograph under the dithered backdrop: worship at Praise Night. */
-const DITHER_SRC = sameOrigin(
-  "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
-);
-
 /** A quiet dither: close tones, a faint photo, a soft gold lens. Raise these for more punch. */
 const DITHER_LOOK = {
   darkColor: hex("#170932"),
@@ -508,7 +503,7 @@ const TURN_SCREENS = 0.75;
  * the chapter tabs and the arrow keys glide to a page. Phones read one portrait page at a time
  * and swipe to turn, like a lookbook. Reduced motion shows the same spreads without turning.
  */
-export function EventBook({ chapters }: { chapters: EventChapter[] }) {
+export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; backdrop: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const compact = useCompact();
@@ -921,7 +916,7 @@ export function EventBook({ chapters }: { chapters: EventChapter[] }) {
         <div className="lb-events__pin">
           {/* Retro dithered backdrop: a lens follows the pointer, and drifts by itself on phones. */}
           <RetroDither
-            src={DITHER_SRC}
+            src={sameOrigin(backdrop)}
             {...DITHER_LOOK}
             pixelSize={compact ? 2 : 3}
             radius={compact ? 100 : 150}

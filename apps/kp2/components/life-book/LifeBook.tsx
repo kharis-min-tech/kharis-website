@@ -25,7 +25,7 @@ export function LifeBook({
     <div className="lb">
       <BookCover cover={media.cover} welcome={media.welcome} />
       <OriginPages photos={media.origin} />
-      <EventBook chapters={media.chapters} />
+      <EventBook chapters={media.chapters} backdrop={media.eventsBackdrop} />
       <MoreIssues issues={media.issues} />
       <YourChapter events={events} />
       <JourneyNav chapters={media.chapters} />

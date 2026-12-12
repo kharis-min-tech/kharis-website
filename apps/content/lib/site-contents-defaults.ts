@@ -500,6 +500,15 @@ const KP2: WorkspaceMeta = {
   life: {
     cover: { path: "/life", defaults: [img(COVER_ART.src, COVER_ART.alt)] },
     welcome: { path: "/life", defaults: [img(FIRST_PAGE_ART.src, FIRST_PAGE_ART.alt)] },
+    eventsBackdrop: {
+      path: "/life",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
+          "Worship at Praise Night",
+        ),
+      ],
+    },
     origin: {
       path: "/life",
       defaults: [KP2_PHOTOS.serviceBible, KP2_PHOTOS.serviceSaxophone, KP2_PHOTOS.welcomeSmile].map(

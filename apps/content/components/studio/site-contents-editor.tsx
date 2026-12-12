@@ -47,6 +47,7 @@ import {
   type SectionDef,
 } from "@/lib/site-contents-schema";
 import { fillSummary, pageFill, sectionFill } from "@/lib/site-contents-fill";
+import { seedKp2MediaList } from "@/lib/site-contents-seeding";
 import { hrefWithWorkspace, workspaceById } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 
@@ -516,8 +517,8 @@ function SectionEditor({
       return;
     }
     const next =
-      list.items.length === 0 && !list.customized && workspace === "kp2" && pageId === "life"
-        ? sectionDefaults(workspace, pageId, section.id).map((item) => ({ ...item }))
+      workspace === "kp2" && (pageId === "life" || pageId === "home")
+        ? seedKp2MediaList(list, sectionDefaults(workspace, pageId, section.id))
         : [...list.items];
     while (next.length <= index) next.push(emptyMediaItem(allowVideo ? "image" : "image"));
     onChange({ items: next });
@@ -667,7 +668,14 @@ function SectionEditor({
                   />
                 ))}
                 {section.kind === "orderedList" &&
-                (value as ListSlot).items.length < (section.maxItems ?? 24) ? (
+                (value as ListSlot).items.length < (section.maxItems ?? 24) &&
+                !(
+                  workspace === "kp2" &&
+                  pageId === "home" &&
+                  section.id === "appScreens" &&
+                  ((value as ListSlot).items.length ||
+                    sectionDefaults(workspace, pageId, section.id).length) >= 3
+                ) ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -675,13 +683,11 @@ function SectionEditor({
                     onClick={() => {
                       const current = (value as ListSlot).items;
                       const items =
-                        current.length === 0 &&
-                        !(value as ListSlot).customized &&
-                        workspace === "kp2" &&
-                        pageId === "life"
-                          ? sectionDefaults(workspace, pageId, section.id).map((item) => ({
-                              ...item,
-                            }))
+                        workspace === "kp2" && (pageId === "life" || pageId === "home")
+                          ? seedKp2MediaList(
+                              value as ListSlot,
+                              sectionDefaults(workspace, pageId, section.id),
+                            )
                           : current;
                       const nextIndex = items.length;
                       onChange({

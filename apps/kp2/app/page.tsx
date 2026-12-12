@@ -79,14 +79,18 @@ export default async function Home() {
   const introSlot = singleSlot(contents, "home", "introPhoto");
   const pastorSlot = singleSlot(contents, "home", "pastorPhoto");
   const testimonyItems = listSlot(contents, "home", "testimonyPhotos");
-  const testimonyPhotos = TESTIMONY_FALLBACKS.map((photo, index) => ({
-    ...photo,
-    src: listOrFallback(
-      testimonyItems,
-      TESTIMONY_FALLBACKS.map((item) => item.src),
-    )[index]!,
-    alt: testimonyItems[index]?.alt || photo.alt,
-  }));
+  const testimonyPhotos = Array.from(
+    { length: Math.max(TESTIMONY_FALLBACKS.length, testimonyItems.length) },
+    (_, index) => {
+      const fallback = TESTIMONY_FALLBACKS[index];
+      const item = testimonyItems[index];
+      return {
+        src: mediaOrFallback(item, fallback?.src ?? ""),
+        alt: item?.alt || fallback?.alt || "Kharis Phase 2 testimony",
+        position: fallback?.position,
+      };
+    },
+  );
   const appScreens = listOrFallback(listSlot(contents, "home", "appScreens"), APP_SCREEN_FALLBACKS);
 
   const media: HomeMedia = {

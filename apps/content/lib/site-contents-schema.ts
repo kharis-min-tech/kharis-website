@@ -167,6 +167,12 @@ const KP2_LIFE_SECTIONS: SectionDef[] = [
   { id: "cover", label: "Book cover", hint: "The front cover photograph.", kind: "single" },
   { id: "welcome", label: "Welcome page", hint: "The first page photograph.", kind: "single" },
   {
+    id: "eventsBackdrop",
+    label: "Our Moments background",
+    hint: "The photograph behind the events book.",
+    kind: "single",
+  },
+  {
     id: "origin",
     label: "Origin story photographs",
     hint: "Grow, serve and belong panels.",
@@ -499,7 +505,7 @@ export const KP2_PAGES: PageDef[] = [
       {
         id: "appScreens",
         label: "App screens",
-        hint: "App listen step screenshots.",
+        hint: "The three app screens in the listening steps. Only the first three are shown.",
         kind: "orderedList",
         minItems: 0,
         maxItems: 6,
