@@ -58,18 +58,20 @@ export function lifeBookMedia(contents: SiteContents): {
       const prefix = `event-${event.id}`;
       const panels = list(`${prefix}-panels`);
       const clip = list(`${prefix}-video`)[0];
+      const splash = photo(single(`${prefix}-splash`), event.splash);
       return {
         ...event,
-        splash:
-          clip?.url && clip.kind === "image"
-            ? photo(clip, event.splash)
-            : photo(single(`${prefix}-splash`), event.splash),
+        splash,
         panels: [photo(panels[0], event.panels[0]), photo(panels[1], event.panels[1])],
-        video: clip?.url
-          ? clip.kind === "video"
-            ? { src: clip.url, poster: clip.posterUrl || event.video?.poster || event.splash.src }
-            : undefined
-          : event.video,
+        video:
+          clip?.url && clip.kind === "video"
+            ? {
+                src: clip.url,
+                poster:
+                  clip.posterUrl ||
+                  (clip.url === event.video?.src ? event.video.poster : splash.src),
+              }
+            : event.video,
         gallery: gallery(
           list(`${prefix}-gallery`),
           event.gallery,

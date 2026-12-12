@@ -10,8 +10,13 @@ vi.mock("./studio-data", () => ({
   studioData: { list, upsert, updateWhere },
 }));
 
-const { saveFastingSettings, saveSeasonalFeatures, saveSitePage, saveSpotlightCampaign, parseSiteContents } =
-  await import("./site-contents");
+const {
+  saveFastingSettings,
+  saveSeasonalFeatures,
+  saveSitePage,
+  saveSpotlightCampaign,
+  parseSiteContents,
+} = await import("./site-contents");
 
 type Stored = {
   pages: Record<string, Record<string, unknown>>;

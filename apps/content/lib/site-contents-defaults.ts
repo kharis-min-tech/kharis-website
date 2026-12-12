@@ -649,7 +649,11 @@ export function sectionDefaults(
   pageId: string,
   sectionId: string,
 ): DefaultMedia[] {
-  return meta(workspace, pageId, sectionId)?.defaults ?? [];
+  return (meta(workspace, pageId, sectionId)?.defaults ?? []).map((item) => ({
+    ...item,
+    url: studioMediaUrl(workspace, item.url),
+    posterUrl: studioMediaUrl(workspace, item.posterUrl),
+  }));
 }
 
 /**
@@ -678,6 +682,16 @@ export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
     return workspace === "kp2" ? "http://localhost:3001" : "http://localhost:3000";
   }
   return (workspace === "kp2" ? KP2_SITE_URL : MAIN_SITE_URL).replace(/\/$/, "");
+}
+
+/** KP2's built-in files live on the website origin, not on Studio's origin. */
+export function studioMediaUrl(workspace: SiteContentsWorkspace, url: string) {
+  if (workspace !== "kp2" || !url.startsWith("/kp2/")) return url;
+  try {
+    return new URL(url, publicSiteOrigin("kp2")).href;
+  } catch {
+    return url;
+  }
 }
 
 export function sectionPreviewUrl(

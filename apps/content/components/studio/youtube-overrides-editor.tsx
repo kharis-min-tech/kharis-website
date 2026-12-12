@@ -89,7 +89,7 @@ export function YoutubeOverridesEditor({
                             url: `https://www.youtube.com/watch?v=${selected.id}`,
                             alt: selected.title,
                           }
-                        : { key: "" },
+                        : { key: "", url: "", alt: "", posterUrl: "" },
                     );
                   }}
                 >

@@ -67,4 +67,45 @@ describe("Life book Studio media", () => {
     );
     expect(result.chapters[0]?.gallery).toEqual([]);
   });
+
+  it("does not let an image in the video slot replace the main photo", () => {
+    const event = EVENT_CHAPTERS[0]!;
+    const result = lifeBookMedia(
+      parseSiteContents({
+        pages: {
+          life: {
+            [`event-${event.id}-splash`]: {
+              url: "https://images.kharis.org/main.jpg",
+              alt: "Main",
+            },
+            [`event-${event.id}-video`]: {
+              items: [{ kind: "image", url: "https://images.kharis.org/other.jpg", alt: "Other" }],
+            },
+          },
+        },
+      }),
+    );
+    expect(result.chapters[0]?.splash.src).toBe("https://images.kharis.org/main.jpg");
+    expect(result.chapters[0]?.video).toEqual(event.video);
+  });
+
+  it("uses the current chapter photo when a new video has no poster", () => {
+    const event = EVENT_CHAPTERS[0]!;
+    const result = lifeBookMedia(
+      parseSiteContents({
+        pages: {
+          life: {
+            [`event-${event.id}-splash`]: {
+              url: "https://images.kharis.org/main.jpg",
+              alt: "Main",
+            },
+            [`event-${event.id}-video`]: {
+              items: [{ kind: "video", url: "https://images.kharis.org/new.mp4", posterUrl: "" }],
+            },
+          },
+        },
+      }),
+    );
+    expect(result.chapters[0]?.video?.poster).toBe("https://images.kharis.org/main.jpg");
+  });
 });

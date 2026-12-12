@@ -67,8 +67,14 @@ export type SectionDef = {
   maxItems?: number;
   /** Allow video (+ poster) in list/single slots */
   allowVideo?: boolean;
+  /** This slot accepts a video only; a photo belongs in the separate image slot. */
+  videoOnly?: boolean;
   /** Replace selected videos in the automatic YouTube message feed. */
   editor?: "youtube-overrides";
+  /** Seed editable lists with the media already visible on the website. */
+  seedFromDefaults?: boolean;
+  /** Allow a deliberately empty list to override its defaults. */
+  allowEmptyOverride?: boolean;
 };
 
 export type PageDef = {
@@ -200,6 +206,7 @@ const KP2_LIFE_SECTIONS: SectionDef[] = [
       kind: "fixedList",
       itemCount: 1,
       allowVideo: true,
+      videoOnly: true,
     },
     {
       id: `event-${event.id}-gallery`,
@@ -207,6 +214,8 @@ const KP2_LIFE_SECTIONS: SectionDef[] = [
       hint: "Photographs shown when the gallery is opened.",
       kind: "orderedList",
       maxItems: 60,
+      seedFromDefaults: true,
+      allowEmptyOverride: true,
     },
   ]),
   ...EDITABLE_EXTRA_ISSUES.flatMap((issue): SectionDef[] => [
@@ -222,6 +231,8 @@ const KP2_LIFE_SECTIONS: SectionDef[] = [
       hint: "Photographs shown when the adventure is opened.",
       kind: "orderedList",
       maxItems: 60,
+      seedFromDefaults: true,
+      allowEmptyOverride: true,
     },
   ]),
 ];
@@ -501,6 +512,7 @@ export const KP2_PAGES: PageDef[] = [
         kind: "orderedList",
         minItems: 0,
         maxItems: 8,
+        seedFromDefaults: true,
       },
       {
         id: "appScreens",
@@ -509,6 +521,7 @@ export const KP2_PAGES: PageDef[] = [
         kind: "orderedList",
         minItems: 0,
         maxItems: 6,
+        seedFromDefaults: true,
       },
     ],
   },

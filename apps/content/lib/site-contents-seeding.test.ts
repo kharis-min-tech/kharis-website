@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedKp2MediaList } from "./site-contents-seeding";
+import { seedKp2MediaList, slotStripCount } from "./site-contents-seeding";
 
 const defaults = ["one", "two", "three"].map((url) => ({
   kind: "image" as const,
@@ -18,5 +18,11 @@ describe("KP2 ordered media defaults", () => {
 
   it("does not restore default images into an intentionally emptied list", () => {
     expect(seedKp2MediaList({ items: [], customized: true }, defaults)).toEqual([]);
+  });
+
+  it("does not show default thumbnails when a gallery is intentionally empty", () => {
+    const gallery = { id: "gallery", label: "Gallery", hint: "", kind: "orderedList" as const };
+    expect(slotStripCount(gallery, { items: [], customized: true }, 3)).toBe(0);
+    expect(slotStripCount(gallery, { items: [] }, 3)).toBe(3);
   });
 });

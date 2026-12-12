@@ -30,6 +30,7 @@ export function applyMessageOverrides(
       return {
         ...message,
         id,
+        publishedAt: id === message.id ? message.publishedAt : undefined,
         title: item.alt || message.title,
         thumbnail:
           item.posterUrl ||

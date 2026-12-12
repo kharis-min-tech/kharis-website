@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import { EVENT_CHAPTERS, EXTRA_ISSUES } from "../../kp2/components/life-book/data";
-import { sectionDefaults } from "./site-contents-defaults";
+import { sectionDefaults, studioMediaUrl } from "./site-contents-defaults";
 import {
   emptyListSlot,
   pagesForWorkspace,
@@ -19,13 +19,23 @@ describe("KP2 Life media", () => {
       }
       expect(
         sectionDefaults("kp2", "life", `event-${chapter.id}-gallery`).map((item) => item.url),
-      ).toEqual(chapter.gallery.map((photo) => photo.src));
+      ).toEqual(chapter.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));
     }
     for (const issue of EXTRA_ISSUES) {
       expect(sections.some((section) => section.id === `issue-${issue.id}-cover`)).toBe(true);
       expect(
         sectionDefaults("kp2", "life", `issue-${issue.id}-gallery`).map((item) => item.url),
-      ).toEqual(issue.gallery.map((photo) => photo.src));
+      ).toEqual(issue.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));
+    }
+  });
+
+  it("makes website-relative image and video defaults usable in Studio", () => {
+    const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
+    const defaults = sections.flatMap((section) => sectionDefaults("kp2", "life", section.id));
+    expect(defaults.some((item) => item.url.includes("/kp2/assets/life/"))).toBe(true);
+    for (const item of defaults) {
+      if (item.url) expect(item.url).toMatch(/^https?:\/\//);
+      if (item.posterUrl) expect(item.posterUrl).toMatch(/^https?:\/\//);
     }
   });
 

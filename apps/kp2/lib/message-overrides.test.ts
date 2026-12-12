@@ -3,7 +3,12 @@ import { applyMessageOverrides } from "./message-overrides";
 import { parseSiteContents, listSlot } from "./site-contents";
 
 const feed = [
-  { id: "NOiT8EPTMrg", title: "First message", thumbnail: "old.jpg" },
+  {
+    id: "NOiT8EPTMrg",
+    title: "First message",
+    thumbnail: "old.jpg",
+    publishedAt: "2021-01-01T00:00:00Z",
+  },
   { id: "9uYPZYrTHIA", title: "Second message", thumbnail: "second.jpg" },
 ];
 
@@ -33,6 +38,7 @@ describe("message replacements", () => {
       thumbnail: "https://images.kharis.org/new.jpg",
     });
     expect(result[1]).toEqual(feed[1]);
+    expect(result[0]?.publishedAt).toBeUndefined();
   });
 
   it("allows a thumbnail change without replacing the video", () => {
@@ -43,6 +49,7 @@ describe("message replacements", () => {
       id: feed[0]!.id,
       title: feed[0]!.title,
       thumbnail: "new.jpg",
+      publishedAt: feed[0]!.publishedAt,
     });
   });
 
