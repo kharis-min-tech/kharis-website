@@ -533,33 +533,6 @@ export const EVENT_CHAPTERS: EventChapter[] = EVENT_ORDER.map((id) => {
 
 const ALL_EXTRA_ISSUES: ExtraIssue[] = [
   {
-    id: "singles-ball",
-    title: "Singles Seminar",
-    line: "Teaching and conversations together.",
-    cover: p(
-      `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
-      "Guests at the Singles' Ball",
-    ),
-    gallery: [
-      p(
-        `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
-        "Guests at the Singles' Ball",
-      ),
-      p(
-        `${PICKS}/2f8106a9bc9a96f1/life-picks/singles-seminar/02-dance.jpg`,
-        "Dancing at the Singles' Ball",
-      ),
-      p(
-        `${PICKS}/7cd6b6b166e6be55/life-picks/singles-seminar/07-selfie-table.jpg`,
-        "A table selfie",
-      ),
-      p(
-        `${PICKS}/83ee08602a84fb40/life-picks/singles-seminar/14-table-setting.jpg`,
-        "The table setting",
-      ),
-    ],
-  },
-  {
     id: "bible-speak",
     title: "Let the Bible Speak",
     line: "A conference that opens the Book.",
@@ -672,24 +645,6 @@ const ALL_EXTRA_ISSUES: ExtraIssue[] = [
 
 export const EXTRA_ISSUES: ExtraIssue[] = [
   ...ALL_EXTRA_ISSUES.filter((issue) => issue.id !== "serve" && issue.id !== "bible-speak"),
-  {
-    id: "kp2-productions",
-    title: "KP2 Productions",
-    line: "Stories brought to life on stage.",
-    cover: KP2_PHOTOS.bassDrama,
-    gallery: [
-      p(publicAsset("/assets/life/productions/15.50.47.png"), "A performer speaking on stage"),
-      p(publicAsset("/assets/life/productions/15.51.01.png"), "A performer in a drama"),
-      p(publicAsset("/assets/life/productions/15.51.15.png"), "A performer in a staged scene"),
-      p(publicAsset("/assets/life/productions/15.51.22.png"), "Singers performing on stage"),
-      p(publicAsset("/assets/life/productions/15.51.37.png"), "Performers in a drama"),
-      p(publicAsset("/assets/life/productions/15.51.46.png"), "A staged barber scene"),
-      p(
-        publicAsset("/assets/life/productions/15.51.53.png"),
-        "A performer speaking into a microphone",
-      ),
-    ],
-  },
 ];
 
 /** Include saved, currently hidden stories so editors can prepare their media. */

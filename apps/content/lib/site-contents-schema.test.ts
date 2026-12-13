@@ -11,6 +11,16 @@ import {
 } from "./site-contents-schema";
 
 describe("KP2 Life media", () => {
+  it("removes Singles Seminar and KP2 Productions while keeping Singles Ball", () => {
+    const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
+    expect(EXTRA_ISSUES.map((issue) => issue.title)).not.toContain("Singles Seminar");
+    expect(EXTRA_ISSUES.map((issue) => issue.title)).not.toContain("KP2 Productions");
+    expect(sections.some((section) => section.id.startsWith("issue-singles-ball-"))).toBe(false);
+    expect(sections.some((section) => section.id.startsWith("issue-kp2-productions-"))).toBe(false);
+    expect(EVENT_CHAPTERS.some((chapter) => chapter.title === "Singles Ball")).toBe(true);
+    expect(sections.some((section) => section.id === "event-singles-seminar-gallery")).toBe(true);
+  });
+
   it("exposes every displayed chapter and adventure, with the site's current galleries as defaults", () => {
     const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
     for (const chapter of EVENT_CHAPTERS) {

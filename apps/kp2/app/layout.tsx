@@ -12,7 +12,12 @@ import { KpSiteSpotlight } from "@/components/spotlight/KpSiteSpotlight";
 import { kharisApiConfigured } from "@/lib/kharis-api";
 import { SiteMediaProvider } from "@/components/SiteMedia";
 import { DEFAULT_SITE_MEDIA } from "@/lib/site-media-defaults";
-import { emptySiteContents, fetchSiteContents, mediaOrFallback, singleSlot } from "@/lib/site-contents";
+import {
+  emptySiteContents,
+  fetchSiteContents,
+  mediaOrFallback,
+  singleSlot,
+} from "@/lib/site-contents";
 import { DEFAULT_SEASONAL_FEATURES, resolveFastingSettings } from "../../../shared/fasting";
 
 export const revalidate = 60;
@@ -222,11 +227,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // Keep defaults when remote Content Studio API is unavailable.
   }
   const fastingEnabled = resolveFastingSettings(contents.fasting, kharisApiConfigured).isEnabled;
-  const mascotChristmasHat = contents.seasonal?.mascotChristmasHat ?? DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
+  const mascotChristmasHat =
+    contents.seasonal?.mascotChristmasHat ?? DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
   const media = {
-    headerLogo: mediaOrFallback(singleSlot(contents, "site", "headerLogo"), DEFAULT_SITE_MEDIA.headerLogo),
-    churchLogo: mediaOrFallback(singleSlot(contents, "site", "churchLogo"), DEFAULT_SITE_MEDIA.churchLogo),
-    footerLogo: mediaOrFallback(singleSlot(contents, "site", "footerLogo"), DEFAULT_SITE_MEDIA.footerLogo),
+    headerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "headerLogo"),
+      DEFAULT_SITE_MEDIA.headerLogo,
+    ),
+    churchLogo: mediaOrFallback(
+      singleSlot(contents, "site", "churchLogo"),
+      DEFAULT_SITE_MEDIA.churchLogo,
+    ),
+    footerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "footerLogo"),
+      DEFAULT_SITE_MEDIA.footerLogo,
+    ),
   };
   return (
     <html
@@ -255,8 +270,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <KpIntro />
           <PageTurn />
           <KpSiteFeaturesProvider features={{ fastingEnabled, mascotChristmasHat }}>
-            <div id="kp-site-content" tabIndex={-1}>{children}</div>
-            <Suspense fallback={null}><KpSiteSpotlight /></Suspense>
+            <div id="kp-site-content" tabIndex={-1}>
+              {children}
+            </div>
+            <Suspense fallback={null}>
+              <KpSiteSpotlight />
+            </Suspense>
             <GraceChat />
           </KpSiteFeaturesProvider>
           <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
