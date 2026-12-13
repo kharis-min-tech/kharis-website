@@ -9,6 +9,7 @@ import { DepartmentIllustration } from "@/components/DepartmentIllustration";
 import { TypedText } from "@/components/TypedText";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { useSiteMedia } from "@/components/SiteMedia";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WhyWeServe } from "@/components/WhyWeServe";
 import {
@@ -78,6 +79,7 @@ export default function DepartmentQuizPage({
   heroImages: { src: string; alt: string }[];
   childrensIllustration: string;
 }) {
+  const { churchLogo } = useSiteMedia();
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [screen, setScreen] = useState<"quiz" | "result">("quiz");
   const [hydrated, setHydrated] = useState(false);
@@ -799,7 +801,7 @@ export default function DepartmentQuizPage({
 
                   {/* Final Actions / Call to Action */}
                   <div className="kp-branch-panel kp-brand-panel relative overflow-hidden text-center">
-                    <div className="kp-branch-dove" aria-hidden="true" />
+                    <img className="kp-branch-dove" src={churchLogo} alt="" />
                     <p className="kp-branch-eyebrow">{t.discoveryCompleted}</p>
                     <h3 className="kp-branch-title font-display-lg">{t.nextStepTitle}</h3>
                     {t.nextStepSubtitle ? (
