@@ -27,12 +27,27 @@ describe("KP2 Life media", () => {
       for (const part of ["splash", "panels", "video", "gallery"]) {
         expect(sections.some((section) => section.id === `event-${chapter.id}-${part}`)).toBe(true);
       }
+      expect(sectionDefaults("kp2", "life", `event-${chapter.id}-splash`)[0]?.url).toBe(
+        studioMediaUrl("kp2", chapter.splash.src),
+      );
+      expect(
+        sectionDefaults("kp2", "life", `event-${chapter.id}-panels`).map((item) => item.url),
+      ).toEqual(chapter.panels.map((photo) => studioMediaUrl("kp2", photo.src)));
+      const video = sectionDefaults("kp2", "life", `event-${chapter.id}-video`);
+      expect(video.map((item) => item.url)).toEqual(
+        chapter.video ? [studioMediaUrl("kp2", chapter.video.src)] : [],
+      );
+      if (chapter.video)
+        expect(video[0]?.posterUrl).toBe(studioMediaUrl("kp2", chapter.video.poster));
       expect(
         sectionDefaults("kp2", "life", `event-${chapter.id}-gallery`).map((item) => item.url),
       ).toEqual(chapter.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));
     }
     for (const issue of EXTRA_ISSUES) {
       expect(sections.some((section) => section.id === `issue-${issue.id}-cover`)).toBe(true);
+      expect(sectionDefaults("kp2", "life", `issue-${issue.id}-cover`)[0]?.url).toBe(
+        studioMediaUrl("kp2", issue.cover.src),
+      );
       expect(
         sectionDefaults("kp2", "life", `issue-${issue.id}-gallery`).map((item) => item.url),
       ).toEqual(issue.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));

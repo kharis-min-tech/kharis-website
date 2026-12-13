@@ -10,7 +10,7 @@ import {
   EDITABLE_EXTRA_ISSUES,
 } from "../../kp2/components/life-book/data";
 import { KP2_PHOTOS } from "../../kp2/lib/photography";
-import type { MediaItem, SiteContentsWorkspace } from "@/lib/site-contents-schema";
+import type { MediaItem, SiteContentsWorkspace } from "./site-contents-schema";
 
 export type DefaultMedia = Pick<MediaItem, "kind" | "url" | "posterUrl" | "alt">;
 

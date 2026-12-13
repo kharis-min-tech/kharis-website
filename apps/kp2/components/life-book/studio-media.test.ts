@@ -10,6 +10,62 @@ describe("Life book Studio media", () => {
     expect(result.issues).toEqual(EXTRA_ISSUES);
   });
 
+  it("routes distinct chapter and adventure replacements to their matching sections", () => {
+    const image = (name: string) => ({
+      kind: "image",
+      url: `https://example.org/${name}.jpg`,
+      alt: name,
+    });
+    const pages: Record<string, unknown> = {};
+    for (const event of EVENT_CHAPTERS) {
+      pages[`event-${event.id}-splash`] = image(`${event.id}-splash`);
+      pages[`event-${event.id}-panels`] = {
+        items: [image(`${event.id}-panel1`), image(`${event.id}-panel2`)],
+      };
+      pages[`event-${event.id}-gallery`] = {
+        items: [image(`${event.id}-gallery`)],
+        customized: true,
+      };
+      pages[`event-${event.id}-video`] = {
+        items: [
+          {
+            kind: "video",
+            url: `https://example.org/${event.id}.mp4`,
+            posterUrl: `https://example.org/${event.id}-poster.jpg`,
+          },
+        ],
+      };
+    }
+    for (const issue of EXTRA_ISSUES) {
+      pages[`issue-${issue.id}-cover`] = image(`${issue.id}-cover`);
+      pages[`issue-${issue.id}-gallery`] = {
+        items: [image(`${issue.id}-gallery`)],
+        customized: true,
+      };
+    }
+    const result = lifeBookMedia(parseSiteContents({ pages: { life: pages } }));
+    for (const event of result.chapters) {
+      expect(event.splash.src).toBe(`https://example.org/${event.id}-splash.jpg`);
+      expect(event.panels.map((panel) => panel.src)).toEqual([
+        `https://example.org/${event.id}-panel1.jpg`,
+        `https://example.org/${event.id}-panel2.jpg`,
+      ]);
+      expect(event.gallery.map((photo) => photo.src)).toEqual([
+        `https://example.org/${event.id}-gallery.jpg`,
+      ]);
+      expect(event.video).toEqual({
+        src: `https://example.org/${event.id}.mp4`,
+        poster: `https://example.org/${event.id}-poster.jpg`,
+      });
+    }
+    for (const issue of result.issues) {
+      expect(issue.cover.src).toBe(`https://example.org/${issue.id}-cover.jpg`);
+      expect(issue.gallery.map((photo) => photo.src)).toEqual([
+        `https://example.org/${issue.id}-gallery.jpg`,
+      ]);
+    }
+  });
+
   it("uses the events book background selected in Studio", () => {
     const result = lifeBookMedia(
       parseSiteContents({

@@ -9,10 +9,8 @@ import {
   EVENT_CHAPTERS,
   EXTRA_ISSUES,
 } from "../../kp2/components/life-book/data";
-import type { WorkspaceId } from "@/lib/workspaces";
-
 /** Website workspaces that own site-contents config. */
-export type SiteContentsWorkspace = Extract<WorkspaceId, "kharis" | "kp2">;
+export type SiteContentsWorkspace = "kharis" | "kp2";
 
 export function isSiteContentsWorkspace(
   value: string | null | undefined,
