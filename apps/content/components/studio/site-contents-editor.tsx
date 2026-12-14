@@ -398,8 +398,11 @@ function MediaItemFields({
   onDragOver?: (event: React.DragEvent) => void;
   onDrop?: () => void;
 }) {
+  const [selectedKind, setSelectedKind] = useState<"image" | "video" | null>(null);
   const current =
-    videoOnly && !item.url && fallback?.kind === "video" ? { ...item, ...fallback } : item;
+    !item.url && fallback && (videoOnly || !selectedKind || selectedKind === fallback.kind)
+      ? { ...item, ...fallback }
+      : item;
   return (
     <div
       ref={(node) => {
@@ -434,16 +437,22 @@ function MediaItemFields({
             <Button
               type="button"
               size="sm"
-              variant={item.kind === "image" ? "default" : "outline"}
-              onClick={() => onChange({ ...item, kind: "image", posterUrl: "" })}
+              variant={current.kind === "image" ? "default" : "outline"}
+              onClick={() => {
+                setSelectedKind("image");
+                onChange({ ...item, kind: "image", posterUrl: "" });
+              }}
             >
               Image
             </Button>
             <Button
               type="button"
               size="sm"
-              variant={item.kind === "video" ? "default" : "outline"}
-              onClick={() => onChange({ ...item, kind: "video" })}
+              variant={current.kind === "video" ? "default" : "outline"}
+              onClick={() => {
+                setSelectedKind("video");
+                onChange({ ...item, kind: "video" });
+              }}
             >
               Video
             </Button>
@@ -485,16 +494,16 @@ function MediaItemFields({
       ) : (
         <ImageDrop
           label="Image"
-          value={studioMediaUrl(workspace, item.url)}
+          value={studioMediaUrl(workspace, current.url)}
           folder="site-contents"
           subfolder={subfolder}
-          onChange={(url) => onChange({ ...item, url })}
+          onChange={(url) => onChange({ ...current, url })}
         />
       )}
       <TextField
         label="Alt text"
-        value={item.alt}
-        onChange={(event) => onChange({ ...item, alt: event.target.value })}
+        value={current.alt}
+        onChange={(event) => onChange({ ...current, alt: event.target.value })}
       />
     </div>
   );
@@ -651,7 +660,11 @@ function SectionEditor({
                     workspace={workspace}
                     key={`${section.id}-${index}`}
                     item={item}
-                    fallback={sectionDefaults(workspace, pageId, section.id)[index]}
+                    fallback={
+                      section.kind === "fixedList"
+                        ? sectionDefaults(workspace, pageId, section.id)[index]
+                        : undefined
+                    }
                     label={section.items ? slotLabel(section, index) : undefined}
                     allowVideo={allowVideo}
                     videoOnly={section.videoOnly}
