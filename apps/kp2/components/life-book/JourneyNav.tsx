@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { CHAPTERS, EVENT_CHAPTERS } from "./data";
+import { CHAPTERS, type EventChapter } from "./data";
 import { glidePageTo, gotoChapter, type JourneyGoto } from "./motion";
 
 /**
@@ -10,7 +10,7 @@ import { glidePageTo, gotoChapter, type JourneyGoto } from "./motion";
  * you're in and how far through the issue you are, and opens the contents so you can jump to
  * any chapter or event. Hidden on the cover and once the footer arrives.
  */
-export function JourneyNav() {
+export function JourneyNav({ chapters }: { chapters: EventChapter[] }) {
   const [chapter, setChapter] = useState<string | null>(null);
   const [eventLabel, setEventLabel] = useState<string | null>(null);
   const [show, setShow] = useState(false);
@@ -116,7 +116,7 @@ export function JourneyNav() {
               </button>
               {c.id === "lb-events" ? (
                 <ol className="lb-nav__events">
-                  {EVENT_CHAPTERS.map((e) => (
+                  {chapters.map((e) => (
                     <li key={e.id}>
                       <button
                         type="button"

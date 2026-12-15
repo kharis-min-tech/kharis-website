@@ -1,6 +1,7 @@
 import { siteGet } from "@/lib/kharis-api";
 
 export type PolicyId = "safeguarding" | "privacy" | "disclaimer" | "cookies";
+export type FastingId = "booklet" | "schedule";
 
 export type DocumentSlot = {
   title: string;
@@ -11,6 +12,7 @@ export type DocumentSlot = {
 
 export type SiteDocuments = {
   policies: Record<PolicyId, DocumentSlot>;
+  fasting: Record<FastingId, DocumentSlot>;
 };
 
 /**
@@ -54,6 +56,17 @@ const POLICY_DEFAULTS: Record<PolicyId, Pick<DocumentSlot, "title" | "blurb">> =
   },
 };
 
+const FASTING_DEFAULTS: Record<FastingId, Pick<DocumentSlot, "title" | "blurb">> = {
+  booklet: {
+    title: "Fasting booklet",
+    blurb: "Guidance and teaching for corporate fasting seasons.",
+  },
+  schedule: {
+    title: "Fasting schedule",
+    blurb: "Dates, times and focus for the current fasting period.",
+  },
+};
+
 function emptySlot(defaults: Pick<DocumentSlot, "title" | "blurb">): DocumentSlot {
   return { title: defaults.title, blurb: defaults.blurb, url: "", updatedAt: "" };
 }
@@ -74,12 +87,20 @@ export function parseSiteDocuments(value: unknown): SiteDocuments {
     root.policies && typeof root.policies === "object"
       ? (root.policies as Record<string, unknown>)
       : {};
+  const fasting =
+    root.fasting && typeof root.fasting === "object"
+      ? (root.fasting as Record<string, unknown>)
+      : {};
   return {
     policies: {
       safeguarding: readSlot(policies.safeguarding, POLICY_DEFAULTS.safeguarding),
       privacy: readSlot(policies.privacy, POLICY_DEFAULTS.privacy),
       disclaimer: readSlot(policies.disclaimer, POLICY_DEFAULTS.disclaimer),
       cookies: readSlot(policies.cookies, POLICY_DEFAULTS.cookies),
+    },
+    fasting: {
+      booklet: readSlot(fasting.booklet, FASTING_DEFAULTS.booklet),
+      schedule: readSlot(fasting.schedule, FASTING_DEFAULTS.schedule),
     },
   };
 }
@@ -91,6 +112,10 @@ export function emptySiteDocuments(): SiteDocuments {
       privacy: emptySlot(POLICY_DEFAULTS.privacy),
       disclaimer: emptySlot(POLICY_DEFAULTS.disclaimer),
       cookies: emptySlot(POLICY_DEFAULTS.cookies),
+    },
+    fasting: {
+      booklet: emptySlot(FASTING_DEFAULTS.booklet),
+      schedule: emptySlot(FASTING_DEFAULTS.schedule),
     },
   };
 }

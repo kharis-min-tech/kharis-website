@@ -14,7 +14,9 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImageDrop, VideoDrop } from "@/components/studio/image-drop";
+import { ImageDrop, VideoDrop, safeMediaUrl } from "@/components/studio/image-drop";
+import { YoutubeOverridesEditor } from "@/components/studio/youtube-overrides-editor";
+import { youtubeVideoId } from "../../../../shared/youtube-video-id";
 import { TextField } from "@/components/studio/fields";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,6 +35,7 @@ import {
   type DefaultMedia,
   sectionDefaults,
   sectionPreviewUrl,
+  studioMediaUrl,
 } from "@/lib/site-contents-defaults";
 import {
   emptyListSlot,
@@ -45,6 +48,7 @@ import {
   type SectionDef,
 } from "@/lib/site-contents-schema";
 import { fillSummary, pageFill, sectionFill } from "@/lib/site-contents-fill";
+import { seedKp2MediaList, slotStripCount } from "@/lib/site-contents-seeding";
 import { hrefWithWorkspace, workspaceById } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 
@@ -59,19 +63,23 @@ function addItemLabel(section: SectionDef) {
 }
 
 function MediaThumb({
+  workspace,
   item,
   alt,
   usingDefault,
   active,
   onChangeClick,
 }: {
+  workspace: SiteContentsWorkspace;
   item: DefaultMedia;
   alt: string;
   usingDefault?: boolean;
   active?: boolean;
   onChangeClick?: () => void;
 }) {
-  const src = item.kind === "video" ? item.posterUrl || item.url : item.url;
+  const src = safeMediaUrl(
+    studioMediaUrl(workspace, item.kind === "video" ? item.posterUrl || item.url : item.url),
+  );
   return (
     <button
       type="button"
@@ -84,7 +92,7 @@ function MediaThumb({
     >
       {src ? (
         item.kind === "video" && !item.posterUrl ? (
-          <video src={item.url} className="h-full w-full object-cover" muted playsInline />
+          <video src={src} className="h-full w-full object-cover" muted playsInline />
         ) : (
           <img src={src} alt={alt} className="h-full w-full object-cover" />
         )
@@ -114,9 +122,10 @@ function previewList(
   defaults: DefaultMedia[],
 ): Array<{ item: DefaultMedia; usingDefault: boolean }> {
   const items = value?.items ?? [];
+  if (section.kind === "orderedList" && value?.customized && items.length === 0) return [];
   const studioFilled = items.some((item) => item.url.trim());
 
-  if (!studioFilled) {
+  if (!studioFilled && !value?.customized) {
     if (defaults.length) {
       return defaults.map((item) => ({ item, usingDefault: true }));
     }
@@ -148,7 +157,7 @@ function previewList(
         usingDefault: false,
       };
     }
-    if (fallback) return { item: fallback, usingDefault: true };
+    if (fallback && !value?.customized) return { item: fallback, usingDefault: true };
     return {
       item: { kind: "image" as const, url: "", posterUrl: "", alt: "" },
       usingDefault: true,
@@ -204,6 +213,7 @@ function SectionPreview({
     return (
       <div className="space-y-3">
         <MediaThumb
+          workspace={workspace}
           item={shown}
           alt={shown.alt || section.label}
           usingDefault={usingDefault && Boolean(shown.url)}
@@ -225,6 +235,7 @@ function SectionPreview({
         {tiles.length ? (
           tiles.map(({ item, usingDefault }, index) => (
             <MediaThumb
+              workspace={workspace}
               key={`${item.url}-${index}`}
               item={item}
               alt={item.alt || slotLabel(section, index)}
@@ -235,7 +246,7 @@ function SectionPreview({
           ))
         ) : (
           <div className="col-span-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No default media mapped for this section yet.
+            No media in this section.
           </div>
         )}
       </div>
@@ -283,11 +294,9 @@ function SlotStrip({
       });
     else tiles.push({ src: "", kind: "image", alt: "", own: false });
   } else {
-    const items = (value as ListSlot).items;
-    const count =
-      section.kind === "fixedList"
-        ? Math.max(sectionSlotCount(section), items.length, defaults.length)
-        : items.length || defaults.length;
+    const list = value as ListSlot;
+    const items = list.items;
+    const count = slotStripCount(section, list, defaults.length);
     for (let index = 0; index < count; index += 1) {
       const own = items[index];
       const fallback = defaults[index];
@@ -298,7 +307,7 @@ function SlotStrip({
           alt: own.alt,
           own: true,
         });
-      else if (fallback?.url)
+      else if (fallback?.url && !list.customized)
         tiles.push({
           src: fallback.posterUrl || fallback.url,
           kind: fallback.kind,
@@ -321,7 +330,7 @@ function SlotStrip({
             className="relative block h-11 w-[3.875rem] shrink-0 overflow-hidden rounded-md bg-muted"
           >
             <img
-              src={tile.src}
+              src={safeMediaUrl(studioMediaUrl(workspace, tile.src))}
               alt={tile.alt || slotLabel(section, index)}
               className="h-full w-full object-cover"
             />
@@ -358,9 +367,12 @@ function slotLabel(section: SectionDef, index: number) {
 }
 
 function MediaItemFields({
+  workspace,
   item,
+  fallback,
   label,
   allowVideo,
+  videoOnly,
   subfolder,
   active,
   draggable,
@@ -370,10 +382,13 @@ function MediaItemFields({
   onDragOver,
   onDrop,
 }: {
+  workspace: SiteContentsWorkspace;
   item: MediaItem;
+  fallback?: DefaultMedia;
   /** Shown instead of a slot number, for sections whose slots are named. */
   label?: string;
   allowVideo: boolean;
+  videoOnly?: boolean;
   subfolder: string;
   active?: boolean;
   draggable?: boolean;
@@ -383,6 +398,11 @@ function MediaItemFields({
   onDragOver?: (event: React.DragEvent) => void;
   onDrop?: () => void;
 }) {
+  const [selectedKind, setSelectedKind] = useState<"image" | "video" | null>(null);
+  const current =
+    !item.url && fallback && (videoOnly || !selectedKind || selectedKind === fallback.kind)
+      ? { ...item, ...fallback }
+      : item;
   return (
     <div
       ref={(node) => {
@@ -410,21 +430,29 @@ function MediaItemFields({
             <GripVertical className="h-4 w-4" />
           </span>
         ) : null}
-        {allowVideo ? (
+        {videoOnly ? (
+          <p className="text-xs font-medium text-muted-foreground">Video</p>
+        ) : allowVideo ? (
           <>
             <Button
               type="button"
               size="sm"
-              variant={item.kind === "image" ? "default" : "outline"}
-              onClick={() => onChange({ ...item, kind: "image", posterUrl: "" })}
+              variant={current.kind === "image" ? "default" : "outline"}
+              onClick={() => {
+                setSelectedKind("image");
+                onChange({ ...item, kind: "image", posterUrl: "" });
+              }}
             >
               Image
             </Button>
             <Button
               type="button"
               size="sm"
-              variant={item.kind === "video" ? "default" : "outline"}
-              onClick={() => onChange({ ...item, kind: "video" })}
+              variant={current.kind === "video" ? "default" : "outline"}
+              onClick={() => {
+                setSelectedKind("video");
+                onChange({ ...item, kind: "video" });
+              }}
             >
               Video
             </Button>
@@ -439,36 +467,43 @@ function MediaItemFields({
         ) : null}
       </div>
 
-      {item.kind === "video" ? (
+      {current.kind === "video" || videoOnly ? (
         <>
           <VideoDrop
             label="Video file"
-            value={item.url}
+            value={studioMediaUrl(workspace, current.url)}
             folder="site-contents"
             subfolder={subfolder}
-            onChange={(url) => onChange({ ...item, url })}
+            onChange={(url) =>
+              onChange({
+                ...current,
+                kind: "video",
+                url,
+                posterUrl: url === current.url ? current.posterUrl : "",
+              })
+            }
           />
           <ImageDrop
             label="Poster image"
-            value={item.posterUrl}
+            value={studioMediaUrl(workspace, current.posterUrl)}
             folder="site-contents"
             subfolder={`${subfolder}/posters`}
-            onChange={(url) => onChange({ ...item, posterUrl: url })}
+            onChange={(url) => onChange({ ...current, kind: "video", posterUrl: url })}
           />
         </>
       ) : (
         <ImageDrop
           label="Image"
-          value={item.url}
+          value={studioMediaUrl(workspace, current.url)}
           folder="site-contents"
           subfolder={subfolder}
-          onChange={(url) => onChange({ ...item, url })}
+          onChange={(url) => onChange({ ...current, url })}
         />
       )}
       <TextField
         label="Alt text"
-        value={item.alt}
-        onChange={(event) => onChange({ ...item, alt: event.target.value })}
+        value={current.alt}
+        onChange={(event) => onChange({ ...current, alt: event.target.value })}
       />
     </div>
   );
@@ -512,7 +547,9 @@ function SectionEditor({
       setActiveSlotIndex(index);
       return;
     }
-    const next = [...list.items];
+    const next = section.seedFromDefaults
+      ? seedKp2MediaList(list, sectionDefaults(workspace, pageId, section.id))
+      : [...list.items];
     while (next.length <= index) next.push(emptyMediaItem(allowVideo ? "image" : "image"));
     onChange({ items: next });
     setActiveSlotIndex(index);
@@ -602,7 +639,7 @@ function SectionEditor({
               >
                 <ImageDrop
                   label="Image"
-                  value={(value as SingleSlot).url}
+                  value={studioMediaUrl(workspace, (value as SingleSlot).url)}
                   folder="site-contents"
                   subfolder={subfolder}
                   onChange={(url) => onChange({ ...(value as SingleSlot), url })}
@@ -620,10 +657,17 @@ function SectionEditor({
               <div className="space-y-3">
                 {(value as ListSlot).items.map((item, index) => (
                   <MediaItemFields
+                    workspace={workspace}
                     key={`${section.id}-${index}`}
                     item={item}
+                    fallback={
+                      section.kind === "fixedList"
+                        ? sectionDefaults(workspace, pageId, section.id)[index]
+                        : undefined
+                    }
                     label={section.items ? slotLabel(section, index) : undefined}
                     allowVideo={allowVideo}
+                    videoOnly={section.videoOnly}
                     subfolder={`${subfolder}/${section.items?.[index]?.key ?? index + 1}`}
                     active={activeSlotIndex === index}
                     draggable={section.kind === "orderedList"}
@@ -661,15 +705,29 @@ function SectionEditor({
                   />
                 ))}
                 {section.kind === "orderedList" &&
-                (value as ListSlot).items.length < (section.maxItems ?? 24) ? (
+                (value as ListSlot).items.length < (section.maxItems ?? 24) &&
+                !(
+                  workspace === "kp2" &&
+                  pageId === "home" &&
+                  section.id === "appScreens" &&
+                  ((value as ListSlot).items.length ||
+                    sectionDefaults(workspace, pageId, section.id).length) >= 3
+                ) ? (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      const nextIndex = (value as ListSlot).items.length;
+                      const current = (value as ListSlot).items;
+                      const items = section.seedFromDefaults
+                        ? seedKp2MediaList(
+                            value as ListSlot,
+                            sectionDefaults(workspace, pageId, section.id),
+                          )
+                        : current;
+                      const nextIndex = items.length;
                       onChange({
-                        items: [...(value as ListSlot).items, emptyMediaItem()],
+                        items: [...items, emptyMediaItem()],
                       });
                       setActiveSlotIndex(nextIndex);
                     }}
@@ -899,11 +957,16 @@ export function SiteContentsPageEditor({
     setContents((current) => {
       if (!current) return current;
       const page = current.pages[pageId] ?? {};
+      const section = def?.sections.find((item) => item.id === sectionId);
+      const saved =
+        section?.allowEmptyOverride && section?.kind === "orderedList" && "items" in next
+          ? { ...next, customized: true }
+          : next;
       return {
         ...current,
         pages: {
           ...current.pages,
-          [pageId]: { ...page, [sectionId]: next },
+          [pageId]: { ...page, [sectionId]: saved },
         },
       };
     });
@@ -912,6 +975,17 @@ export function SiteContentsPageEditor({
   async function onSave(event: React.FormEvent) {
     event.preventDefault();
     if (!contents) return;
+    if (workspace === "kp2" && pageId === "messages") {
+      const slot = contents.pages.messages?.youtubeOverrides as ListSlot | undefined;
+      if (
+        slot?.items.some(
+          (item) => !youtubeVideoId(item.url) || (item.key && !youtubeVideoId(item.key)),
+        )
+      ) {
+        toast.error("Enter a valid YouTube link for each replacement and original message.");
+        return;
+      }
+    }
     setSaving(true);
     try {
       const saved = await saveSitePage(workspace, pageId, contents, baseline.current);
@@ -1003,6 +1077,19 @@ export function SiteContentsPageEditor({
       ) : (
         <div className="mt-5 max-w-[55rem] divide-y divide-border pb-28">
           {sections.map((section) => {
+            if (section.editor === "youtube-overrides") {
+              return (
+                <YoutubeOverridesEditor
+                  key={section.id}
+                  value={(pageContents[section.id] as ListSlot | undefined) ?? emptyListSlot()}
+                  open={openSection === section.id}
+                  onToggle={() =>
+                    setOpenSection((current) => (current === section.id ? null : section.id))
+                  }
+                  onChange={(next) => patchSection(section.id, next)}
+                />
+              );
+            }
             return (
               <SectionEditor
                 key={section.id}

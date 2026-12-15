@@ -10,10 +10,10 @@ Opening **Site contents** lists every page you can edit, with a line saying what
 
 <Screenshot name="site-contents" alt="The Site contents page list for the Kharis Website, with a search box and a row for each page showing how many pictures it holds" />
 
-| Website        | Pages                                                       |
-| -------------- | ----------------------------------------------------------- |
-| Kharis Website | Home, About, Life, Messages, Give, Contact, Locations, Quiz |
-| KP2 Website    | Home, About, Life, Messages, Giving, Contact, Media         |
+| Website        | Pages                                                                           |
+| -------------- | ------------------------------------------------------------------------------- |
+| Kharis Website | Home, About, Life, Messages, Give, Contact, Locations, Quiz                     |
+| KP2 Website    | Site-wide, Home, About, Life, Messages, Giving, Contact, Media, Department quiz |
 
 Each row shows:
 
@@ -57,6 +57,10 @@ A dashed box with a **+** is an empty slot. Filling one replaces the website's b
 
 Some spots are a set rather than a single picture: the hero rail, the pastor portraits, a gallery strip. These have **Add photo**, **Add media** or **Add slide** at the bottom, and you can drag the pictures by the handle to reorder them. The order you see is the order the website shows.
 
+On KP2's Life page, each chapter and adventure has its own cover or main image and gallery. Search by its name to find it. The first edit brings the existing gallery into the editor, so you can replace or reorder pictures without losing the rest. Removing every picture leaves that gallery empty. Items marked **not currently displayed** can be prepared here, but will not appear on the site until the corresponding story is made visible.
+
+Branch photos and videos are edited on the relevant branch under **Branches**. Quiz department videos are under **Department Videos**. The Messages page receives new teachings automatically from YouTube. In **Messages → Message videos**, you can replace a particular video, change its thumbnail, or add a message without switching off the automatic feed. Pick an existing message or paste its original link, then add the replacement YouTube link and optional title and thumbnail.
+
 ### Video
 
 A few spots take video as well as a photo. There, each slot has an **Image** / **Video** switch. Choose **Video** and you get two boxes: the **Video file** itself and a **Poster image**, which is the still frame shown before the video plays. Always set a poster. Without one the spot looks blank until the video loads.
@@ -69,7 +73,7 @@ Some spots crop what you give them, and the hint on the row tells you when. The 
 
 Nothing goes live until you press **Save and publish**. The bar at the bottom of the screen reminds you, with **Changes are not live until you save**, and stays there however far down the page you are. Leaving the page without saving drops the changes.
 
-Once saved, the websites pick the change up on their next load. There is nothing else to publish.
+Once saved, the website normally picks up the change within a minute. Refresh the page after that to check it.
 
 At the bottom of each page is a **Next page** link, so you can read straight through a website in one sitting.
 

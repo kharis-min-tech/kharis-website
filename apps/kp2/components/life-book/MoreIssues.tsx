@@ -12,7 +12,7 @@ import {
 } from "framer-motion";
 import { useCallback, useState, useRef, type CSSProperties } from "react";
 import { ComicGallery } from "@/components/ComicGallery";
-import { EXTRA_ISSUES } from "./data";
+import type { ExtraIssue } from "./data";
 import { SCRUB_SPRING, cdn, useCompact } from "./motion";
 
 /** A drag this far (px) is a spin, not a tap on a cover. */
@@ -24,11 +24,11 @@ const DRAG_SLOP = 6;
  * it follows the pointer, carries on with the flick's momentum and settles with a cover facing
  * front. Each cover opens its photos. Reduced motion lays the covers out as a rack instead.
  */
-export function MoreIssues() {
+export function MoreIssues({ issues }: { issues: ExtraIssue[] }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
   const compact = useCompact();
-  const count = EXTRA_ISSUES.length;
+  const count = issues.length;
   const step = 360 / count;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 74px", "end end"] });
   const smooth = useSpring(scrollYProgress, SCRUB_SPRING);
@@ -49,7 +49,7 @@ export function MoreIssues() {
 
   const [openId, setOpenId] = useState<string | null>(null);
   const close = useCallback(() => setOpenId(null), []);
-  const open = EXTRA_ISSUES.find((issue) => issue.id === openId);
+  const open = issues.find((issue) => issue.id === openId);
 
   const cardW = compact ? 150 : 220;
   const radius = Math.round((cardW / 2 / Math.tan(Math.PI / count)) * 1.18);
@@ -163,7 +163,7 @@ export function MoreIssues() {
 
         {reduce ? (
           <ul className="lb-more__rack">
-            {EXTRA_ISSUES.map((issue, i) => (
+            {issues.map((issue, i) => (
               <li key={issue.id}>
                 <IssueCard issue={issue} number={i + 1} onOpen={setOpenId} />
               </li>
@@ -181,7 +181,7 @@ export function MoreIssues() {
             onClickCapture={onClickCapture}
           >
             <motion.ul className="lb-more__ring" style={{ rotateX: tilt, rotateY: spin }}>
-              {EXTRA_ISSUES.map((issue, i) => (
+              {issues.map((issue, i) => (
                 <li
                   key={issue.id}
                   className="lb-more__slot"
@@ -206,12 +206,17 @@ function IssueCard({
   number,
   onOpen,
 }: {
-  issue: (typeof EXTRA_ISSUES)[number];
+  issue: ExtraIssue;
   number: number;
   onOpen: (id: string) => void;
 }) {
   return (
-    <button type="button" className="lb-issue" onClick={() => onOpen(issue.id)}>
+    <button
+      type="button"
+      className="lb-issue"
+      disabled={!issue.gallery.length}
+      onClick={() => onOpen(issue.id)}
+    >
       <span className="lb-issue__mast">
         <span>KP2 Comics</span>
         <span>#{String(number).padStart(2, "0")}</span>
@@ -228,7 +233,7 @@ function IssueCard({
       </span>
       <span className="lb-issue__title">{issue.title}</span>
       <span className="lb-issue__line">{issue.line}</span>
-      <span className="sr-only">. Open photos.</span>
+      {issue.gallery.length ? <span className="sr-only">. Open photos.</span> : null}
     </button>
   );
 }

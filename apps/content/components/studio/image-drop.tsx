@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, ImagePlus, Video, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,35 @@ async function clearUrl(url: string) {
   const path = pathFromPublicUrl(url);
   if (path) await removeStored(path).catch(() => undefined);
 }
+
+/** Allow only http(s), safe root-relative paths, or optional blob: object URLs in DOM src/href sinks. */
+export function safeMediaUrl(raw: string | null | undefined, allowBlob = false): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "";
+
+  let candidate = "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
+    candidate = trimmed;
+  } else {
+    try {
+      const parsed = new URL(trimmed);
+      if (
+        parsed.protocol === "https:" ||
+        parsed.protocol === "http:" ||
+        (allowBlob && parsed.protocol === "blob:")
+      ) {
+        candidate = parsed.href;
+      }
+    } catch {
+      return "";
+    }
+  }
+
+  return candidate.replace(/["'<>]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+// Site contents are published only on Save, and the same file may be used in
+// several slots. Keep the old object when changing an unsaved draft.
 
 export function ImageDrop({
   label,
@@ -45,8 +74,21 @@ export function ImageDrop({
   const [progress, setProgress] = useState<number | null>(null);
   const [paste, setPaste] = useState("");
   const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const [useDevLocal, setUseDevLocal] = useState(false);
   const waitingForSave = Boolean(branch && !branch.id);
   const needsSave = waitingForSave && !onQueue;
+
+  const basePreviewSrc = safeMediaUrl(localPreview, true) || safeMediaUrl(value);
+  const devFallbackSrc =
+    process.env.NODE_ENV === "development" &&
+    basePreviewSrc.startsWith("https://images.kharis.org/site-media/")
+      ? `/api/media/${basePreviewSrc.slice("https://images.kharis.org/".length)}`
+      : "";
+  const previewSrc = useDevLocal && devFallbackSrc ? devFallbackSrc : basePreviewSrc;
+
+  useEffect(() => {
+    setUseDevLocal(false);
+  }, [basePreviewSrc]);
 
   async function takeFile(file: File | undefined) {
     if (!file) return;
@@ -73,7 +115,7 @@ export function ImageDrop({
           file,
           onProgress: setProgress,
         });
-        if (value) await clearUrl(value);
+        if (value && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.publicUrl, uploaded.key);
       } else {
         const uploaded = await uploadImage(
@@ -83,7 +125,7 @@ export function ImageDrop({
           mediaBranchId,
           subfolder,
         );
-        if (value) await clearUrl(value);
+        if (value && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.url, uploaded.path);
       }
       toast.success("Image uploaded");
@@ -109,8 +151,15 @@ export function ImageDrop({
           void takeFile(event.dataTransfer.files[0]);
         }}
       >
-        {localPreview || value ? (
-          <img src={localPreview || value} alt="" className="max-h-36 rounded-md object-cover" />
+        {previewSrc ? (
+          <img
+            src={previewSrc}
+            alt=""
+            onError={() => {
+              if (!useDevLocal && devFallbackSrc) setUseDevLocal(true);
+            }}
+            className="max-h-36 rounded-md object-cover"
+          />
         ) : (
           <ImagePlus className="h-5 w-5" />
         )}
@@ -146,7 +195,9 @@ export function ImageDrop({
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              if (paste.trim()) onChange(paste.trim());
+              const safe = safeMediaUrl(paste);
+              if (safe) onChange(safe);
+              else if (paste.trim()) toast.error("Enter a valid http(s) or relative image URL.");
               setPaste("");
             }
           }}
@@ -154,7 +205,9 @@ export function ImageDrop({
         <Button
           variant="outline"
           onClick={() => {
-            if (paste.trim()) onChange(paste.trim());
+            const safe = safeMediaUrl(paste);
+            if (safe) onChange(safe);
+            else if (paste.trim()) toast.error("Enter a valid http(s) or relative image URL.");
             setPaste("");
           }}
         >
@@ -166,7 +219,7 @@ export function ImageDrop({
             size="icon"
             aria-label="Remove image"
             onClick={() => {
-              void clearUrl(value);
+              if (folder !== "site-contents") void clearUrl(value);
               onChange("");
             }}
           >
@@ -344,7 +397,7 @@ export function VideoDrop({
         mediaBranchId,
         subfolder,
       );
-      if (value) await clearUrl(value);
+      if (value && folder !== "site-contents") await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("Video uploaded");
     } catch (error) {
@@ -354,9 +407,11 @@ export function VideoDrop({
     }
   }
 
+  const safeVideoSrc = safeMediaUrl(value);
   const isDirectVideo =
-    Boolean(value) &&
-    (/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(value) || value.includes("/storage/v1/object/public/"));
+    Boolean(safeVideoSrc) &&
+    (/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(safeVideoSrc) ||
+      safeVideoSrc.includes("/storage/v1/object/public/"));
 
   return (
     <div>
@@ -366,7 +421,7 @@ export function VideoDrop({
           <div className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
             {isDirectVideo ? (
               <video
-                src={value}
+                src={safeVideoSrc}
                 controls
                 playsInline
                 preload="metadata"
@@ -400,7 +455,7 @@ export function VideoDrop({
                 size="sm"
                 disabled={uploading}
                 onClick={async () => {
-                  await clearUrl(value);
+                  if (folder !== "site-contents") await clearUrl(value);
                   await onChange("");
                 }}
               >
@@ -447,11 +502,13 @@ export function VideoDrop({
 export function PdfDrop({
   label,
   value,
+  folder = "documents",
   subfolder,
   onChange,
 }: {
   label?: string;
   value: string;
+  folder?: string;
   subfolder?: string | null;
   onChange: (url: string, key?: string) => void | Promise<void>;
 }) {
@@ -461,7 +518,7 @@ export function PdfDrop({
     if (!file) return;
     setUploading(true);
     try {
-      const uploaded = await uploadDocument(file, "documents", undefined, subfolder);
+      const uploaded = await uploadDocument(file, folder, undefined, subfolder);
       if (value) await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("PDF uploaded");
@@ -477,6 +534,7 @@ export function PdfDrop({
     await onChange("");
   }
 
+  const safePdfHref = safeMediaUrl(value);
   const fileName = value ? decodeURIComponent(value.split("/").pop()?.split("?")[0] || "PDF") : "";
 
   return (
@@ -487,14 +545,18 @@ export function PdfDrop({
           <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-3">
             <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <a
-                href={value}
-                target="_blank"
-                rel="noreferrer"
-                className="block truncate text-sm font-medium text-primary underline-offset-2 hover:underline"
-              >
-                {fileName}
-              </a>
+              {safePdfHref ? (
+                <a
+                  href={safePdfHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block truncate text-sm font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {fileName}
+                </a>
+              ) : (
+                <p className="truncate text-sm font-medium text-muted-foreground">{fileName}</p>
+              )}
               <p className="text-xs text-muted-foreground">PDF ready on the site</p>
             </div>
             <div className="flex shrink-0 gap-2">

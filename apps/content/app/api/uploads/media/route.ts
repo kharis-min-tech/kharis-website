@@ -28,11 +28,11 @@ export const dynamic = "force-dynamic";
 
 /**
  * Folders a workspace admin may use, because their own pages upload into them:
- * Site contents and Announcements. Both are shared between the websites, which
- * is safe -- an upload only stores bytes, and what publishes them is the
- * app_config row, scoped per workspace by RLS.
+ * Site contents, Spotlight, Fasting, and Announcements. They are shared between
+ * the websites, which is safe -- an upload only stores bytes, and what publishes
+ * them is the app_config row, scoped per workspace by RLS.
  */
-const WORKSPACE_ADMIN_FOLDERS = new Set(["site-contents", "news"]);
+const WORKSPACE_ADMIN_FOLDERS = new Set(["site-contents", "news", "spotlight", "fasting"]);
 
 /**
  * Super admins can use any folder. Branch and workspace admins only folders tied

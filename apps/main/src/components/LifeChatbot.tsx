@@ -3,7 +3,7 @@
 import { lockPageScroll } from "../../../../shared/lock-page-scroll";
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AudioLines, MapPin, MessageSquareText, Search, X } from "lucide-react";
-import { ChatIcon } from "@/components/ChatIcon";
+import { ChatIcon, ChatIconStatic } from "@/components/ChatIcon";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { Icon } from "@/components/Icon";
 import { contactHandoffUrl, replyOffersContact, saveGraceHandoff } from "@/lib/grace-handoff";
@@ -125,9 +125,10 @@ function tidyAssistantText(content: string, hasCards: boolean): string {
 }
 
 function GraceAvatar({ className = "" }: { className?: string }) {
+  const mini = className.includes("is-mini");
   return (
     <span className={`life-chat__avatar ${className}`.trim()} aria-hidden>
-      G
+      <ChatIconStatic size={mini ? 26 : 36} />
     </span>
   );
 }
@@ -530,7 +531,7 @@ export function LifeChatbot({
       {launcherReady && nudgeOpen && !open ? (
         <div className="life-chat__nudge" role="dialog" aria-label="Need help from Grace?">
           <span className="life-chat__nudge-icon" aria-hidden>
-            <ChatIcon size={18} />
+            <ChatIconStatic size={28} />
           </span>
           <div className="life-chat__nudge-copy">
             <p className="life-chat__nudge-title">Need any help?</p>
