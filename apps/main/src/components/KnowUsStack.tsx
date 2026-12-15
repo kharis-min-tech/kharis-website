@@ -54,7 +54,10 @@ const cards: Card[] = [
   },
 ];
 
-const IMAGE_SIZES = "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw";
+/* The two sizes a card is drawn at on a wide screen are three fifths and
+   two fifths of the container, so the larger of them is what a candidate
+   has to cover. */
+const IMAGE_SIZES = "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 60vw";
 
 export function KnowUsStack({ images }: { images?: string[] }) {
   const resolved = cards.map((card, index) => ({
@@ -65,23 +68,28 @@ export function KnowUsStack({ images }: { images?: string[] }) {
   return (
     <section id="know" className="section band band--1 overflow-x-clip">
       <div className="section__inner">
-        <Reveal variant="blur" className="mx-auto mb-5 max-w-2xl text-center md:mb-6">
-          <h2 className="section-title mt-2">
-            Get to Know <span className="kharis-word">Kharis</span>
+        {/* Ranged left, with the mosaic starting under it, so the eye runs
+            down one edge rather than hunting back to the middle between
+            every row. */}
+        <Reveal variant="blur" className="know-head mb-6 md:mb-8">
+          <h2 className="section-title">
+            Get to Know <span className="kharis-word">Kharis</span>.
           </h2>
         </Reveal>
 
-        <RevealStagger
-          className="know-grid grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-6 lg:gap-7"
-          stagger={0.14}
-        >
+        {/* A mosaic rather than four equal panes: two rows of two, wide then
+            narrow and narrow then wide, so the row break is a change of
+            rhythm instead of a repeat. Four equal cards gave every subject
+            the same weight and the same shape, which made the row read as
+            one object with four labels on it. */}
+        <RevealStagger className="know-grid grid gap-5 md:gap-6 lg:gap-7" stagger={0.14}>
           {resolved.map((card) => (
             <RevealItem key={card.title} variant={card.reveal} distance={64} className="h-full">
               <motion.a
                 href={card.href}
                 whileHover={{ y: -6 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className="know-card group relative block aspect-[4/5] overflow-hidden"
+                className="know-card group relative block h-full overflow-hidden"
               >
                 {card.fit === "contain" ? (
                   <Image
@@ -104,10 +112,11 @@ export function KnowUsStack({ images }: { images?: string[] }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
-                <div className="absolute inset-x-0 bottom-0 p-6 text-center md:p-7">
-                  <h3 className="font-[family-name:var(--font-display)] text-[1.75rem] font-extrabold leading-tight text-white drop-shadow-md md:text-[2rem] lg:text-[1.6rem]">
-                    {card.title}
-                  </h3>
+                {/* Bottom left, where a caption goes on a photograph, and
+                    where the next card's caption is too: four of them make
+                    a line down the page. */}
+                <div className="absolute inset-x-0 bottom-0 p-6 text-left md:p-7">
+                  <h3 className="know-card__title">{card.title}</h3>
                   <span className="know-card__cta">
                     {card.cta} <Icon name="arrow" className="h-4 w-4" />
                   </span>

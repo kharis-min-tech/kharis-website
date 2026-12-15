@@ -170,11 +170,15 @@ export function FooterWorld({ dark = false }: Props) {
           globe is aria-hidden, so without this line the goal reaches nobody
           using a screen reader. The two phrases alternate, and the pair is
           repeated so the loop never seams. */}
-      <div
-        className="footer-strap"
-        ref={strapRef}
-        aria-label="Changing our world with a touch of His Grace. One hundred churches worldwide by 2033."
-      >
+      <div className="footer-strap" ref={strapRef}>
+        {/* The sentence as a sentence, for a screen reader. This used to be
+            an aria-label on the div above, which ARIA does not allow on a
+            generic element: a div has no role, and a thing with no role
+            cannot be given a name, so the label was dropped and the vision
+            reached nobody. */}
+        <p className="sr-only">
+          Changing our world with a touch of His Grace. One hundred churches worldwide by 2033.
+        </p>
         <div className="footer-strap__track" aria-hidden>
           {[0, 1].map((copy) => (
             <span className="footer-strap__pair" key={copy} data-copy={copy === 1 || undefined}>

@@ -52,6 +52,11 @@
 
   --fg: #1c1c1f;
   --fg-soft: #3a3a40;
+  /* Body text, not a surface. `shadcn init` claims this name for a
+     near-white background token; 62 rules on this site read
+     `color: var(--muted)` as a text colour and would go white-on-white.
+     If shadcn components are ever used here, give them --muted-surface
+     rather than letting them take this name back. */
   --muted: #4a4a52;
 
   /* —— Edges ——————————————————————————————————————————————————
@@ -308,19 +313,33 @@ h6 {
   font-weight: 800;
 }
 
-.know-card h3,
-.give-shell h2,
-.give-shell .section-title,
-.give-shell p {
+/* The caption sits on a photograph, so it is white whatever the theme. */
+.know-card h3 {
   color: #fff !important;
 }
 
-/* Four equal cards: two up, then four across. It used to carry five and
- * stepped 2 -> 4 -> 5 with a pile of nth-child(5) special cases to stop the
- * last row going ragged. With four cards the five column step left an empty
- * column, which read as the row sitting left of centre, and every one of
- * those special cases was dead. Four divides cleanly, so none of it is
- * needed. */
+/* —— Get to Know Kharis ————————————————————————————————————————
+ * A mosaic, not a row. It was four equal panes across, which gave each
+ * subject the same shape and the same weight and read as one object with
+ * four labels on it. Now it is two rows of two on a five column grid:
+ * three and two, then two and three, so the second row answers the first
+ * instead of repeating it.
+ *
+ * The rows have a height rather than the cards having a ratio, which is
+ * what lets two different widths sit flush on one line.
+ */
+/* No measure on this one. It is four words and it belongs on one line;
+   capped, it broke into three and read as a list. */
+.know-head .section-title {
+  text-wrap: nowrap;
+}
+
+@media (max-width: 460px) {
+  .know-head .section-title {
+    text-wrap: balance;
+  }
+}
+
 .know-grid {
   grid-template-columns: 1fr;
 }
@@ -328,13 +347,274 @@ h6 {
 @media (min-width: 640px) {
   .know-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(14rem, 30vw, 19rem);
   }
 }
 
 @media (min-width: 1024px) {
   .know-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: clamp(16rem, 23vw, 22rem);
   }
+
+  .know-grid > :nth-child(1),
+  .know-grid > :nth-child(4) {
+    grid-column: span 3;
+  }
+
+  .know-grid > :nth-child(2),
+  .know-grid > :nth-child(3) {
+    grid-column: span 2;
+  }
+}
+
+/* Below the first breakpoint the rows have no height and each card is a
+   portrait on its own, which is the only shape that works in one column. */
+@media (max-width: 639px) {
+  .know-card {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* —— The building project ——————————————————————————————————————
+ * Heading, then the drawing at full width with nothing laid over it, then
+ * the story and the three ways in, side by side.
+ */
+.build-house__title {
+  margin-top: 0.75rem;
+  max-width: 22ch;
+  /* Two lines of roughly equal length, so the break falls after
+     "purchased" rather than leaving one word on the second line. */
+  text-wrap: balance;
+}
+
+/* A wide plate, because it is a long building and a drawing of it has
+   nowhere useful to put the height. Squarer on a phone, where a 21:9
+   would come out a hundred pixels tall. */
+.build-house__plate {
+  position: relative;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .build-house__plate {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+.build-house__foot {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 900px) {
+  .build-house__foot {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    align-items: start;
+  }
+}
+
+.build-house__lead {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.1rem, 1.7vw, 1.35rem);
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.build-house__note {
+  margin: 0.9rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.build-house__ways {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A rule above each, so the three read as one list rather than three
+   floating links, and the last one closes the list off. */
+.build-house__way {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--fg);
+  transition:
+    color 220ms var(--ease-out),
+    padding-left 220ms var(--ease-out);
+}
+
+.build-house__ways li:last-child .build-house__way {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Of the three, this is the one being asked for. */
+.build-house__way[data-lead] {
+  color: var(--purple);
+  font-weight: 800;
+}
+
+.build-house__way svg {
+  flex: none;
+  transition: transform 220ms var(--ease-out);
+}
+
+.build-house__way:is(:hover, :focus-visible) {
+  color: var(--purple);
+  padding-left: 0.4rem;
+}
+
+.build-house__way:is(:hover, :focus-visible) svg {
+  transform: translateX(4px);
+}
+
+.build-house__way:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* —— How to get involved ——————————————————————————————————————
+ * Three doors, all the same size, because they are genuinely alternatives
+ * and ranking them by panel size would be a claim the church does not
+ * make. The panel is the near surface with a hairline, not a black card:
+ * this band is the page, and a black rectangle here would be a hole in it.
+ */
+/* The measure belongs on the line that needs one, not on the block: `ch`
+   here would be the wrapper's 16px rather than the heading's. */
+.get-involved {
+  /* The accent for the three marks, written the way About writes it: one
+     colour for all three, purple on the daylight page and yellow after
+     dark, because purple at night sits too close to the surface it is on
+     and yellow in daylight has nothing to hold it against white.
+
+     Its own name rather than --accent, which About already scopes to
+     .about-book for its own use: a section-level accent is scoped to the
+     section, so two sections can disagree about it. */
+  --door-accent: var(--purple);
+}
+
+html[data-theme="dark"] .get-involved {
+  --door-accent: var(--yellow);
+}
+
+.get-involved__lede {
+  margin: 1rem 0 0;
+  max-width: 48ch;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.get-involved__grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .get-involved__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: clamp(1.5rem, 2.4vw, 2rem);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  transition:
+    border-color 260ms var(--ease-out),
+    background-color 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.door:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+  border-color: var(--purple);
+  transform: translateY(-4px);
+}
+
+.door:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* Square, like everything else here, and tinted rather than filled: the
+   glyph carries the accent and the square is a wash of the same colour,
+   which is how the marks are drawn on About. A solid fill made each one a
+   coloured chip competing with its own heading, and it only worked in one
+   theme because the ink on it had to be chosen for that theme.
+
+   Mixing the ground from the accent means it follows the theme with no
+   second rule, and reads against both surfaces. */
+.door__mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1.4rem;
+  color: var(--door-accent);
+  background: color-mix(in srgb, var(--door-accent) 14%, transparent);
+  transition: background-color 260ms var(--ease-out);
+}
+
+.door:is(:hover, :focus-visible) .door__mark {
+  background: color-mix(in srgb, var(--door-accent) 24%, transparent);
+}
+
+.door__title {
+  margin: 0;
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.door__blurb {
+  margin: 0.6rem 0 1.6rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Pushed to the foot, so the three read along one line however long the
+   blurbs are. */
+.door__cta {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: auto;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--purple);
+}
+
+.door__cta svg {
+  transition: transform 220ms var(--ease-out);
+}
+
+.door:is(:hover, :focus-visible) .door__cta svg {
+  transform: translateX(4px);
 }
 
 .eyebrow {
@@ -7103,6 +7383,18 @@ html[data-theme="dark"] .btn-secondary:hover {
     0 22px 40px rgba(28, 10, 70, 0.18);
 }
 
+/* Set against the card rather than against the section: these sit on
+   photographs, so they are sized to the card they are captioning and not
+   to the page's own heading scale. */
+.know-card__title {
+  font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
 .know-card__cta {
   display: inline-flex;
   align-items: center;
@@ -7195,11 +7487,6 @@ html[data-theme="dark"] .btn-secondary:hover {
   color: var(--purple);
 }
 
-/* Spurgeon's Centre */
-.give-shell .give-eyebrow {
-  color: var(--yellow) !important;
-}
-
 /* Testimonies */
 .testimony-band {
   box-shadow: none;
@@ -7229,16 +7516,6 @@ html[data-theme="dark"] .btn-secondary:hover {
 
 .vision-store {
   backdrop-filter: none;
-}
-
-.give-shell .give-more {
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.give-shell .give-more:is(:hover, :focus-visible) {
-  color: var(--yellow);
 }
 
 /* Dark mode contrast for the small purple labels. There were four different

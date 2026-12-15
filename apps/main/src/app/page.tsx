@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BuildHouseSection } from "@/components/BuildHouseSection";
+import { GetInvolvedSection } from "@/components/GetInvolvedSection";
 import { RailHero } from "@/components/RailHero";
 import { KnowUsStack } from "@/components/KnowUsStack";
 import { LatestMessages } from "@/components/LatestMessages";
@@ -132,7 +133,7 @@ export default async function Home() {
                 aria-label="Loading latest messages"
               >
                 <div className="section__inner text-center">
-                  <h2 className="section-title">Latest Messages</h2>
+                  <h2 className="section-title">Watch & grow in faith.</h2>
                 </div>
               </section>
             }
@@ -156,6 +157,10 @@ export default async function Home() {
           >
             <HomeTestimonies photos={testimonyPhotos} />
           </Suspense>
+          {/* Straight after the testimonies, because that is where somebody
+              asks what it would mean for them, and before the app, which
+              is a way of keeping up rather than a way in. */}
+          <GetInvolvedSection />
           <VisionSection stills={appStills} />
           <SiteFooter />
         </div>
