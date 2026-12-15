@@ -125,8 +125,14 @@
    so the letters standing on it light up with it. That is the one place
    the word and the wall are visibly the same surface. */
 .word-wall__strip:has(.word-wall__grab:hover),
-.word-wall__strip:has(.word-wall__grab:focus-visible) {
+.word-wall__strip:has(.word-wall__grab:focus-visible),
+.word-wall__strip[data-over] {
   filter: brightness(1.12);
+}
+
+/* Inside a letter: the same photograph, so the same pointer as its foot. */
+.word-wall__strip[data-over] {
+  cursor: pointer;
 }
 
 .word-wall__grab:focus-visible {
@@ -252,25 +258,6 @@ so
   margin-top: 0;
 }
 
-.word-wall__hint-dot {
-  width: 7px;
-  height: 7px;
-  background: #ffde59;
-  animation: word-wall-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@keyframes word-wall-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.72);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* Stacked over the hint and anchored to the same edge, not centred: a
    centred plate recentres itself on every title, so the caption hopped
    sideways by the width difference each time the pointer crossed into
@@ -303,7 +290,6 @@ so
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word-wall__hint-dot,
   .word-wall__strip {
     animation: none;
     transition: none;

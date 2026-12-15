@@ -24,9 +24,12 @@
  *
  * WHAT IS CLICKABLE
  * -----------------
- * The foot of each photograph, the part below the paper, and nothing
- * else. The page the word is cut from takes no clicks: pressing a piece
- * of blank paper used to open a photograph you could not see. A drag
+ * Every part of a photograph you can see: its foot below the paper, and
+ * the piece of it showing through a letter. The blank page the word is
+ * cut from takes no clicks: pressing a piece of empty paper used to open
+ * a photograph you could not see. A click above the foot is checked
+ * against the shapes of the letters themselves (see `throughLetter`), so
+ * the counter of an A or the gap beside a K is paper, as it looks. A drag
  * that starts on the paper still turns the wall, because the paper does
  * not swallow the gesture either.
  *
@@ -157,6 +160,48 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
   /* Both halves of the instruction have been given and acted on. */
   const [taught, setTaught] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const sheetRef = useRef<SVGSVGElement>(null);
+
+  /* Is this point on the screen a hole in the paper - inside a letter,
+     where the photograph behind shows - or the paper itself?
+
+     The word is an SVG mask, and a mask takes no part in hit testing, so
+     the browser cannot answer this. The letters are drawn once into a
+     canvas at the exact positions the SVG put them, and the point is
+     looked up there. Redrawn only when the sheet or the word's size
+     changes, which is on a resize or when the webfont lands. */
+  const letters = useRef<{ key: string; ctx: CanvasRenderingContext2D } | null>(null);
+  const throughLetter = useCallback((x: number, y: number) => {
+    const sheet = sheetRef.current;
+    const cut = cutRef.current;
+    if (!sheet || !cut) return false;
+    const box = sheet.getBoundingClientRect();
+    if (x < box.left || x >= box.right || y < box.top || y >= box.bottom) return false;
+    const width = sheet.clientWidth;
+    const height = sheet.clientHeight;
+    if (!width || !height) return false;
+    const style = getComputedStyle(cut);
+    const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const key = `${width}x${height} ${font}`;
+    if (letters.current?.key !== key) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return false;
+      ctx.font = font;
+      ctx.textBaseline = "alphabetic";
+      const text = cut.textContent ?? "";
+      for (let i = 0; i < cut.getNumberOfChars(); i++) {
+        const at = cut.getStartPositionOfChar(i);
+        ctx.fillText(text[i] ?? "", at.x, at.y);
+      }
+      letters.current = { key, ctx };
+    }
+    const ux = Math.floor(((x - box.left) * width) / box.width);
+    const uy = Math.floor(((y - box.top) * height) / box.height);
+    return letters.current.ctx.getImageData(ux, uy, 1, 1).data[3] > 127;
+  }, []);
   /* One mask per mounted wall, so two on a page cannot collide. */
   const maskId = useId();
 
@@ -681,6 +726,41 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
                   key={`${copy}-${i}`}
                   className="word-wall__strip"
                   style={{ width: STRIP_W, marginRight: SEAM }}
+                  /* The part of the photograph showing through a letter
+                     answers like its foot. The foot is a real button for
+                     the keyboard; this is the same press for a pointer. */
+                  onPointerMove={(e) => {
+                    if (e.pointerType !== "mouse" || openRef.current) return;
+                    const column = e.currentTarget;
+                    const over =
+                      e.target !== column.querySelector(".word-wall__grab")
+                        ? throughLetter(e.clientX, e.clientY)
+                        : false;
+                    if (over === column.hasAttribute("data-over")) return;
+                    column.toggleAttribute("data-over", over);
+                    if (over) setPeek(strip);
+                    else setPeek((p) => (p === strip ? null : p));
+                  }}
+                  onPointerLeave={(e) => {
+                    if (!e.currentTarget.hasAttribute("data-over")) return;
+                    e.currentTarget.removeAttribute("data-over");
+                    if (!openRef.current) setPeek((p) => (p === strip ? null : p));
+                  }}
+                  onClick={(e) => {
+                    const column = e.currentTarget;
+                    const foot = column.querySelector<HTMLButtonElement>(".word-wall__grab");
+                    // The foot opens itself.
+                    if (!foot || e.target === foot) return;
+                    if (hostRef.current?.dataset.dragged) return;
+                    if (!throughLetter(e.clientX, e.clientY)) return;
+                    column.removeAttribute("data-over");
+                    setOpened({
+                      strip,
+                      from: column,
+                      focus: foot,
+                      at: { x: e.clientX, y: e.clientY },
+                    });
+                  }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={strip.src} alt="" draggable={false} />
@@ -735,7 +815,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
           of them at once, and the glyph is continuous with the wall below
           it. That continuity is the whole effect in the reference. */}
         <div className="word-wall__paper" ref={paperRef}>
-          <svg className="word-wall__sheet" aria-hidden preserveAspectRatio="none">
+          <svg className="word-wall__sheet" ref={sheetRef} aria-hidden preserveAspectRatio="none">
             <defs>
               <mask id={maskId} maskUnits="userSpaceOnUse">
                 <rect x="0" y="0" width="100%" height="100%" fill="#fff" />
@@ -786,7 +866,6 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
                 line where an instruction used to be reads as something
                 missing rather than something finished. */}
             <p className="word-wall__hint" data-hidden={taught ? "true" : undefined}>
-              <span className="word-wall__hint-dot" />
               {moved ? "Click a photograph to step inside" : "Drag to travel along the wall"}
             </p>
           </div>

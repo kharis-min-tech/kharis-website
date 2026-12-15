@@ -15,6 +15,8 @@ const KHARIS_CHURCH_URL = "https://kharis-main.itadmin-a94.workers.dev/";
 const NAV_ITEMS: NavItem[] = [
   { label: "HOME", to: "/" },
   { label: "ABOUT", to: "/about" },
+  /* Third on both sites, so the way across is in the same place either way. */
+  { label: "Kharis Church", to: KHARIS_CHURCH_URL, external: true },
   {
     label: "COMMUNITY",
     to: "/quiz",
@@ -33,7 +35,6 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { label: "GIVE", to: "/giving" },
-  { label: "Kharis Church", to: KHARIS_CHURCH_URL, external: true },
   {
     label: "CONNECT",
     to: "/contact",

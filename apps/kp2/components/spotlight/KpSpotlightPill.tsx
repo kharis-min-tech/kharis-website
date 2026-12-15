@@ -28,7 +28,6 @@ export function KpSpotlightPill({ campaign, visible, onReopen }: KpSpotlightPill
           style={{ fontFamily: "var(--font-space), monospace" }}
           className={`fixed bottom-5 left-[4.75rem] z-[1000] inline-flex max-w-[calc(100vw-9.75rem)] cursor-pointer items-center gap-2 px-3.5 py-3 text-xs font-bold uppercase tracking-wider transition md:left-[8.75rem] md:max-w-[calc(100vw-14rem)] ${style.pillClass}`}
         >
-          <span className={`h-2 w-2 shrink-0 rounded-full ${style.pillDotClass}`} aria-hidden />
           <span className="truncate">View KP2 Spotlight</span>
         </motion.button>
       ) : null}

@@ -37,10 +37,6 @@ export function SpotlightPill({ campaign, visible, onReopen }: SpotlightPillProp
           }}
           className={`fixed z-[1100] inline-flex h-12 cursor-pointer items-center gap-2 border px-3.5 text-xs font-bold tracking-tight text-white shadow-[0_12px_30px_rgba(12,6,24,0.38)] backdrop-blur-md transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffde59] ${themeStyle.pillClass}`}
         >
-          <span
-            className={`h-2 w-2 shrink-0 rounded-full ${themeStyle.pillDotClass}`}
-            aria-hidden
-          />
           <span className="truncate">View Kharis Church Spotlight</span>
           <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
         </motion.button>
