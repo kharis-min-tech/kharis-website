@@ -10,8 +10,17 @@ import { KpIntro } from "@/components/KpIntro";
 import { KpSiteFeaturesProvider } from "@/components/KpSiteFeaturesProvider";
 import { KpSiteSpotlight } from "@/components/spotlight/KpSiteSpotlight";
 import { kharisApiConfigured } from "@/lib/kharis-api";
-import { fetchSiteContents } from "@/lib/site-contents";
+import { SiteMediaProvider } from "@/components/SiteMedia";
+import { DEFAULT_SITE_MEDIA } from "@/lib/site-media-defaults";
+import {
+  emptySiteContents,
+  fetchSiteContents,
+  mediaOrFallback,
+  singleSlot,
+} from "@/lib/site-contents";
 import { DEFAULT_SEASONAL_FEATURES, resolveFastingSettings } from "../../../shared/fasting";
+
+export const revalidate = 60;
 
 const anton = Anton({
   subsets: ["latin"],
@@ -211,16 +220,29 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let fastingEnabled = !kharisApiConfigured;
-  let mascotChristmasHat = DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
+  let contents = emptySiteContents();
   try {
-    const contents = await fetchSiteContents("kp2");
-    fastingEnabled = resolveFastingSettings(contents.fasting, kharisApiConfigured).isEnabled;
-    if (contents.seasonal) mascotChristmasHat = contents.seasonal.mascotChristmasHat;
+    contents = await fetchSiteContents("kp2");
   } catch {
     // Keep defaults when remote Content Studio API is unavailable.
   }
-
+  const fastingEnabled = resolveFastingSettings(contents.fasting, kharisApiConfigured).isEnabled;
+  const mascotChristmasHat =
+    contents.seasonal?.mascotChristmasHat ?? DEFAULT_SEASONAL_FEATURES.mascotChristmasHat;
+  const media = {
+    headerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "headerLogo"),
+      DEFAULT_SITE_MEDIA.headerLogo,
+    ),
+    churchLogo: mediaOrFallback(
+      singleSlot(contents, "site", "churchLogo"),
+      DEFAULT_SITE_MEDIA.churchLogo,
+    ),
+    footerLogo: mediaOrFallback(
+      singleSlot(contents, "site", "footerLogo"),
+      DEFAULT_SITE_MEDIA.footerLogo,
+    ),
+  };
   return (
     <html
       lang="en-GB"
@@ -242,20 +264,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <JsonLd data={organizationJsonLd()} />
-        <ScrollReveal />
-        <KpIntro />
-        <PageTurn />
-        <KpSiteFeaturesProvider features={{ fastingEnabled, mascotChristmasHat }}>
-          <div id="kp-site-content" tabIndex={-1}>
-            {children}
-          </div>
-          <Suspense fallback={null}>
-            <KpSiteSpotlight />
-          </Suspense>
-          <GraceChat />
-        </KpSiteFeaturesProvider>
-        <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
+        <SiteMediaProvider media={media}>
+          <JsonLd data={organizationJsonLd()} />
+          <ScrollReveal />
+          <KpIntro />
+          <PageTurn />
+          <KpSiteFeaturesProvider features={{ fastingEnabled, mascotChristmasHat }}>
+            <div id="kp-site-content" tabIndex={-1}>
+              {children}
+            </div>
+            <Suspense fallback={null}>
+              <KpSiteSpotlight />
+            </Suspense>
+            <GraceChat />
+          </KpSiteFeaturesProvider>
+          <Script src="/kp2/ui-boot.js?v=10" strategy="afterInteractive" />
+        </SiteMediaProvider>
       </body>
     </html>
   );

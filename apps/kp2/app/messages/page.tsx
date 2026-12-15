@@ -1,6 +1,7 @@
 import Page from "@/components/pages/messages";
 import { fetchLatestMessages, fetchPastorMessages } from "@/lib/youtube";
-import { fetchSiteContents, mediaOrFallback, singleSlot } from "@/lib/site-contents";
+import { fetchSiteContents, listSlot, mediaOrFallback, singleSlot } from "@/lib/site-contents";
+import { applyMessageOverrides } from "@/lib/message-overrides";
 import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -22,5 +23,12 @@ export default async function Messages() {
     singleSlot(contents, "messages", "heroBackground"),
     "https://images.kharis.org/site-images/kp2/a991d1457f200aa6/pastor-david-at-pulpit.jpg",
   );
-  return <Page latest={latest} messages={messages} heroBackground={heroBackground} />;
+  const overrides = listSlot(contents, "messages", "youtubeOverrides");
+  return (
+    <Page
+      latest={applyMessageOverrides(latest, overrides).slice(0, 4)}
+      messages={applyMessageOverrides(messages, overrides)}
+      heroBackground={heroBackground}
+    />
+  );
 }

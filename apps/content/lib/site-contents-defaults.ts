@@ -3,7 +3,14 @@ import { HERO_SLIDES } from "../../../shared/hero-media";
 import { DEPARTMENT_PAGES } from "../../../shared/department-pages";
 import { QUIZ_SLIDESHOW_IMAGES } from "../../../shared/quiz-slideshow";
 import { GLOBE_COUNTRY_PHOTOS } from "../../../shared/globe-country-photos";
-import type { MediaItem, SiteContentsWorkspace } from "@/lib/site-contents-schema";
+import {
+  COVER_ART,
+  FIRST_PAGE_ART,
+  EDITABLE_EVENT_CHAPTERS,
+  EDITABLE_EXTRA_ISSUES,
+} from "../../kp2/components/life-book/data";
+import { KP2_PHOTOS } from "../../kp2/lib/photography";
+import type { MediaItem, SiteContentsWorkspace } from "./site-contents-schema";
 
 export type DefaultMedia = Pick<MediaItem, "kind" | "url" | "posterUrl" | "alt">;
 
@@ -339,7 +346,45 @@ const KHARIS: WorkspaceMeta = {
 };
 
 const KP2: WorkspaceMeta = {
+  site: {
+    headerLogo: {
+      path: "/",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/kp2/2d0d7fb8b146df33/kp2-logo-new.png",
+          "Kharis Phase 2",
+        ),
+      ],
+    },
+    churchLogo: {
+      path: "/branches",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/113a6a24b1d3741b/kharis-logo.png",
+          "Kharis Church",
+        ),
+      ],
+    },
+    footerLogo: {
+      path: "/",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/kp2/7034e8bd749d082a/ea-logo-light.png",
+          "Evangelical Alliance",
+        ),
+      ],
+    },
+  },
   home: {
+    knowKharis: {
+      path: "/",
+      hash: "departments",
+      defaults: [
+        KP2_PHOTOS.baptismFamily,
+        KP2_PHOTOS.serviceTogether,
+        KP2_PHOTOS.serviceSaxophone,
+      ].map((photo) => img(photo.src, photo.alt)),
+    },
     heroMosaic: {
       path: "/",
       defaults: [
@@ -452,8 +497,60 @@ const KP2: WorkspaceMeta = {
       ],
     },
   },
-  /* /life is the Life book now. Its spreads are curated in code
-     (components/life-book/data.ts), so the page has no editable slot yet. */
+  life: {
+    cover: { path: "/life", defaults: [img(COVER_ART.src, COVER_ART.alt)] },
+    welcome: { path: "/life", defaults: [img(FIRST_PAGE_ART.src, FIRST_PAGE_ART.alt)] },
+    eventsBackdrop: {
+      path: "/life",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
+          "Worship at Praise Night",
+        ),
+      ],
+    },
+    origin: {
+      path: "/life",
+      defaults: [KP2_PHOTOS.serviceBible, KP2_PHOTOS.serviceSaxophone, KP2_PHOTOS.welcomeSmile].map(
+        (photo) => img(photo.src, photo.alt),
+      ),
+    },
+    ...Object.fromEntries(
+      EDITABLE_EVENT_CHAPTERS.flatMap((event) => [
+        [
+          `event-${event.id}-splash`,
+          { path: "/life", defaults: [img(event.splash.src, event.splash.alt)] },
+        ],
+        [
+          `event-${event.id}-panels`,
+          { path: "/life", defaults: event.panels.map((photo) => img(photo.src, photo.alt)) },
+        ],
+        [
+          `event-${event.id}-video`,
+          {
+            path: "/life",
+            defaults: event.video ? [vid(event.video.src, event.video.poster)] : [],
+          },
+        ],
+        [
+          `event-${event.id}-gallery`,
+          { path: "/life", defaults: event.gallery.map((photo) => img(photo.src, photo.alt)) },
+        ],
+      ]),
+    ),
+    ...Object.fromEntries(
+      EDITABLE_EXTRA_ISSUES.flatMap((issue) => [
+        [
+          `issue-${issue.id}-cover`,
+          { path: "/life", defaults: [img(issue.cover.src, issue.cover.alt)] },
+        ],
+        [
+          `issue-${issue.id}-gallery`,
+          { path: "/life", defaults: issue.gallery.map((photo) => img(photo.src, photo.alt)) },
+        ],
+      ]),
+    ),
+  },
   messages: {
     heroBackground: {
       path: "/messages",
@@ -466,6 +563,16 @@ const KP2: WorkspaceMeta = {
     },
   },
   giving: {
+    building: {
+      path: "/giving",
+      hash: "building",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/main/8f521cd8c5d3a713/spurgeons-impression.jpg",
+          "The Spurgeon's Centre",
+        ),
+      ],
+    },
     heroStack: {
       path: "/giving",
       defaults: [
@@ -503,6 +610,29 @@ const KP2: WorkspaceMeta = {
       ],
     },
   },
+  quiz: {
+    childrensIllustration: {
+      path: "/quiz",
+      defaults: [
+        img(
+          "https://images.kharis.org/site-images/kp2/43bd4a0c466fb815/illustrations/childrens-ministry-v2.webp",
+          "A teacher sharing a Bible story with children",
+        ),
+      ],
+    },
+    heroPhotos: {
+      path: "/quiz",
+      defaults: [
+        KP2_PHOTOS.serviceSaxophone,
+        KP2_PHOTOS.serviceChoir,
+        KP2_PHOTOS.serviceTogether,
+        KP2_PHOTOS.serviceDuet,
+        KP2_PHOTOS.bassDrama,
+        KP2_PHOTOS.outreachConversation,
+        KP2_PHOTOS.servicePrayer,
+      ].map((photo) => img(photo.src, photo.alt)),
+    },
+  },
 };
 
 function meta(
@@ -519,7 +649,11 @@ export function sectionDefaults(
   pageId: string,
   sectionId: string,
 ): DefaultMedia[] {
-  return meta(workspace, pageId, sectionId)?.defaults ?? [];
+  return (meta(workspace, pageId, sectionId)?.defaults ?? []).map((item) => ({
+    ...item,
+    url: studioMediaUrl(workspace, item.url),
+    posterUrl: studioMediaUrl(workspace, item.posterUrl),
+  }));
 }
 
 /**
@@ -548,6 +682,16 @@ export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
     return workspace === "kp2" ? "http://localhost:3001" : "http://localhost:3000";
   }
   return (workspace === "kp2" ? KP2_SITE_URL : MAIN_SITE_URL).replace(/\/$/, "");
+}
+
+/** KP2's built-in files live on the website origin, not on Studio's origin. */
+export function studioMediaUrl(workspace: SiteContentsWorkspace, url: string) {
+  if (workspace !== "kp2" || !url.startsWith("/kp2/")) return url;
+  try {
+    return new URL(url, publicSiteOrigin("kp2")).href;
+  } catch {
+    return url;
+  }
 }
 
 export function sectionPreviewUrl(

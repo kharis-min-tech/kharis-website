@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FooterWorld } from "@/components/FooterWorld";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { TIKTOK_URL } from "@/lib/social";
-const eaLogoLight = "https://images.kharis.org/site-images/kp2/7034e8bd749d082a/ea-logo-light.png";
+import { useSiteMedia } from "@/components/SiteMedia";
 
 const KHARIS_MAIN_URL = "https://kharis-main.itadmin-a94.workers.dev/";
 
@@ -46,6 +46,7 @@ const COLUMNS: FooterColumn[] = [
 const footerLinkClass = "hover:text-primary transition-colors";
 
 export function SiteFooter() {
+  const { footerLogo } = useSiteMedia();
   return (
     <footer className="w-full relative border-t-4 border-primary bg-surface-container-highest overflow-hidden">
       <div
@@ -157,7 +158,7 @@ export function SiteFooter() {
             </Link>
           </div>
           <img
-            src={eaLogoLight}
+            src={footerLogo}
             alt="Evangelical Alliance, together making Jesus known"
             className="block h-auto w-[min(78vw,300px)] xl:justify-self-end"
             loading="lazy"

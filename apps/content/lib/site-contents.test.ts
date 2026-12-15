@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { pagesForWorkspace, sectionSlotCount } from "./site-contents-schema";
 
 const { list, upsert, updateWhere } = vi.hoisted(() => ({
   list: vi.fn(),
@@ -10,8 +11,13 @@ vi.mock("./studio-data", () => ({
   studioData: { list, upsert, updateWhere },
 }));
 
-const { saveFastingSettings, saveSeasonalFeatures, saveSitePage, saveSpotlightCampaign } =
-  await import("./site-contents");
+const {
+  saveFastingSettings,
+  saveSeasonalFeatures,
+  saveSitePage,
+  saveSpotlightCampaign,
+  parseSiteContents,
+} = await import("./site-contents");
 
 type Stored = {
   pages: Record<string, Record<string, unknown>>;
@@ -49,6 +55,91 @@ beforeEach(() => {
 });
 
 describe("saveSitePage", () => {
+  it("preserves a distinct media replacement in every KP2 Studio slot", async () => {
+    for (const page of pagesForWorkspace("kp2")) {
+      const sections: Record<string, unknown> = {};
+      for (const section of page.sections) {
+        if (section.kind === "deferred") continue;
+        const url = `https://example.org/${page.id}/${section.id}`;
+        if (section.kind === "single") sections[section.id] = { url, alt: section.label };
+        else {
+          const count = section.kind === "fixedList" ? sectionSlotCount(section) : 1;
+          sections[section.id] = {
+            items: Array.from({ length: count }, (_, index) => ({
+              kind: section.allowVideo ? "video" : "image",
+              url: `${url}/${index}`,
+              posterUrl: section.allowVideo ? `${url}/${index}.jpg` : "",
+              alt: section.label,
+            })),
+          };
+        }
+      }
+      list.mockResolvedValue([]);
+      await saveSitePage("kp2", page.id, contentsWith(page.id, sections));
+      const stored = (upsert.mock.calls.at(-1)?.[1] as { value: Stored }).value;
+      const saved = parseSiteContents("kp2", stored).pages[page.id];
+      for (const section of page.sections) {
+        if (section.kind === "deferred") continue;
+        const slot = saved?.[section.id];
+        if (section.kind === "single") {
+          expect(slot).toMatchObject({ url: `https://example.org/${page.id}/${section.id}` });
+        } else {
+          const count = section.kind === "fixedList" ? sectionSlotCount(section) : 1;
+          expect(slot && "items" in slot ? slot.items.map((item) => item.url) : []).toEqual(
+            Array.from(
+              { length: count },
+              (_, index) => `https://example.org/${page.id}/${section.id}/${index}`,
+            ),
+          );
+        }
+      }
+    }
+  });
+
+  it("preserves a message's original YouTube link when saving a replacement", async () => {
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", {}));
+    updateWhere.mockResolvedValue(1);
+    await saveSitePage(
+      "kp2",
+      "messages",
+      contentsWith("messages", {
+        youtubeOverrides: {
+          items: [
+            {
+              kind: "video",
+              key: "https://youtu.be/NOiT8EPTMrg",
+              url: "https://youtu.be/KBFfpU0mX2U",
+              posterUrl: "",
+              alt: "New message",
+            },
+          ],
+        },
+      }),
+    );
+    const [, , patch] = updateWhere.mock.calls[0];
+    const stored = (patch as { value: Stored }).value;
+    expect(parseSiteContents("kp2", stored).pages.messages?.youtubeOverrides).toMatchObject({
+      items: [{ key: "https://youtu.be/NOiT8EPTMrg", url: "https://youtu.be/KBFfpU0mX2U" }],
+    });
+  });
+  it("preserves an intentionally empty KP2 Life gallery when publishing", async () => {
+    const section = "event-bass-gallery";
+    list.mockResolvedValue(row("2026-12-01T10:00:00.000Z", {}));
+    updateWhere.mockResolvedValue(1);
+    await saveSitePage(
+      "kp2",
+      "life",
+      contentsWith("life", {
+        [section]: { items: [], customized: true },
+      }),
+    );
+    const [, , patch] = updateWhere.mock.calls[0];
+    const stored = (patch as { value: Stored }).value;
+    expect(parseSiteContents("kp2", stored).pages.life?.[section]).toEqual({
+      items: [],
+      customized: true,
+    });
+  });
   it("keeps the pages it is not editing", async () => {
     list.mockResolvedValue(
       row("2026-12-01T10:00:00.000Z", {

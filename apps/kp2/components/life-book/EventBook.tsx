@@ -20,7 +20,7 @@ import {
   type ReactNode,
 } from "react";
 import { ComicGallery } from "@/components/ComicGallery";
-import { EVENT_CHAPTERS, type EventChapter } from "./data";
+import type { EventChapter } from "./data";
 import { RetroDither, hex, sameOrigin } from "./RetroDither";
 import {
   SCRUB_SPRING,
@@ -98,7 +98,7 @@ function PageVideo({ event, live }: { event: EventChapter; live: boolean }) {
   );
 }
 
-function TitlePage({ goToEvent }: PageCtx) {
+function TitlePage({ goToEvent, chapters }: PageCtx & { chapters: EventChapter[] }) {
   return (
     <div className="lb-titlepage">
       <p className="lb-kicker">Chapter 2</p>
@@ -109,7 +109,7 @@ function TitlePage({ goToEvent }: PageCtx) {
         The everyday moments that bring our church family together
       </p>
       <ol className="lb-titlepage__list">
-        {EVENT_CHAPTERS.map((event, i) => (
+        {chapters.map((event, i) => (
           <li key={event.id}>
             <button type="button" onClick={() => goToEvent(i)} data-accent={event.accent}>
               <span className="lb-titlepage__num">{String(i + 1).padStart(2, "0")}</span>
@@ -185,17 +185,19 @@ function StoryPage({ event, near, openGallery }: { event: EventChapter } & PageC
           </div>
         ))}
       </dl>
-      <button
-        type="button"
-        className="lb-button lb-story__gallery"
-        onClick={() => openGallery(event.id)}
-      >
-        See the photos
-        <span className="sr-only"> from {event.title}</span>
-        <span className="material-symbols-outlined" aria-hidden="true">
-          photo_library
-        </span>
-      </button>
+      {event.gallery.length > 0 ? (
+        <button
+          type="button"
+          className="lb-button lb-story__gallery"
+          onClick={() => openGallery(event.id)}
+        >
+          See the photos
+          <span className="sr-only"> from {event.title}</span>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            photo_library
+          </span>
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -216,11 +218,15 @@ function EndPage() {
   );
 }
 
-function buildPages(): PageDef[] {
+function buildPages(chapters: EventChapter[]): PageDef[] {
   const pages: PageDef[] = [
-    { key: "title", label: "Our Moments", render: (ctx) => <TitlePage {...ctx} /> },
+    {
+      key: "title",
+      label: "Our Moments",
+      render: (ctx) => <TitlePage {...ctx} chapters={chapters} />,
+    },
   ];
-  EVENT_CHAPTERS.forEach((event, index) => {
+  chapters.forEach((event, index) => {
     pages.push({
       key: `${event.id}-splash`,
       label: event.short,
@@ -475,11 +481,6 @@ function Leaf({
 /* The book                                                                                    */
 /* ------------------------------------------------------------------------------------------ */
 
-/** The photograph under the dithered backdrop: worship at Praise Night. */
-const DITHER_SRC = sameOrigin(
-  "https://images.kharis.org/site-images/main/30f91e40757f6bf2/events/praise-night/0I1A0489.jpg",
-);
-
 /** A quiet dither: close tones, a faint photo, a soft gold lens. Raise these for more punch. */
 const DITHER_LOOK = {
   darkColor: hex("#170932"),
@@ -502,12 +503,12 @@ const TURN_SCREENS = 0.75;
  * the chapter tabs and the arrow keys glide to a page. Phones read one portrait page at a time
  * and swipe to turn, like a lookbook. Reduced motion shows the same spreads without turning.
  */
-export function EventBook() {
+export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; backdrop: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const compact = useCompact();
   const reduce = useReducedMotion() ?? false;
-  const pages = useMemo(buildPages, []);
+  const pages = useMemo(() => buildPages(chapters), [chapters]);
 
   // Wide: leaf j carries pages 2j (front, right-hand) and 2j+1 (back, left-hand).
   // Compact: every page is its own leaf with a plain paper back.
@@ -596,7 +597,7 @@ export function EventBook() {
     const onGoto = (event: Event) => {
       const detail = (event as CustomEvent<JourneyGoto>).detail;
       if (detail.chapter !== "lb-events") return;
-      const index = EVENT_CHAPTERS.findIndex((e) => e.id === detail.event);
+      const index = chapters.findIndex((e) => e.id === detail.event);
       const section = sectionRef.current;
       if (!section) return;
       if (index < 0) {
@@ -613,7 +614,7 @@ export function EventBook() {
     };
     window.addEventListener("lifebook:goto", onGoto);
     return () => window.removeEventListener("lifebook:goto", onGoto);
-  }, [compact, states, swipeTurn]);
+  }, [chapters, compact, states, swipeTurn]);
 
   // Arrow keys turn the page while the book fills the screen.
   useEffect(() => {
@@ -796,7 +797,7 @@ export function EventBook() {
 
   const [galleryId, setGalleryId] = useState<string | null>(null);
   const closeGallery = useCallback(() => setGalleryId(null), []);
-  const galleryEvent = EVENT_CHAPTERS.find((e) => e.id === galleryId);
+  const galleryEvent = chapters.find((e) => e.id === galleryId);
 
   const ctxFor = (pageIndex: number): PageCtx => ({
     live: liveSet.has(pageIndex),
@@ -915,13 +916,13 @@ export function EventBook() {
         <div className="lb-events__pin">
           {/* Retro dithered backdrop: a lens follows the pointer, and drifts by itself on phones. */}
           <RetroDither
-            src={DITHER_SRC}
+            src={sameOrigin(backdrop)}
             {...DITHER_LOOK}
             pixelSize={compact ? 2 : 3}
             radius={compact ? 100 : 150}
           />
           <nav className="lb-tabs" aria-label="Event chapters">
-            {EVENT_CHAPTERS.map((event, i) => {
+            {chapters.map((event, i) => {
               const active = compact
                 ? current === 2 * i + 1 || current === 2 * i + 2
                 : current === i + 1;
