@@ -775,7 +775,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
                 no value outright means none of the other three is
                 conspicuously missing. */}
             <p className="word-wall__lede">
-              We keep Christ at the centre, with revival in view, all whilst growing into purpose.
+              We keep Christ at the centre, with revival in view, and grow into purpose together.
             </p>
             {/* The one thing that is not guessable, said where the heading
                 is rather than off in a corner: a caption nobody is looking
