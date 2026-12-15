@@ -90,6 +90,27 @@
   color: #5a4f60;
 }
 
+/* Both of these had no hover at all: two buttons on a card that asks a
+   direct question, and neither of them answered the pointer. The fill
+   moves, not just the text colour, so the answer is visible at a glance. */
+.life-chat__nudge-yes,
+.life-chat__nudge-no {
+  transition:
+    background-color 160ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.life-chat__nudge-yes:hover {
+  background: #4c08a8;
+}
+
+.life-chat__nudge-no:hover {
+  border-color: #630ed4;
+  background: #f2eef7;
+  color: #1c1c1f;
+}
+
 .life-chat__scrim {
   position: fixed;
   inset: 0;

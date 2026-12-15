@@ -33,12 +33,16 @@
  * two matter most - the component selects on hover, so a rail that kept
  * advancing would be fighting the visitor for the card they just aimed at.
  *
- * TWO THINGS THE BAND HAD THAT THIS DOES NOT
- * ------------------------------------------
- * 1. Video. `HERO_SLIDES` holds one clip; the component takes images only,
- *    so the clip shows as its poster frame. The band played it inline.
- * 2. Continuous motion. This steps from one photograph to the next and
- *    rests on each; the band rolled without stopping.
+ * ONE THING THE BAND HAD THAT THIS DOES NOT
+ * -----------------------------------------
+ * Video. `HERO_SLIDES` holds one clip; the component takes images only, so
+ * the clip shows as its poster frame. The band played it inline.
+ *
+ * It used to be two things. The other was continuous motion: this stepped
+ * from one photograph to the next in seven tenths of a second and then sat
+ * on it for two and a half, which reads as a slideshow clicking over rather
+ * than a hero that is alive - "statically moving" was the phrase. It glides
+ * now. See GLIDE_S and HOLD_MS.
  */
 "use client";
 
@@ -59,13 +63,42 @@ const PortraitRail = dynamic(() => import("@/vendor/framer/PortraitRail.js"), {
 });
 
 /**
- * How long each photograph is held before the rail moves on.
+ * How long the rail takes to carry one photograph into the middle.
  *
- * The move itself is a spring that settles in about seven tenths of a
- * second, so this is the resting time plus that. Short enough that the hero
- * is clearly alive, long enough to actually look at a face.
+ * This is the component's `duration`, and despite the name it is not a
+ * duration it plays to: it is the only knob on the spring the cards move
+ * on. The file derives `speed = 0.7 / duration` and then `stiffness =
+ * 150 * speed^2`, `damping = 27 * speed`, which holds the damping ratio at
+ * 1.1 whatever this is set to - overdamped, so it never overshoots - and
+ * scales the natural frequency inversely. The useful consequence: the
+ * settling time comes out as very nearly this number of seconds, so the
+ * knob reads as "how long a move takes" even though it is really
+ * "how slack the spring is".
+ *
+ * At its default of 0.7 a move is over before the eye has followed it. At
+ * this the cards are visibly travelling the whole time.
  */
-const HOLD_MS = 3200;
+const GLIDE_S = 2.2;
+
+/**
+ * How often the next photograph is called for.
+ *
+ * Deliberately SHORTER than the glide. A spring approaches its target
+ * asymptotically - the last few percent of the travel is slow enough to
+ * read as stopped - so firing on the settle would still give a beat of
+ * stillness between every pair of photographs, which is the thing being
+ * fixed here. Re-targeting a little early instead means the spring is
+ * always chasing: it never arrives, never rests, and the rail simply
+ * drifts.
+ *
+ * Not much shorter, though. The lag it buys is the gap between where a
+ * card IS and where its index says it should be, and the component paints
+ * the middle card brighter the moment the index changes, over 0.35s,
+ * regardless of this. Too much overlap and the bright card is visibly not
+ * the one in the middle. 300ms of overlap keeps the outstanding travel at
+ * a few percent of a card, which is nothing to look at.
+ */
+const HOLD_MS = 1900;
 
 /**
  * The photograph the hero opens on.
@@ -318,7 +351,7 @@ export function RailHero({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
               cardHeight={card.height}
               gap={12}
               depth={2}
-              duration={reduced ? 0 : 0.7}
+              duration={reduced ? 0 : GLIDE_S}
               style={{}}
             />
           )}
