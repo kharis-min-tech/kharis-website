@@ -644,16 +644,25 @@ function meta(
   return pages[pageId]?.[sectionId] ?? null;
 }
 
+/**
+ * The media a section falls back to, exactly as the website holds it.
+ *
+ * KP2's unmigrated files are site-relative (`/kp2/assets/life/...`), and they
+ * stay that way here. These defaults are not only drawn: `seedFromDefaults`
+ * copies them into the draft an editor then saves, so anything added here is
+ * written into `app_config` verbatim. Resolving them against the website
+ * origin would bake a workers.dev host (or `http://localhost:3001`, from a
+ * developer's Studio) into stored content that outlives this environment.
+ *
+ * `studioMediaUrl` does that resolution at the DOM sinks instead, where it
+ * affects the preview and nothing else.
+ */
 export function sectionDefaults(
   workspace: SiteContentsWorkspace,
   pageId: string,
   sectionId: string,
 ): DefaultMedia[] {
-  return (meta(workspace, pageId, sectionId)?.defaults ?? []).map((item) => ({
-    ...item,
-    url: studioMediaUrl(workspace, item.url),
-    posterUrl: studioMediaUrl(workspace, item.posterUrl),
-  }));
+  return (meta(workspace, pageId, sectionId)?.defaults ?? []).map((item) => ({ ...item }));
 }
 
 /**
@@ -684,7 +693,13 @@ export function publicSiteOrigin(workspace: SiteContentsWorkspace) {
   return (workspace === "kp2" ? KP2_SITE_URL : MAIN_SITE_URL).replace(/\/$/, "");
 }
 
-/** KP2's built-in files live on the website origin, not on Studio's origin. */
+/**
+ * KP2's built-in files live on the website origin, not on Studio's origin.
+ *
+ * Preview only. Never run this over a value on its way into a saved slot: the
+ * origin it returns is whatever this Studio build was pointed at, which is a
+ * workers.dev host today and a developer's localhost when Studio runs locally.
+ */
 export function studioMediaUrl(workspace: SiteContentsWorkspace, url: string) {
   if (workspace !== "kp2" || !url.startsWith("/kp2/")) return url;
   try {

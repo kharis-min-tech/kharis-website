@@ -71,7 +71,16 @@ export type SectionDef = {
   editor?: "youtube-overrides";
   /** Seed editable lists with the media already visible on the website. */
   seedFromDefaults?: boolean;
-  /** Allow a deliberately empty list to override its defaults. */
+  /**
+   * Allow a deliberately empty list to override its defaults.
+   *
+   * Only set this where the website reads the `customized` flag back. Today
+   * that is the KP2 Life book alone, in `lifeBookMedia`, where a chapter with
+   * no gallery yet is a real state. Everywhere else the readers take defaults
+   * positionally (`listOrFallback` maps over the fallbacks, so the list cannot
+   * be shorter than they are), and setting this would show an editor a cleared
+   * band that the website still fills. Teach the reader first.
+   */
   allowEmptyOverride?: boolean;
 };
 
@@ -503,6 +512,12 @@ export const KP2_PAGES: PageDef[] = [
         hint: "Pastor block photograph.",
         kind: "single",
       },
+      /* These two bands seed from the defaults but deliberately have no
+         `allowEmptyOverride`: an editor replaces the photographs, and cannot
+         clear the band. The defaults are there so the homepage reads well
+         with nothing set at all, which is the state it has to survive, and
+         `listOrFallback` on the KP2 side keeps a slot for each of them
+         whatever the draft holds. */
       {
         id: "testimonyPhotos",
         label: "Testimony photos",
