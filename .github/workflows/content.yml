@@ -1,7 +1,7 @@
 name: deploy-content
 
 # Ships apps/content to Cloudflare on merge to main, only when its files (or the
-# shared root manifests) changed — so unrelated merges don't redeploy it.
+# shared root manifests) changed, so unrelated merges don't redeploy it.
 # Quality is gated by ci.yml on the PR; with branch protection requiring the
 # `ci-ok` check, code reaching main has already passed CI.
 on:
@@ -9,6 +9,16 @@ on:
     branches: [main]
     paths:
       - "apps/content/**"
+      # Studio's section schema is built from the websites' own data, not from
+      # a copy of it: shared/ for the main site's activities, hero and quiz
+      # media, and apps/kp2/ for the Life book's chapters and adventures. A
+      # chapter added there has no slot until Studio is rebuilt, and nothing
+      # about that failure is visible, because this deploy stays green by
+      # never running. Both globs are wider than the imports; a redeploy that
+      # changes no output costs a build, a missing one costs an editor a
+      # section they cannot find.
+      - "shared/**"
+      - "apps/kp2/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/content.yml"

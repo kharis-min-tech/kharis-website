@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LIFE_ACTIVITIES } from "../../../shared/life-activities";
 import { EVENT_CHAPTERS, EXTRA_ISSUES } from "../../kp2/components/life-book/data";
 import { sectionDefaults, studioMediaUrl } from "./site-contents-defaults";
+import { seedKp2MediaList } from "./site-contents-seeding";
 import {
   emptyListSlot,
   pagesForWorkspace,
@@ -28,39 +29,63 @@ describe("KP2 Life media", () => {
         expect(sections.some((section) => section.id === `event-${chapter.id}-${part}`)).toBe(true);
       }
       expect(sectionDefaults("kp2", "life", `event-${chapter.id}-splash`)[0]?.url).toBe(
-        studioMediaUrl("kp2", chapter.splash.src),
+        chapter.splash.src,
       );
       expect(
         sectionDefaults("kp2", "life", `event-${chapter.id}-panels`).map((item) => item.url),
-      ).toEqual(chapter.panels.map((photo) => studioMediaUrl("kp2", photo.src)));
+      ).toEqual(chapter.panels.map((photo) => photo.src));
       const video = sectionDefaults("kp2", "life", `event-${chapter.id}-video`);
-      expect(video.map((item) => item.url)).toEqual(
-        chapter.video ? [studioMediaUrl("kp2", chapter.video.src)] : [],
-      );
-      if (chapter.video)
-        expect(video[0]?.posterUrl).toBe(studioMediaUrl("kp2", chapter.video.poster));
+      expect(video.map((item) => item.url)).toEqual(chapter.video ? [chapter.video.src] : []);
+      if (chapter.video) expect(video[0]?.posterUrl).toBe(chapter.video.poster);
       expect(
         sectionDefaults("kp2", "life", `event-${chapter.id}-gallery`).map((item) => item.url),
-      ).toEqual(chapter.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));
+      ).toEqual(chapter.gallery.map((photo) => photo.src));
     }
     for (const issue of EXTRA_ISSUES) {
       expect(sections.some((section) => section.id === `issue-${issue.id}-cover`)).toBe(true);
       expect(sectionDefaults("kp2", "life", `issue-${issue.id}-cover`)[0]?.url).toBe(
-        studioMediaUrl("kp2", issue.cover.src),
+        issue.cover.src,
       );
       expect(
         sectionDefaults("kp2", "life", `issue-${issue.id}-gallery`).map((item) => item.url),
-      ).toEqual(issue.gallery.map((photo) => studioMediaUrl("kp2", photo.src)));
+      ).toEqual(issue.gallery.map((photo) => photo.src));
     }
   });
 
-  it("makes website-relative image and video defaults usable in Studio", () => {
+  /* The preview and the saved draft want different things from a default.
+     Studio is served from content.kharis.org, so `/kp2/assets/life/...` has to
+     be resolved against the website before an <img> can show it. But the same
+     defaults are what `seedFromDefaults` copies into a draft an editor saves,
+     and the origin Studio resolves against is a workers.dev host today and a
+     developer's localhost when Studio runs locally. Baking either into
+     app_config outlives the environment that produced it, so the split is:
+     sectionDefaults stays relative, studioMediaUrl resolves it at the sink. */
+  it("keeps website-relative defaults relative, and resolves them only for the preview", () => {
     const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
     const defaults = sections.flatMap((section) => sectionDefaults("kp2", "life", section.id));
-    expect(defaults.some((item) => item.url.includes("/kp2/assets/life/"))).toBe(true);
+    const relative = defaults.filter((item) => item.url.startsWith("/kp2/assets/life/"));
+    expect(relative.length).toBeGreaterThan(0);
     for (const item of defaults) {
-      if (item.url) expect(item.url).toMatch(/^https?:\/\//);
-      if (item.posterUrl) expect(item.posterUrl).toMatch(/^https?:\/\//);
+      for (const url of [item.url, item.posterUrl]) {
+        if (!url) continue;
+        expect(url).toMatch(/^(https?:\/\/|\/kp2\/)/);
+        expect(studioMediaUrl("kp2", url)).toMatch(/^https?:\/\//);
+      }
+    }
+  });
+
+  it("never seeds a draft with a Studio-resolved address", () => {
+    const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
+    for (const section of sections) {
+      if (!section.seedFromDefaults) continue;
+      const seeded = seedKp2MediaList(emptyListSlot(), sectionDefaults("kp2", "life", section.id));
+      for (const item of seeded) {
+        for (const url of [item.url, item.posterUrl]) {
+          if (!url) continue;
+          expect(url).not.toContain("workers.dev");
+          expect(url).not.toContain("localhost");
+        }
+      }
     }
   });
 
@@ -75,6 +100,25 @@ describe("KP2 Life media", () => {
         "not currently displayed",
       );
     }
+  });
+});
+
+describe("emptying a list", () => {
+  /* `customized` has exactly one reader: `lifeBookMedia`, on the KP2 Life
+     page. Every other website reader takes its defaults positionally, so a
+     section that claimed emptiness anywhere else would show the editor a
+     cleared band the site still fills. Pin the set rather than trust that the
+     next person reads the field's doc comment. */
+  it("is offered only on the one page whose website reader honours it", () => {
+    const offering = (["kharis", "kp2"] as const).flatMap((workspace) =>
+      pagesForWorkspace(workspace).flatMap((page) =>
+        page.sections
+          .filter((section) => section.allowEmptyOverride)
+          .map(() => `${workspace}/${page.id}`),
+      ),
+    );
+    expect([...new Set(offering)]).toEqual(["kp2/life"]);
+    expect(offering.length).toBeGreaterThan(1);
   });
 });
 
