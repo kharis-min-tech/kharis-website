@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { withBase } from "vitepress";
 import published from "../../screenshot-urls.json";
 
@@ -24,33 +24,70 @@ const dark = computed(() => source(`${props.name}-dark.png`));
 const open = ref<{ src: string; alt: string } | null>(null);
 let opener: HTMLElement | null = null;
 
+/* The close button is the dialog's only focusable control, so it is both
+   where focus goes on open and where Tab has to stay. */
+const closeButton = ref<HTMLElement | null>(null);
+
+/* VitePress mounts the whole site into #app, and the overlay is teleported to
+   body, so it sits outside #app rather than within it. Marking #app inert
+   while the overlay is up is what makes aria-modal true: the page behind
+   stops taking focus and stops being read, instead of only looking covered. */
+function appRoot() {
+  return typeof document === "undefined" ? null : document.getElementById("app");
+}
+
 function show(event: MouseEvent, src: string, alt: string) {
   opener = event.currentTarget as HTMLElement;
   open.value = { src, alt };
 }
 
+/* Both sides of the overlay are driven from the watcher below, the focus
+   return included: calling opener.focus() from here would run while #app is
+   still inert, which silently does nothing and drops focus onto <body>. */
 function close() {
   open.value = null;
-  opener?.focus();
-  opener = null;
 }
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === "Escape") close();
+  if (event.key === "Escape") {
+    close();
+    return;
+  }
+  /* With one control inside and an inert page behind, Tab would otherwise
+     leave for the browser chrome. Hold it on the button. */
+  if (event.key === "Tab") {
+    event.preventDefault();
+    closeButton.value?.focus();
+  }
 }
 
-// The page behind must not scroll while the overlay is up, and Escape has to
-// work wherever the focus happens to be.
-watch(open, (value) => {
+// The page behind must not scroll while the overlay is up, Escape has to work
+// wherever the focus happens to be, and focus has to be inside the dialog in
+// the first place: opening it used to leave focus on the thumbnail button
+// behind the overlay, so Tab walked the covered page and never arrived at
+// Close.
+watch(open, async (value) => {
   if (typeof document === "undefined") return;
   document.body.style.overflow = value ? "hidden" : "";
-  if (value) document.addEventListener("keydown", onKey);
-  else document.removeEventListener("keydown", onKey);
+  if (value) {
+    appRoot()?.setAttribute("inert", "");
+    document.addEventListener("keydown", onKey);
+    await nextTick();
+    closeButton.value?.focus();
+  } else {
+    /* Lift inert first. The thumbnail lives inside #app, so it cannot take
+       focus until it does. */
+    appRoot()?.removeAttribute("inert");
+    document.removeEventListener("keydown", onKey);
+    opener?.focus();
+    opener = null;
+  }
 });
 
 onBeforeUnmount(() => {
   if (typeof document === "undefined") return;
   document.body.style.overflow = "";
+  appRoot()?.removeAttribute("inert");
   document.removeEventListener("keydown", onKey);
 });
 </script>
@@ -82,7 +119,13 @@ onBeforeUnmount(() => {
       :aria-label="open.alt"
       @click="close"
     >
-      <button type="button" class="screenshot-close" aria-label="Close" @click="close">
+      <button
+        ref="closeButton"
+        type="button"
+        class="screenshot-close"
+        aria-label="Close"
+        @click="close"
+      >
         &times;
       </button>
       <img :src="open.src" :alt="open.alt" @click.stop />

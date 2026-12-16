@@ -813,6 +813,14 @@ html.dark .screenshot-dark {
   background: rgba(255, 255, 255, 0.22);
 }
 
+/* Focus lands here the moment the overlay opens, so it has to be visible.
+   White rather than the brand purple: this sits on a near-black scrim. */
+.screenshot-close:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+  outline: 2px solid #f4f4f5;
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .screenshot-lightbox {
     padding: 1rem;
