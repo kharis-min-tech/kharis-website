@@ -54,6 +54,76 @@ beforeEach(() => {
   updateWhere.mockReset();
 });
 
+describe("refusing a local-only media address", () => {
+  /* A local Studio writes `http://localhost:3002/api/media/<key>` by design,
+     and reads the same Supabase project as the deployed one, so without this
+     a dev save persists an address that resolves on one computer and names a
+     file that was never uploaded anywhere else. One reached site_contents_*
+     that way. The check runs on the payload, before any read, so nothing is
+     written and the retry loop is never entered. */
+  const localUrl = "http://localhost:3002/api/media/site-media/spotlight/shared/nye/50aab275.jpg";
+
+  it("rejects a page slot, without touching the row", async () => {
+    await expect(
+      saveSitePage("kharis", "about", contentsWith("about", { cover: { url: localUrl, alt: "" } })),
+    ).rejects.toThrow(/Upload this from the deployed Studio/);
+    expect(list).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
+    expect(updateWhere).not.toHaveBeenCalled();
+  });
+
+  it("rejects a spotlight campaign", async () => {
+    await expect(
+      saveSpotlightCampaign("kharis", {
+        id: "nye-crossover-night-2026",
+        isEnabled: true,
+        theme: "announcement",
+        mediaType: "poster",
+        mediaUrl: localUrl,
+        pillLabel: "",
+        dateBadge: "",
+        title: "NYE Crossover Night",
+        subtitle: "",
+        ctaText: "",
+        redirectUrl: "",
+        startDate: "2026-12-31",
+        endDate: "2027-01-01",
+      }),
+    ).rejects.toThrow(/spotlight\.mediaUrl/);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  /* The check runs on the payload, not on the state a save carries forward,
+     so one bad address already in the row cannot wedge every later save of an
+     unrelated page. Guarding `next` instead would do exactly that. */
+  it("does not block an unrelated page when the row already holds one", async () => {
+    list.mockResolvedValue(
+      row("2026-12-16T00:00:00.000Z", { give: { buildingPhoto: { url: localUrl, alt: "" } } }),
+    );
+    updateWhere.mockResolvedValue(1);
+    const saved = await saveSitePage("kharis", "about", contentsWith("about", about("new")));
+    expect(saved.contents.pages.about?.cover).toEqual({ url: "", alt: "new" });
+    expect(updateWhere).toHaveBeenCalledTimes(1);
+  });
+
+  it("still saves the same slot with a CDN address", async () => {
+    list.mockResolvedValue([]);
+    upsert.mockResolvedValue(undefined);
+    const saved = await saveSitePage(
+      "kharis",
+      "about",
+      contentsWith("about", {
+        cover: { url: "https://images.kharis.org/site-media/about/a.jpg", alt: "A" },
+      }),
+    );
+    expect(saved.contents.pages.about?.cover).toEqual({
+      url: "https://images.kharis.org/site-media/about/a.jpg",
+      alt: "A",
+    });
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("saveSitePage", () => {
   it("preserves a distinct media replacement in every KP2 Studio slot", async () => {
     for (const page of pagesForWorkspace("kp2")) {

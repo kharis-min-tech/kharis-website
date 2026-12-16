@@ -52,22 +52,28 @@ describe("KP2 Life media", () => {
     }
   });
 
-  /* The preview and the saved draft want different things from a default.
-     Studio is served from content.kharis.org, so `/kp2/assets/life/...` has to
-     be resolved against the website before an <img> can show it. But the same
+  /* The preview and the saved draft want different things from a default. A
+     site-relative `/kp2/assets/...` has to be resolved against the website
+     before Studio, served from content.kharis.org, can draw it. But the same
      defaults are what `seedFromDefaults` copies into a draft an editor saves,
      and the origin Studio resolves against is a workers.dev host today and a
      developer's localhost when Studio runs locally. Baking either into
      app_config outlives the environment that produced it, so the split is:
-     sectionDefaults stays relative, studioMediaUrl resolves it at the sink. */
-  it("keeps website-relative defaults relative, and resolves them only for the preview", () => {
+     sectionDefaults passes the website's value through, studioMediaUrl
+     resolves it at the sink. */
+  it("leaves defaults as the website holds them, and resolves them only for the preview", () => {
     const sections = pagesForWorkspace("kp2").find((page) => page.id === "life")!.sections;
     const defaults = sections.flatMap((section) => sectionDefaults("kp2", "life", section.id));
-    const relative = defaults.filter((item) => item.url.startsWith("/kp2/assets/life/"));
-    expect(relative.length).toBeGreaterThan(0);
+    expect(defaults.length).toBeGreaterThan(0);
     for (const item of defaults) {
       for (const url of [item.url, item.posterUrl]) {
         if (!url) continue;
+        /* Every Life file is on the CDN as of the R2 migration, so nothing is
+           site-relative today. `publicAsset` still falls back to `/kp2/...`
+           for a path with no manifest entry, though, so the next picture
+           added before it is migrated lands back in that shape. Accept both,
+           and hold the rule that matters: whatever the website says, the
+           preview can draw it and the draft never sees Studio's origin. */
         expect(url).toMatch(/^(https?:\/\/|\/kp2\/)/);
         expect(studioMediaUrl("kp2", url)).toMatch(/^https?:\/\//);
       }
