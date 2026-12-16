@@ -535,8 +535,14 @@ export function LifeChatbot({
           </span>
           <div className="life-chat__nudge-copy">
             <p className="life-chat__nudge-title">Need any help?</p>
+            {/* This only ever opens on the Life page, which is a wall of
+                photographs and says nothing about itself, so the first
+                thing Grace says is the one thing worth knowing there. The
+                wall's own hint line covers dragging; this covers the
+                press, because a photograph that opens is not obvious. */}
             <p className="life-chat__nudge-text">
-              I&apos;m Grace. Ask me about faith, Life, branches or messages.
+              I&apos;m Grace. Click any photograph to step inside it, or ask me about faith, Life,
+              branches or messages.
             </p>
             <div className="life-chat__nudge-actions">
               <button type="button" className="life-chat__nudge-yes" onClick={openChat}>

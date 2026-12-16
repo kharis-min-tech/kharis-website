@@ -1,0 +1,469 @@
+/* =====================================================================
+   THE WORD WALL  —  the Life page's way in.
+
+   From a travel poster the client sent: a word set huge with every
+   letter cut out of a different photograph, each photograph carrying on
+   below its letter. The poster is still; this is not. There are far more
+   photographs than letters, so the wall travels sideways while the word
+   stays where it is, and each letter fills with whatever is passing
+   behind it. Travel far enough and you have seen the whole church
+   through the same six letters.
+
+   Written in two custom properties, --paper and --ink, which are the
+   site's own surface and text colours. Nothing here picks a colour of
+   its own, so the theme switch takes the whole wall with it.
+   ===================================================================== */
+
+.word-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  /* The two names the rest of this file is written in. Everything the
+     paper is made of comes from these, so the theme switch moves the
+     whole wall with one change. */
+  --paper: var(--surface-0);
+  --ink: var(--fg);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.word-wall:active {
+  cursor: grabbing;
+}
+
+/* A breath of the brand purple at the top, where the word is. Light
+   enough in either theme that it reads as the paper catching the light
+   rather than as a gradient. */
+.word-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in srgb, var(--purple) 16%, transparent) 0%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+/* The room. The camera the paper and the wall travel under when you walk
+   into a photograph: the whole open transition is a distance along z, so
+   the planes diverge around you instead of magnifying uniformly.
+   Deliberately not on .word-wall itself, because a perspective is a
+   containing block for fixed descendants and the opened photograph is
+   fixed. Kept flat (no preserve-3d): each plane is projected on its own,
+   which is what two sheets of paper at two depths actually do. */
+.word-wall__room {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px; /* PERSPECTIVE in life-gallery/WordWall.tsx */
+}
+
+/* The wall. Full height: the sheet above decides how much of it shows. */
+.word-wall__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The paper, as one plane: the sheet with the word cut out of it and the
+   tab hanging off the bottom of the word are printed on the same page, so
+   they travel together and nearer the camera than the photographs. */
+.word-wall__paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.word-wall__rail {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+/* The photograph, full height, because a letter standing on it has to be
+   filled by it. Not a control: see the foot below. */
+.word-wall__strip {
+  position: relative;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  transition: filter 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.word-wall__strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* THE TARGET IS WHAT YOU CAN SEE.
+
+   The paper covers the top of every strip, so most of a photograph is
+   not on show. Making the whole strip the button meant the blank page
+   was clickable: you pressed a piece of empty paper and a photograph you
+   could not see opened. The button is the foot, the part below the
+   paper, and nothing else. The paper itself takes no clicks at all, so a
+   drag that starts on it still turns the wall. */
+.word-wall__grab {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%; /* SHEET in life-gallery/WordWall.tsx */
+  bottom: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The whole photograph answers, not just the foot you are pointing at,
+   so the letters standing on it light up with it. That is the one place
+   the word and the wall are visibly the same surface. */
+.word-wall__strip:has(.word-wall__grab:hover),
+.word-wall__strip:has(.word-wall__grab:focus-visible) {
+  filter: brightness(1.12);
+}
+
+.word-wall__grab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--yellow);
+}
+
+/* This photograph is out of the wall and on its way towards you, so the
+   wall has a hole where it was. Swapped outright rather than faded: the
+   flight starts on exactly the strip's
+  pixels,
+so
+  a
+  fade
+  would
+  show
+  the
+  same
+  photograph
+  twice
+  over
+  itself
+  for
+  as
+  long
+  as
+  it
+  ran.
+  */
+.word-wall__strip[data-flying] img {
+  opacity: 0;
+}
+
+/* The page, with the word cut out of it. The sheet covers the top of the
+   wall; the glyphs sit on its bottom edge, so each letter is a hole whose
+   photograph carries straight on into the strip below it. */
+.word-wall__sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 58%;
+  pointer-events: none;
+}
+
+.word-wall__cut {
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+/* The page's heading, set small on a tab of the same paper hanging off
+   the bottom of the word. The word is the picture; this is the sentence.
+   It is an h1 because it is what the page is called, and it has to be
+   real text: the word above it is a hole in a shape and says nothing to
+   a screen reader. */
+.word-wall__plaque {
+  position: absolute;
+  left: 50%;
+  top: 58%; /* SHEET in life-gallery/WordWall.tsx */
+  transform: translateX(-50%);
+  max-width: min(34rem, 86vw);
+  padding: 0.85rem 1.6rem 1rem;
+  background: var(--paper);
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.word-wall__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.word-wall__title:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* One line under it, for what the word cannot say. */
+.word-wall__lede {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* The third line of the plaque, under the heading and its lede, because
+   an instruction belongs where the reader already is.
+
+   It fades first and closes up after, rather than holding its line: a
+   card with an empty band under the heading reads as something missing.
+   The collapse is late enough that the two are read as one movement, and
+   it happens while the paper is flying away from the camera anyway. */
+.word-wall__hint {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0.85rem 0 0;
+  max-height: 2rem;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    opacity 360ms ease,
+    max-height 400ms cubic-bezier(0.16, 1, 0.3, 1) 240ms,
+    margin-top 400ms cubic-bezier(0.16, 1, 0.3, 1) 240ms;
+}
+
+.word-wall__hint[data-hidden="true"] {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+}
+
+.word-wall__hint-dot {
+  width: 7px;
+  height: 7px;
+  background: #ffde59;
+  animation: word-wall-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes word-wall-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Stacked over the hint and anchored to the same edge, not centred: a
+   centred plate recentres itself on every title, so the caption hopped
+   sideways by the width difference each time the pointer crossed into
+   another photograph. */
+.word-wall__peek {
+  position: absolute;
+  left: clamp(4.75rem, 8vw, 7rem);
+  bottom: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  max-width: min(90vw, 30rem);
+  background: rgba(16, 10, 28, 0.88);
+  color: #fff;
+  text-align: left;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.word-wall__peek strong {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.word-wall__peek span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-wall__hint-dot,
+  .word-wall__strip {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   One photograph, forward.
+
+   The wall stops. The picture you clicked leaves its strip and comes to
+   the middle at the size the layout gives it, and the words arrive once
+   it has landed, so there is one thing moving at a time. Closing runs
+   the same flight backwards, measured again, because the wall may have
+   been somewhere else when you opened it.
+   ------------------------------------------------------------------ */
+.word-wall__open {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vh, 4rem) 1.25rem;
+  /* The picture overshoots its resting size on the way in. */
+  overflow: hidden;
+  /* The arriving photograph travels along z too. Its camera looks at the
+     middle of the screen, where the photograph lands, while the room's
+     camera looks through the pixel you clicked, where you went in. */
+  perspective: 1100px; /* PERSPECTIVE in life-gallery/WordWall.tsx */
+}
+
+.word-wall__open-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: zoom-out;
+  /* Late, so it does not hide the wall rushing past. */
+  animation: word-wall-veil 620ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+
+/* Not opaque: the wall is still behind it, pushed forward and dimmed,
+   so you can see the room you came out of. */
+.word-wall__open-scrim {
+  background: color-mix(in srgb, var(--surface-0) 88%, transparent);
+}
+
+.word-wall__open[data-shut="true"] .word-wall__open-scrim {
+  animation: word-wall-veil 380ms cubic-bezier(0.16, 1, 0.3, 1) reverse both;
+}
+
+/* It belongs to the wall, so it leaves when the wall does rather than
+   blinking out at the moment of the click. */
+.word-wall[data-open="true"] .word-wall__peek {
+  animation: word-wall-veil 200ms ease-in reverse both;
+}
+
+@keyframes word-wall-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.word-wall__viewport,
+.word-wall__paper {
+  will-change: transform, opacity, filter;
+}
+
+.word-wall__open-frame {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  width: auto;
+  height: min(58vh, 32rem);
+  aspect-ratio: 3 / 4;
+  will-change: transform;
+}
+
+/* The opening the photograph is seen through. At rest it is exactly the
+   frame; during the flight it is as tall as the strip was, and closes.
+   Sized and clipped from life-gallery/WordWall.tsx, which is the only
+   place that knows how tall the strip it came out of is. */
+.word-wall__open-aperture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.word-wall__open-plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* The sharp file, laid over the one that flew. It is the same crop at
+   twice the size, so it replaces it outright: a cross fade here would be
+   260ms of dissolving a picture into itself, and it arrives a beat after
+   everything else, which is one more thing moving for no reason. */
+.word-wall__open-hi {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.word-wall__open-hi[data-ready="true"] {
+  opacity: 1;
+}
+
+/* The photograph has the screen to itself, so it takes as much of it as
+   the height allows and lands in the middle. It used to sit left of
+   centre to leave room for its name and a "See more" button; those have
+   gone, because the flight now lands in the collection itself. */
+@media (min-width: 900px) {
+  .word-wall__open-frame {
+    height: min(84vh, 48rem);
+  }
+}
+
+/* An author !important beats a running animation, so this genuinely wins
+   over the transforms the flight writes, on top of the flight declining to
+   run at all. Nothing travels, nothing blurs, and the photograph is simply
+   there. */
+@media (prefers-reduced-motion: reduce) {
+  .word-wall__open-frame,
+  .word-wall__open-aperture,
+  .word-wall__open-plate,
+  .word-wall__open-scrim,
+  .word-wall__peek,
+  .word-wall__viewport,
+  .word-wall__paper {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Taking the travel away must not leave a different screen behind.
+     The room goes when a photograph is forward, exactly as it does for
+     everyone else, so the words are not read over the wall, and the
+     caption goes with it: a state carried only by a fade is no state at
+     all once the fade is suppressed. */
+  .word-wall[data-open="true"] .word-wall__room,
+  .word-wall[data-open="true"] .word-wall__peek {
+    opacity: 0 !important;
+  }
+}

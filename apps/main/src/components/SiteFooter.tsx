@@ -118,7 +118,7 @@ export function SiteFooter({ tone }: Props) {
                 <a
                   href="https://www.youtube.com/@davidantwi"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="YouTube"
                   className="footer-social"
                 >
@@ -132,7 +132,7 @@ export function SiteFooter({ tone }: Props) {
                 <a
                   href="https://www.facebook.com/KharisMinistries"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="Facebook"
                   className="footer-social"
                 >
@@ -146,7 +146,7 @@ export function SiteFooter({ tone }: Props) {
                 <a
                   href="https://www.instagram.com/kharischurch"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="Instagram"
                   className="footer-social"
                 >
@@ -160,7 +160,7 @@ export function SiteFooter({ tone }: Props) {
                 <a
                   href="https://www.tiktok.com/@kharisphasetwo_"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="TikTok"
                   className="footer-social"
                 >

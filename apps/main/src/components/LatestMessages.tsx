@@ -43,7 +43,7 @@ export function LatestMessages({ featured, others }: Props) {
     <section id="messages" className="section band band--0">
       <div className="section__inner">
         <Reveal variant="up" className="mx-auto mb-5 max-w-2xl text-center md:mb-6">
-          <h2 className="section-title mt-2">Latest Messages</h2>
+          <h2 className="section-title mt-2">Watch & grow in faith.</h2>
         </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-8">

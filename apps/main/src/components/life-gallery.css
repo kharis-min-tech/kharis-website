@@ -51,6 +51,42 @@
   padding-bottom: 0;
 }
 
+/* —— The first frame ————————————————————————————————————————
+ *
+ * The wall needs two things JavaScript knows and the first paint does not:
+ * a dynamic import, and `useMediaQuery`, which is false until an effect
+ * runs. So on a laptop the server sent the page and the touch carousel,
+ * and the wall replaced both a few hundred milliseconds later.
+ *
+ * CSS can answer the same question at paint time. This is
+ * `LIFE_GALLERY_WIDE_QUERY` from lib/life-gallery.ts, written out because a
+ * media query cannot read a custom property: keep the two in step. Under it
+ * the paper is already down and the touch view never shows, so the first
+ * frame is the page with its photographs still arriving.
+ */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .life-gallery[data-view="gallery"] {
+    /* The wall's own ground, which is the site's: `--paper` in
+       life-gallery/word-wall.css is this same token. */
+    background: var(--surface-0);
+    /* The shell carries this once it is mounted, but the shell is inside the
+       branch that only renders after hydration, so without it here the
+       paper was a one-pixel strip under a screenful of page white. */
+    min-height: 100svh;
+  }
+
+  /* The placeholder painted `--gal-fog`, which is a different white from
+     the page's own: a rectangle of the wrong white over the right one. */
+  .life-gallery[data-view="gallery"] .life-gallery__loading {
+    background: transparent;
+  }
+
+  /* Rendered only until hydration decides the wall belongs here. */
+  .life-gallery[data-view="gallery"] .life-gallery__compact {
+    display: none;
+  }
+}
+
 html[data-theme="dark"] .life-gallery {
   /* `--surface-0` in the dark theme, for the same reason white is in light. */
   --gal-fog: #0c0814;
@@ -205,30 +241,6 @@ html[data-theme="dark"] .life-gallery__stage div:has(> img) {
    no drop shadow fixes it - the background is a different brightness every
    few pixels. Washing them out for the few seconds the type is on screen
    costs nothing, because they are not what is being looked at yet. */
-.life-gallery[data-view="gallery"] .life-gallery__shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* Light enough that the gallery is a gallery before you are in it. It
-     used to run to 93%, which is not a wash, it is a lid: the rail behind
-     the words was a pale suggestion of itself, and the first thing anybody
-     saw of this page was its weakest version. Enough to carry type over a
-     photograph is all this needs to be. */
-  background: radial-gradient(
-    ellipse 88% 62% at 50% 46%,
-    color-mix(in srgb, var(--gal-fog) 74%, transparent) 0%,
-    color-mix(in srgb, var(--gal-fog) 50%, transparent) 55%,
-    transparent 100%
-  );
-  transition: opacity 0.7s ease;
-  pointer-events: none;
-}
-
-.life-gallery[data-entered="true"] .life-gallery__shell::before {
-  opacity: 0;
-}
-
 .life-gallery[data-view="gallery"] .life-gallery__masthead > * {
   pointer-events: auto;
 }
@@ -344,6 +356,13 @@ html[data-theme="dark"] .life-gallery__title span {
     visibility 0.45s ease;
 }
 
+/* While a photograph is open, the bottom centre belongs to that
+   photograph's name and its way in. The switch sat on "See more". */
+.word-wall[data-open="true"] ~ .life-gallery__switch--stage {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .life-gallery__switch--list {
   flex: none;
   background: var(--surface-1);
@@ -373,6 +392,22 @@ html[data-theme="dark"] .life-gallery__title span {
 .life-gallery__tab[aria-pressed="true"] {
   background: var(--purple-fill);
   color: #fff;
+}
+
+/* The segment you are not on fills as you reach it, so the control shows
+   the state it is about to put you in rather than merely acknowledging the
+   pointer. It used to have no hover at all: the one control that changes
+   what this page is did nothing when you went for it. */
+.life-gallery__tab:not([aria-pressed="true"]):not(:disabled):hover {
+  background: var(--purple-fill);
+  color: #fff;
+}
+
+/* The segment you are already on answers too, a shade deeper. A control
+   where half of it is dead under the pointer reads as a label, not a
+   control. */
+.life-gallery__tab[aria-pressed="true"]:not(:disabled):hover {
+  background: var(--purple-fill-deep);
 }
 
 .life-gallery__tab:disabled {

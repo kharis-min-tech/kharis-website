@@ -54,12 +54,19 @@ import { TouchWalkthrough } from "./life-gallery/TouchWalkthrough";
 import "./life-gallery.css";
 
 /**
- * Client-only: it measures itself and moves on a requestAnimationFrame
- * loop, so there is nothing useful to server-render. The list is
- * server-rendered and is what a crawler sees.
+ * Client-only: it measures the word against the viewport, listens for
+ * gestures and turns on a requestAnimationFrame loop, so there is nothing
+ * useful to server-render. The list is server-rendered and is what a
+ * crawler sees.
+ *
+ * The third thing to stand here. `PerspectiveStage` was a rail of
+ * photographs flying past towards a vanishing point; `DomeStage` put you
+ * inside a sphere of them. The dome read as a viewer rather than as the
+ * church, so the photographs now spell the church's own name and you walk
+ * along them. See WordWall.tsx.
  */
-const PerspectiveStage = dynamic(
-  () => import("./life-gallery/PerspectiveStage").then((module) => module.PerspectiveStage),
+const WordWall = dynamic(
+  () => import("./life-gallery/WordWall").then((module) => module.WordWall),
   { ssr: false, loading: () => <div className="life-gallery__loading" aria-hidden /> },
 );
 
@@ -190,10 +197,6 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   /* Once somebody has pressed GALLERY themselves, a motion preference stops
      overriding them: they asked for the rail, so they get it. */
   const [chosen, setChosen] = useState(false);
-  /* Whether the visitor has stepped inside. Until they have, the rail sits
-     behind the invitation and takes no input at all. It survives a trip to
-     the list and back; nobody wants to be shown the front door twice. */
-  const [entered, setEntered] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
   const compactTitle = useRef<HTMLHeadingElement>(null);
@@ -257,37 +260,22 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
       <section
         className="life-gallery"
         data-view={showGalleryView ? "gallery" : "list"}
-        data-entered={entered ? "true" : "false"}
         aria-labelledby={showGalleryView ? "life-gallery-title" : "life-gallery-list-title"}
       >
         {showWalkthrough ? (
           <div className="life-gallery__shell">
-            <PerspectiveStage
-              works={featured}
-              active={entered}
+            {/* The wall hangs everything, not a featured subset: the
+                page's own rule is that it does not sort, and a wall that
+                runs on for ever has room for all of it. The rail took
+                `featured` because a line has two ends and a wall does
+                not. */}
+            <WordWall
+              works={everything}
               onOpen={setOpen}
-              /* Stop moving while a sheet is over the top. */
+              /* Stops taking input while a sheet is over the top. */
               paused={open !== null}
               reducedMotion={reduced}
             />
-
-            {/* The invitation, dead centre, over the rail. It steps aside
-                the moment you are in, so the photographs have the screen -
-                which is the whole point of it being here rather than
-                above. */}
-            <div className="life-gallery__masthead" inert={entered ? true : undefined}>
-              <h1 id="life-gallery-title" className="life-gallery__title">
-                Step into <span>life at Kharis</span>
-              </h1>
-              <p className="life-gallery__lede">The Kharis we see day to day.</p>
-              <button
-                type="button"
-                className="life-gallery__start"
-                onClick={() => setEntered(true)}
-              >
-                Step inside
-              </button>
-            </div>
 
             <ViewSwitch
               view="gallery"
@@ -342,7 +330,10 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               >
                 Life at Kharis
               </ListHeading>
-              <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
+              {/* Not the same line as the compact gallery head above. Both
+                  are in the markup at once, so one sentence written twice
+                  is a sentence a crawler reads twice. */}
+              <p className="life-gallery__list-lede">Everything, in the order it happens.</p>
             </div>
             <ViewSwitch
               view="list"
