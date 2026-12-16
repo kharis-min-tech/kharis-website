@@ -19,7 +19,7 @@
  * four letters, which is the argument the page is making: it is all one
  * life, and the word is the only fixed thing in it.
  *
- * Drag it, scroll it, or arrow it. It drifts on its own when nobody is
+ * Drag it, swipe it sideways, or arrow it. It drifts on its own when nobody is
  * touching it, because a still picture does not tell you it can be moved.
  *
  * WHAT IS CLICKABLE
@@ -364,12 +364,15 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
       if (dragged) host.dataset.dragged = "true";
       else delete host.dataset.dragged;
     };
+    /* Only a sideways scroll moves the wall: a two-finger swipe on a
+       trackpad, a tilted wheel, or Shift with a mouse wheel, which the
+       browser hands over as sideways. Scrolling down scrolls the page, as
+       it does everywhere else, instead of sending the wall sideways. */
     const wheel = (e: WheelEvent) => {
       if (openRef.current) return;
-      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (!dx) return;
+      if (!e.deltaX || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
       e.preventDefault();
-      travel(dx);
+      travel(e.deltaX);
     };
     host.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
