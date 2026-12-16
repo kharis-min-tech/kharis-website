@@ -17,7 +17,17 @@ const mappingFile = resolve(docs, ".vitepress/screenshot-urls.json");
 const types = { ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
 async function inventory() {
-  const names = (await readdir(directory)).filter((name) => types[extname(name).toLowerCase()]);
+  /* public/screenshots is ignored: the bucket holds the captures, and a local
+     copy is an intermediate on the way there. So on a fresh clone the
+     directory is absent until `npm run screenshots` has written it, and that
+     is worth saying rather than throwing an ENOENT stack. */
+  const names = (
+    await readdir(directory).catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      console.error("No docs/public/screenshots yet. Run `npm run screenshots` first.");
+      process.exit(1);
+    })
+  ).filter((name) => types[extname(name).toLowerCase()]);
   const images = [];
   for (const name of names.sort()) {
     const file = resolve(directory, name);

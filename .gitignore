@@ -73,6 +73,13 @@ apps/*/.verify-*/
 # are never committed.
 .media-staging/
 
+# Documentation captures. `npm run screenshots -w @kharis/content` writes them
+# here, `npm run screenshots:upload` puts them on R2 and records the
+# images.kharis.org URLs in .vitepress/screenshot-urls.json, which is what
+# Screenshot.vue reads. The bucket holds the masters, so a local capture is an
+# intermediate on the way there and never committed.
+apps/content/docs/public/screenshots/
+
 # VitePress build output. The docs site is built from apps/content, whose
 # cache is already ignored; a build run from the repo root instead writes
 # here, and that output has been committed by accident once.
