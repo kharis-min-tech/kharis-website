@@ -1,4 +1,5 @@
 import { studioData } from "./studio-data";
+import { assertNoLocalOnlyAddresses } from "./local-only-media";
 import {
   cleanFastingSettings,
   cleanSeasonalFeatures,
@@ -262,6 +263,7 @@ export async function saveSitePage(
 
   const key = siteContentsConfigKey(workspace);
   const page = cleanPage(def, contents.pages[pageId] ?? emptyPage(def));
+  assertNoLocalOnlyAddresses(page, pageId);
 
   for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
     const [row] = await studioData.list<{ value: unknown }>("app_config", {
@@ -385,6 +387,7 @@ export async function saveSpotlightCampaign(
   if (cleaned.endDate < cleaned.startDate) {
     throw new Error("End date must be on or after the start date.");
   }
+  assertNoLocalOnlyAddresses(cleaned, "spotlight");
 
   const key = siteContentsConfigKey(workspace);
 
@@ -426,6 +429,7 @@ export async function saveFastingSettings(
   settings: FastingSettings,
 ): Promise<FastingSettings> {
   const cleaned = cleanFastingSettings(settings);
+  assertNoLocalOnlyAddresses(cleaned, "fasting");
   const key = siteContentsConfigKey(workspace);
 
   for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
@@ -466,6 +470,7 @@ export async function saveSeasonalFeatures(
   features: SeasonalFeatures,
 ): Promise<SeasonalFeatures> {
   const cleaned = cleanSeasonalFeatures(features);
+  assertNoLocalOnlyAddresses(cleaned, "seasonal");
   const key = siteContentsConfigKey(workspace);
 
   for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
