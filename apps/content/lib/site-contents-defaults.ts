@@ -647,8 +647,9 @@ function meta(
 /**
  * The media a section falls back to, exactly as the website holds it.
  *
- * KP2's unmigrated files are site-relative (`/kp2/assets/life/...`), and they
- * stay that way here. These defaults are not only drawn: `seedFromDefaults`
+ * A file `publicAsset` has no manifest entry for is site-relative
+ * (`/kp2/assets/...`), and it stays that way here. These defaults are not
+ * only drawn: `seedFromDefaults`
  * copies them into the draft an editor then saves, so anything added here is
  * written into `app_config` verbatim. Resolving them against the website
  * origin would bake a workers.dev host (or `http://localhost:3001`, from a

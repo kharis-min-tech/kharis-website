@@ -62,7 +62,9 @@ export const COVER_ART: BookPhoto = p(
 );
 
 export const FIRST_PAGE_ART: BookPhoto = p(
-  publicAsset("/assets/life/kp2-book-welcome.jpg"),
+  publicAsset(
+    "https://images.kharis.org/site-images/kp2/6a39e0c10577c561/life/kp2-book-welcome.jpg",
+  ),
   "Pastor David and the KP2 family celebrating Bring A Soul Sunday",
   "40% center",
 );
@@ -164,7 +166,9 @@ const SAVED_EVENT_CHAPTERS: EventChapter[] = [
     accent: "cyan",
     splash: BASS_PHOTOS[0]!,
     video: {
-      src: publicAsset("/assets/life/bass/bass-video-new.mp4"),
+      src: publicAsset(
+        "https://images.kharis.org/site-images/kp2/d43e9ccf05b78d61/life/bass/bass-video-new.mp4",
+      ),
       poster: BASS_PHOTOS[0]!.src,
     },
     panels: [BASS_PHOTOS[1]!, BASS_PHOTOS[2]!],
@@ -191,7 +195,9 @@ const SAVED_EVENT_CHAPTERS: EventChapter[] = [
       "50% 30%",
     ),
     video: {
-      src: publicAsset("/assets/life/praise-night/praise-night.mp4"),
+      src: publicAsset(
+        "https://images.kharis.org/site-images/kp2/2866653f3d53da68/life/praise-night/praise-night.mp4",
+      ),
       poster: `${MAIN}/c92b67201f985207/events/praise-night-stage.jpg`,
     },
     panels: [
@@ -280,7 +286,9 @@ const SAVED_EVENT_CHAPTERS: EventChapter[] = [
     accent: "red",
     splash: SPORTS_PHOTOS[7]!,
     video: {
-      src: publicAsset("/assets/life/sports/sports-day.mp4"),
+      src: publicAsset(
+        "https://images.kharis.org/site-images/kp2/354b4e7ee901b097/life/sports/sports-day.mp4",
+      ),
       poster: SPORTS_PHOTOS[7]!.src,
     },
     panels: [SPORTS_PHOTOS[4]!, SPORTS_PHOTOS[6]!],
@@ -448,7 +456,9 @@ const NEW_EVENT_CHAPTERS: EventChapter[] = [
       "Guests at a singles event",
     ),
     video: {
-      src: publicAsset("/assets/life/singles-ball/singles-ball.mp4"),
+      src: publicAsset(
+        "https://images.kharis.org/site-images/kp2/bd396332b440672b/life/singles-ball/singles-ball.mp4",
+      ),
       poster: `${PICKS}/46081a409e0e1fd1/life-picks/singles-seminar/00-main-portrait.jpg`,
     },
     panels: [
@@ -505,7 +515,9 @@ const NEW_EVENT_CHAPTERS: EventChapter[] = [
     accent: "red",
     splash: SUMMER_PHOTOS[2]!,
     video: {
-      src: publicAsset("/assets/life/summer-fellowships/summer.mp4"),
+      src: publicAsset(
+        "https://images.kharis.org/site-images/kp2/d687816617f41547/life/summer-fellowships/summer.mp4",
+      ),
       poster: SUMMER_PHOTOS[2]!.src,
     },
     panels: [SUMMER_PHOTOS[0]!, SUMMER_PHOTOS[1]!],
