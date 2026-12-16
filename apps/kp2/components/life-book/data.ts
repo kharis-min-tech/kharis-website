@@ -519,7 +519,6 @@ const EVENT_ORDER = [
   "sports-day",
   "jesus-campaign",
   "singles-seminar",
-  "camp",
   "football",
   "campus",
   "summer-fellowships",
