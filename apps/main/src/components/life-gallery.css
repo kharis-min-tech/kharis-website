@@ -1100,6 +1100,18 @@ html[data-theme="dark"] .life-detail__thumb.is-current {
   }
 }
 
+/* A phone is narrower than the chat panel ever opens beside it, so the
+   switch goes back to the bottom, where a thumb is. It stands just above the
+   theme, Spotlight and chat buttons pinned along the foot of the screen. */
+@media (max-width: 699px) {
+  .life-gallery__switch--stage {
+    left: 50%;
+    top: auto;
+    bottom: calc(max(1.25rem, env(safe-area-inset-bottom, 0px)) + 3.75rem);
+    transform: translateX(-50%);
+  }
+}
+
 @media (max-width: 900px) {
   .life-detail__body {
     grid-template-columns: minmax(0, 1fr);

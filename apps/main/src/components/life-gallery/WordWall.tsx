@@ -327,11 +327,11 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
       const at = cut.getComputedTextLength();
       if (!now || !at) return;
       const byWidth = ((width * 0.94) / at) * now;
-      /* The top of the paper is not free: the header is over it, and below
-         980px the Gallery/List switch hangs under the header too. The caps
-         start below both. */
+      /* The top of the paper is not free: the header is over it, and from
+         700px to 980px the Gallery/List switch hangs under the header too.
+         The caps start below both. On a phone the switch is at the foot. */
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const clear = (width <= 980 ? 10 : 5) * rem;
+      const clear = (width >= 700 && width <= 980 ? 10 : width < 700 ? 6.25 : 5) * rem;
       /* On a screen taller than it is wide the word cannot fill 58% of it,
          so the paper comes down only to the foot of the word. */
       const sheet =
