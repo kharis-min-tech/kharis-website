@@ -21,6 +21,9 @@
  *
  * Drag it, swipe it sideways, or arrow it. It drifts on its own when nobody is
  * touching it, because a still picture does not tell you it can be moved.
+ * On a touch screen a sideways swipe carries it and it glides on a little
+ * after the finger lifts; an up or down swipe is left to the page, which
+ * has the list underneath.
  *
  * WHAT IS CLICKABLE
  * -----------------
@@ -33,9 +36,12 @@
  * that starts on the paper still turns the wall, because the paper does
  * not swallow the gesture either.
  *
- * WIDE SCREENS ONLY. LifeGallery gates this on LIFE_GALLERY_WIDE_QUERY,
- * so there is no touch path and no phone layout to design: a phone gets
- * the compact list, as it did for the dome this replaced.
+ * EVERY SCREEN. On a laptop the paper covers the top 58% of the wall, as
+ * the poster does. A word as wide as a phone is only a few centimetres
+ * tall, so on a screen taller than it is wide that much paper would be a
+ * blank page with the word at the foot of it: there the paper comes down
+ * only as far as the word needs, and the strips narrow so more than one
+ * photograph is in view at a time (see `fit`).
  */
 
 import {
@@ -52,6 +58,7 @@ import { setHeaderOverlay } from "@/lib/header-overlay";
 import { cdnImage } from "@/lib/image-cdn";
 import type { GalleryWork } from "@/lib/life-gallery";
 import { getSiteTheme, subscribeSiteTheme } from "@/lib/theme";
+import { useMediaQuery } from "@/lib/use-media-query";
 import "./word-wall.css";
 
 export type WordWallProps = {
@@ -87,6 +94,10 @@ type Opened = {
    than spanning a seam, which is what broke the letters up when the
    strips were half this wide. */
 const STRIP_W = 320;
+/* Narrower on a phone, so two and a half photographs are in view rather
+   than one and a sliver: a letter there is about as wide as a finger. */
+const STRIP_SHARE = 0.42;
+const STRIP_MIN = 150;
 /* The word. Six letters wide, so the whole page is spanned by it and a
    stem usually stands on one photograph rather than across a seam. */
 const WORD = "KHARIS";
@@ -95,7 +106,6 @@ const WORD = "KHARIS";
    printed sheet; not so much that a letter is cut into pieces by the
    lines running through it. */
 const SEAM = 8;
-const PITCH = STRIP_W + SEAM;
 /* How long it takes to walk into the photograph, and to come back out.
    Shorter than it was: under a camera the same time covers far more
    apparent ground, so the old duration started to feel like waiting. */
@@ -136,8 +146,12 @@ const ACCEL = "cubic-bezier(0.4, 0, 0.85, 0.4)";
    once and gathers speed after, rather than waiting for the room. */
 const DEPART = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const DRIFT_PX_PER_S = 10;
-/* Share of the height the paper covers. Also in concepts.css. */
+/* Share of the height the paper covers on a laptop. Written to the wall as
+   --sheet by `fit`, which brings it down on a tall screen. */
 const SHEET = 0.58;
+/* How far a touch swipe keeps gliding: the share of its speed kept per
+   frame once the finger has lifted. */
+const GLIDE = 0.94;
 /* How far into the flight the activity's sheet is asked for: late enough
    that the photograph has nearly landed, early enough that the sheet's own
    entrance overlaps the end of the flight rather than following it. */
@@ -145,6 +159,10 @@ const HANDOVER = 0.78;
 
 export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [stripW, setStripW] = useState(STRIP_W);
+  const pitch = stripW + SEAM;
+  /* A finger rather than a mouse, for the wording of the hint. */
+  const touch = useMediaQuery("(pointer: coarse)");
   const railRef = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
   const [peek, setPeek] = useState<Strip | null>(null);
@@ -243,7 +261,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     return out;
   }, [works]);
 
-  const span = strips.length * PITCH;
+  const span = strips.length * pitch;
 
   const place = useCallback(() => {
     const rail = railRef.current;
@@ -309,9 +327,20 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
       const at = cut.getComputedTextLength();
       if (!now || !at) return;
       const byWidth = ((width * 0.94) / at) * now;
+      /* The top of the paper is not free: the header is over it, and below
+         980px the Gallery/List switch hangs under the header too. The caps
+         start below both. */
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const clear = (width <= 980 ? 10 : 5) * rem;
+      /* On a screen taller than it is wide the word cannot fill 58% of it,
+         so the paper comes down only to the foot of the word. */
+      const sheet =
+        width < height ? Math.min(height * SHEET, clear + 0.72 * byWidth * 1.04) : height * SHEET;
       /* 0.72em is the cap height; leave a tenth of the sheet above it. */
-      const byHeight = (height * SHEET * 0.9) / 0.72;
-      cut.style.fontSize = `${Math.min(byWidth, byHeight)}px`;
+      const byHeight = Math.min((sheet * 0.9) / 0.72, (sheet - clear) / 0.72);
+      cut.style.fontSize = `${Math.max(0, Math.min(byWidth, byHeight))}px`;
+      host.style.setProperty("--sheet", `${sheet}px`);
+      setStripW(width < 700 ? Math.max(STRIP_MIN, Math.round(width * STRIP_SHARE)) : STRIP_W);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -346,23 +375,50 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     if (!host) return;
     let from: number | null = null;
     let dragged = false;
+    let finger = false;
+    /* Pixels per millisecond, smoothed over the last few moves. */
+    let speed = 0;
+    let at = 0;
+    let glide = 0;
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || openRef.current) return;
+      cancelAnimationFrame(glide);
       from = e.clientX;
+      finger = e.pointerType !== "mouse";
       dragged = false;
+      speed = 0;
+      at = e.timeStamp;
     };
     const move = (e: PointerEvent) => {
       if (from === null) return;
       const dx = from - e.clientX;
       if (Math.abs(dx) > 2) dragged = true;
+      const dt = e.timeStamp - at;
+      if (dt > 0) speed = speed * 0.6 + (dx / dt) * 0.4;
+      at = e.timeStamp;
       travel(dx);
       from = e.clientX;
     };
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      const swiped = from !== null && finger && dragged;
       from = null;
       /* A drag that moved is not a click on a photograph. */
       if (dragged) host.dataset.dragged = "true";
       else delete host.dataset.dragged;
+      /* A swipe carries on a little after the finger lifts, as everything
+         else under a finger does. Not with a mouse, where the wall stops
+         where it is let go, and not under a motion preference. A pause
+         before lifting is a stop, not a throw. */
+      if (!swiped || reducedMotion || e.type === "pointercancel") return;
+      if (e.timeStamp - at > 80) return;
+      let v = speed * 16;
+      const coast = () => {
+        v *= GLIDE;
+        if (Math.abs(v) < 0.3 || openRef.current) return;
+        travel(v);
+        glide = requestAnimationFrame(coast);
+      };
+      glide = requestAnimationFrame(coast);
     };
     /* Only a sideways scroll moves the wall: a two-finger swipe on a
        trackpad, a tilted wheel, or Shift with a mouse wheel, which the
@@ -377,14 +433,18 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     host.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    /* The page took the gesture over as a scroll up or down. */
+    window.addEventListener("pointercancel", up);
     host.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      cancelAnimationFrame(glide);
       host.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       host.removeEventListener("wheel", wheel);
     };
-  }, [travel]);
+  }, [reducedMotion, travel]);
 
   /* The wall must not travel under a photograph that is forward, and the
      flight has to read the strip's live position, so the open state is
@@ -695,7 +755,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
 
   const onKey = (e: React.KeyboardEvent) => {
     if (opened) return;
-    const step = e.shiftKey ? PITCH * 4 : PITCH;
+    const step = e.shiftKey ? pitch * 4 : pitch;
     if (e.key === "ArrowRight") travel(step);
     else if (e.key === "ArrowLeft") travel(-step);
     else return;
@@ -728,7 +788,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
                 <div
                   key={`${copy}-${i}`}
                   className="word-wall__strip"
-                  style={{ width: STRIP_W, marginRight: SEAM }}
+                  style={{ width: stripW, marginRight: SEAM }}
                   /* The part of the photograph showing through a letter
                      answers like its foot. The foot is a real button for
                      the keyboard; this is the same press for a pointer. */
@@ -869,7 +929,9 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
                 line where an instruction used to be reads as something
                 missing rather than something finished. */}
             <p className="word-wall__hint" data-hidden={taught ? "true" : undefined}>
-              {moved ? "Click a photograph to step inside" : "Drag to travel along the wall"}
+              {moved
+                ? `${touch ? "Tap" : "Click"} a photograph to step inside`
+                : `${touch ? "Swipe" : "Drag"} to travel along the wall`}
             </p>
           </div>
         </div>
