@@ -395,10 +395,13 @@ body:has(.life-gallery[data-view="gallery"]) .site-header--solid {
 
 .life-gallery__walk {
   margin-top: clamp(1rem, 3vw, 1.65rem);
+  /* Room for the theme, Spotlight and chat buttons fixed along the foot of
+     the screen, so the hint below the arrows is never under them. */
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .life-gallery__walk-stage {
-  --walk-height: clamp(13rem, min(52svh, calc(100svh - 19rem)), 32rem);
+  --walk-height: clamp(13rem, min(52svh, calc(100svh - 29.5rem)), 32rem);
   --walk-width: min(clamp(10.5rem, 62vw, 28rem), calc(var(--walk-height) * 0.76));
   position: relative;
   height: var(--walk-height);
