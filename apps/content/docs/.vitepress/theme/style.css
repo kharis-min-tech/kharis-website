@@ -21,7 +21,12 @@
   --vp-c-bg-mute: #ededeb;
   --vp-c-text-1: #111113;
   --vp-c-text-2: #5f5f67;
-  --vp-c-text-3: #8c8c95;
+  /* The sidebar group headings, the table column headers and the footer all
+     read this, and all three are information rather than decoration. At
+     #8c8c95 they were 3.05:1 on --vp-c-bg-soft and 2.84:1 on --vp-c-bg-mute,
+     under the 4.5:1 that 0.72rem uppercase needs. This clears it on every
+     surface it lands on: 5.28:1 on white, 4.83:1 on soft, 4.50:1 on mute. */
+  --vp-c-text-3: #6b6b74;
   --vp-c-border: rgba(17, 17, 19, 0.09);
   --vp-c-divider: rgba(17, 17, 19, 0.07);
   --vp-c-tip-1: #630ed4;
@@ -52,7 +57,9 @@
   --vp-c-bg-mute: #232326;
   --vp-c-text-1: #f4f4f5;
   --vp-c-text-2: #a3a3ab;
-  --vp-c-text-3: #71717a;
+  /* The same three roles after dark. #71717a was 3.24:1 on --vp-c-bg-mute;
+     this is 4.70:1 there and 5.42:1 on soft. The two themes swap values. */
+  --vp-c-text-3: #8c8c95;
   --vp-c-border: rgba(255, 255, 255, 0.09);
   --vp-c-divider: rgba(255, 255, 255, 0.07);
   --vp-c-tip-1: #a97ae7;
@@ -314,6 +321,12 @@
 .VPHome {
   position: relative;
   isolation: isolate;
+  /* The glow below is 130vw wide and centred with translateX(-50%), so it
+     hangs off both edges and set the document's scroll width: the home page
+     could be dragged sideways by 115px at 767px, 96px at 640px. `clip`
+     rather than `hidden` because hidden would make this a scroll container
+     and break the sticky nav above it. */
+  overflow-x: clip;
   padding-bottom: 5rem !important;
 }
 /* The sign-in screen's single purple glow, behind the dove. */
@@ -583,6 +596,14 @@
   box-shadow:
     rgba(99, 14, 212, 0.12) 0 8px 30px,
     rgba(0, 0, 0, 0.08) 0 2px 6px;
+}
+/* After dark a purple-tinted halo on a near-black page reads as a glow rather
+   than as lift, so the neutral shadow leads and the purple drops to a hint.
+   The same ordering .VPFlyout .menu already uses. */
+.dark .screenshot-window {
+  box-shadow:
+    rgba(0, 0, 0, 0.5) 0 10px 32px,
+    rgba(99, 14, 212, 0.08) 0 2px 8px;
 }
 .screenshot-window::before {
   content: "";

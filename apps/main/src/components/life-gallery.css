@@ -118,83 +118,11 @@ html[data-theme="dark"] .life-gallery {
   overflow: hidden;
 }
 
-.life-gallery__stage,
 .life-gallery__loading {
   position: absolute;
   inset: 0;
   z-index: 0;
   background: var(--gal-fog);
-}
-
-/* The rail's own box.
- *
- * This used to be `.life-gallery__stage > *`, which was a bug: the dock is
- * a direct child of the stage too, so it was handed height: 100% as well.
- * The dock is a grid, a stretched grid row makes its one child fill it, and
- * the hint inside has a background and a backdrop blur - so a one-line
- * caption became a frosted white column a whole viewport tall down the
- * right-hand side, washing out every photograph that passed behind it. In
- * dark mode the chrome colour is near the background and it was invisible;
- * in light mode it was the first thing you saw.
- *
- * Named rather than inferred, so the next thing added to the stage does not
- * silently inherit a full-height box. */
-.life-gallery__rail {
-  position: absolute;
-  inset: 0;
-}
-
-/* THE TWO PROPERTIES THE RAIL MUST NOT ANIMATE
- *
- * The component writes four things on every card on every frame:
- * transform, opacity, filter and box-shadow. The first two are free -
- * the compositor does them without repainting anything. The other two
- * are not, and together they were costing three frames in four.
- *
- * Measured on this page at 2285x1224, eighteen cards:
- *
- *   as shipped ............. 20fps, 236 of 239 frames over 33ms
- *   static box-shadow ...... 60fps median, but a 50ms 90th percentile
- *   static filter as well .. 60fps, 17ms 90th percentile
- *
- * box-shadow is the worse of the two: two shadows, one a large inset
- * highlight, with blur radius and alpha both tracking depth, repainted
- * per card per frame. filter is a blur and a brightness ramp, and a
- * filter that changes forces a repaint however small it is - 0.34px of
- * blur costs the same frame as 3px.
- *
- * Neither is load-bearing. Depth is carried by scale, by the opacity
- * ramp from farOpacity, and by the tunnel fade at the far end, all of
- * which are free. What is lost is a blur too slight to see at this size
- * and a brightness ramp that farOpacity was already saying; it is given
- * back by taking farOpacity down a little. The cards are on their own
- * compositor layers, so a shadow that does not change costs nothing
- * after the first paint.
- *
- * The selector picks exactly the cards - a div holding a picture. The
- * scene and camera wrappers around them must not take a shadow, and
- * they hold no picture of their own. An author !important is the only
- * thing that outranks the inline style the component writes. */
-.life-gallery__stage div:has(> img) {
-  box-shadow: 0 1.1rem 2.4rem rgba(0, 0, 0, 0.17) !important;
-  filter: none !important;
-}
-
-html[data-theme="dark"] .life-gallery__stage div:has(> img) {
-  box-shadow: 0 1.1rem 2.4rem rgba(0, 0, 0, 0.5) !important;
-}
-
-/* The rail has no idea it can be clicked - no cursor, no hover, no
-   affordance of any kind. Opening a photograph is most of what this page
-   does, so the cards are at least given the manners of something you can
-   press. See PerspectiveStage for how the click is caught. */
-.life-gallery__stage img {
-  cursor: pointer;
-  transition: filter 0.2s ease;
-}
-
-.life-gallery__stage img:hover {
-  filter: brightness(1.06);
 }
 
 /* —— The invitation ——————————————————————————————————————————
@@ -456,54 +384,6 @@ body:has(.life-gallery[data-view="gallery"]) .site-header--solid {
   max-width: 40ch;
   font-size: 0.85rem;
   color: var(--gal-ink-soft);
-}
-
-/* —— Controls over the gallery ——————————————————————————————— */
-
-/* One stack, so anything added beside the hint pushes it rather than being
-   painted over by it. */
-.life-gallery__dock {
-  position: absolute;
-  /* Top right, not bottom right. The headline has the bottom left, the site
-     keeps a chat launcher pinned to the bottom right on every page, and the
-     rail leaves the top corners clear - so this is the one corner that is
-     both free and legible, and it sets up a diagonal with the headline. */
-  left: auto;
-  right: var(--gutter);
-  top: calc(4.5rem + 1.1rem);
-  bottom: auto;
-  z-index: 3;
-  display: grid;
-  justify-items: end;
-  gap: 0.8rem;
-  /* The headline owns the other corner; this must not grow across into it. */
-  max-width: min(34rem, 52vw);
-  /* Nothing to drive until the visitor is inside. */
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.5s ease,
-    visibility 0.5s ease;
-}
-
-.life-gallery[data-entered="true"] .life-gallery__dock {
-  opacity: 1;
-  visibility: visible;
-}
-
-.life-gallery__hint {
-  margin: 0;
-  max-width: 100%;
-  padding: 0.4rem 0.95rem;
-  text-align: right;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--gal-ink-soft);
-  background: var(--gal-chrome);
-  border: 1px solid var(--gal-chrome-line);
-  backdrop-filter: blur(10px);
-  pointer-events: none;
 }
 
 /* Touch walkthrough. The neighbouring photographs sit behind the selected frame. */
@@ -1368,27 +1248,6 @@ html[data-theme="dark"] .life-detail__thumb.is-current {
     font-size: clamp(2.1rem, 11vw, 3.2rem);
     line-height: 0.98;
   }
-
-  /* The switch is already top left by here. The dock cannot stay beside it
-     on a screen this narrow, so it goes full width and drops below it.
-
-     The base rule anchors `top` and sets `bottom: auto`, so anything here
-     that sets only `bottom` would leave both ends anchored and stretch the
-     dock down the whole gallery. */
-  .life-gallery__dock {
-    left: var(--gutter);
-    right: var(--gutter);
-    top: calc(4.5rem + 4.45rem);
-    bottom: auto;
-    max-width: none;
-    justify-items: stretch;
-    gap: 0.6rem;
-  }
-
-  .life-gallery__hint {
-    font-size: 0.68rem;
-    text-align: left;
-  }
 }
 
 /* —— Less motion ——————————————————————————————————————————————
@@ -1406,7 +1265,6 @@ html[data-theme="dark"] .life-detail__thumb.is-current {
     animation: none;
   }
 
-  .life-gallery__stage img,
   .life-gallery__masthead,
   .life-gallery__pane,
   .life-gallery__pane-shot,

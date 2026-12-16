@@ -5932,19 +5932,6 @@ html[data-theme="dark"] .testimony-card__read {
 
 /* .btn-ghost is declared with the rest of the buttons further down. */
 
-.glass-panel {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--line);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, var(--purple), var(--orange));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 html.branch-light .bg-\[\#0d0710\] {
   background-color: var(--surface-1);
 }

@@ -164,7 +164,13 @@ export function MessagesExperience({ messages, latest = [], listenPosterUrls }: 
   const rootRef = useRef<HTMLDivElement>(null);
   const heroMessage = useMemo(() => newestMessage([...latest, ...messages]), [latest, messages]);
 
-  const topRow = useMemo(() => latest.slice(0, 4), [latest]);
+  /* The hero already carries the newest message full-bleed, and `latest` is
+     ordered newest first, so without this the row underneath opened with the
+     same message again, one tile wide. */
+  const topRow = useMemo(
+    () => latest.filter((m) => m.id !== heroMessage?.id).slice(0, 4),
+    [heroMessage, latest],
+  );
 
   const listenMessages = useMemo(() => {
     const posters = pickListenDevicePosters(messages);
@@ -177,9 +183,12 @@ export function MessagesExperience({ messages, latest = [], listenPosterUrls }: 
 
   const shelves = useMemo(() => {
     const taken = new Set(topRow.map((m) => m.id));
+    /* The hero is no longer in topRow, so it has to be excluded here too or
+       it drops down into the shelves instead. */
+    if (heroMessage) taken.add(heroMessage.id);
     const rest = messages.filter((m) => !taken.has(m.id));
     return buildMessageShelves(rest);
-  }, [messages, topRow]);
+  }, [heroMessage, messages, topRow]);
 
   const [topic, setTopic] = useState("all");
   const [query, setQuery] = useState("");
@@ -297,16 +306,20 @@ export function MessagesExperience({ messages, latest = [], listenPosterUrls }: 
 
       {heroMessage && <MessagesHero message={heroMessage} />}
 
-      <section className="msg-row-band">
-        <div className="msg-row-band__head">
-          <h2>Latest messages</h2>
-        </div>
-        <div className="msg-row msg-row--series">
-          {topRow.map((msg) => (
-            <MessageHoverTile key={msg.id} message={msg} className="msg-tile--series" />
-          ))}
-        </div>
-      </section>
+      {/* "Latest messages" sat directly under the latest message, which the
+          hero above is already showing. This row is what comes after it. */}
+      {topRow.length > 0 && (
+        <section className="msg-row-band">
+          <div className="msg-row-band__head">
+            <h2>More recent messages</h2>
+          </div>
+          <div className="msg-row msg-row--series">
+            {topRow.map((msg) => (
+              <MessageHoverTile key={msg.id} message={msg} className="msg-tile--series" />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="msg-filter" aria-label="Filter messages">
         <div className="msg-filter__inner">

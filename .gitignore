@@ -83,3 +83,4 @@ apps/*/.verify-*/
 # demand against a production build. The score card is quoted in the PR, not
 # committed as a few megabytes of PNGs.
 **/.jury
+**/.impeccable
