@@ -46,6 +46,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHURCH_VALUES } from "@/lib/church-values";
 import { cdnImage } from "@/lib/image-cdn";
 import type { LifeActivity, LifeActivitySlug } from "@/lib/life-activities";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { allWorks, LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gallery";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
@@ -149,38 +150,28 @@ export type LifeGalleryProps = {
 };
 
 /**
- * The switch between the two. Rendered once over the gallery and once at the
- * head of the list, rather than moved between them, because a control that
- * jumps when you use it is a control you have to find again.
+ * The way from one to the other: one button, naming where it goes. It used
+ * to be a two-part Gallery/List switch in both places, and half of each was
+ * the place you were already standing in.
  */
-function ViewSwitch({
-  view,
-  onGallery,
-  onList,
+function GoTo({
+  label,
+  onClick,
+  direction,
   className,
 }: {
-  view: "gallery" | "list";
-  onGallery: () => void;
-  onList: () => void;
+  label: string;
+  onClick: () => void;
+  /** Which way the page moves, when the list is under the wall. */
+  direction?: "down" | "up";
   className: string;
 }) {
+  const Arrow = direction === "down" ? ArrowDown : direction === "up" ? ArrowUp : null;
   return (
-    <div className={className} role="group" aria-label="How to browse">
-      <button
-        type="button"
-        className="life-gallery__tab"
-        aria-pressed={view === "gallery"}
-        onClick={onGallery}
-      >
-        Gallery
-      </button>
-      <button
-        type="button"
-        className="life-gallery__tab"
-        aria-pressed={view === "list"}
-        onClick={onList}
-      >
-        List
+    <div className={className}>
+      <button type="button" className="life-gallery__tab life-gallery__go" onClick={onClick}>
+        {label}
+        {Arrow ? <Arrow aria-hidden className="life-gallery__go-arrow" /> : null}
       </button>
     </div>
   );
@@ -282,10 +273,10 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               reducedMotion={reduced}
             />
 
-            <ViewSwitch
-              view="gallery"
-              onGallery={showGallery}
-              onList={showList}
+            <GoTo
+              label="See the list"
+              onClick={showList}
+              direction={listBelow ? "down" : undefined}
               className="life-gallery__switch life-gallery__switch--stage"
             />
           </div>
@@ -318,10 +309,10 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
                   sentence a crawler reads twice. */}
               <p className="life-gallery__list-lede">Everything, in the order it happens.</p>
             </div>
-            <ViewSwitch
-              view="list"
-              onGallery={showGallery}
-              onList={showList}
+            <GoTo
+              label="Back to the gallery"
+              onClick={showGallery}
+              direction={listBelow ? "up" : undefined}
               className="life-gallery__switch life-gallery__switch--list"
             />
           </div>
