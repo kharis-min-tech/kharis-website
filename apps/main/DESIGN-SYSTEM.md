@@ -304,7 +304,7 @@ No Font Awesome / Lucide / Heroicons package.
 
 | Item                 | Path                               | Notes                                                                 |
 | -------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| Logo PNG             | `public/images/kharis-logo.png`    | Source **344×324**; displayed **36×36** (`h-9 w-9`) → **40×40** on md |
+| Logo PNG             | On R2, in `site-image-urls.json`   | Source **344×324**; displayed **36×36** (`h-9 w-9`) → **40×40** on md |
 | Wordmark             | Text “kharis” next to logo         | Plus Jakarta Sans, extrabold                                          |
 | On light backgrounds | `brightness-0` filter (black dove) | `BrandLogo` `tone="onLight"`                                          |
 | On dark / hero       | Natural white dove                 | `tone="onDark"`                                                       |
