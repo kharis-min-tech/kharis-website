@@ -94,6 +94,7 @@ export async function studioRequest(
   try {
     response = await fetch(`${base}${path}`, {
       method: init.method ?? "GET",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
         ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),

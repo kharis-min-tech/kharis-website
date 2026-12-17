@@ -5,28 +5,9 @@ import {
   SPOTLIGHT_PRESETS,
   classifyRedirectUrl,
   isSpotlightActive,
-  spotlightDismissKey,
   type SpotlightCampaign,
 } from "@/lib/spotlight";
 import { useSmoothRouter } from "@/lib/use-smooth-router";
-
-function readDismissed(campaignId: string): boolean {
-  if (!campaignId) return false;
-  try {
-    return window.sessionStorage.getItem(spotlightDismissKey(campaignId)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeDismissed(campaignId: string) {
-  if (!campaignId) return;
-  try {
-    window.sessionStorage.setItem(spotlightDismissKey(campaignId), "1");
-  } catch {
-    // Ignore storage errors (private browsing / disabled storage).
-  }
-}
 
 function readPreviewPreset(): SpotlightCampaign | null {
   if (process.env.NODE_ENV === "production") return null;
@@ -54,7 +35,7 @@ export interface UseSpotlightResult {
   showPill: boolean;
   dismiss: () => void;
   reopen: () => void;
-  consumeAndNavigate: () => void;
+  consumeAndNavigate: (overrideUrl?: string) => void;
 }
 
 export function useSpotlight(campaign: SpotlightCampaign | null): UseSpotlightResult {
@@ -108,41 +89,35 @@ export function useSpotlight(campaign: SpotlightCampaign | null): UseSpotlightRe
       return;
     }
 
-    if (previewCampaign) {
-      setDismissed(false);
-      setIsOpen(true);
-      return;
-    }
-
-    const alreadyDismissed = readDismissed(campaignId);
-    setDismissed(alreadyDismissed);
-    setIsOpen(!alreadyDismissed);
-  }, [isActive, campaignId, previewCampaign]);
+    setDismissed(false);
+    setIsOpen(true);
+  }, [isActive, campaignId]);
 
   const dismiss = useCallback(() => {
-    if (campaignId && !previewCampaign) writeDismissed(campaignId);
     setDismissed(true);
     setIsOpen(false);
-  }, [campaignId, previewCampaign]);
+  }, []);
 
   const reopen = useCallback(() => {
     if (!isActive) return;
     setIsOpen(true);
   }, [isActive]);
 
-  const consumeAndNavigate = useCallback(() => {
-    if (!effectiveCampaign) return;
-    if (campaignId && !previewCampaign) writeDismissed(campaignId);
-    setDismissed(true);
-    setIsOpen(false);
+  const consumeAndNavigate = useCallback(
+    (overrideUrl?: string) => {
+      if (!effectiveCampaign) return;
+      setDismissed(true);
+      setIsOpen(false);
 
-    const target = classifyRedirectUrl(effectiveCampaign.redirectUrl);
-    if (target.kind === "internal") {
-      push(target.href);
-    } else if (target.kind === "external") {
-      window.open(target.href, "_blank", "noopener,noreferrer");
-    }
-  }, [effectiveCampaign, campaignId, previewCampaign, push]);
+      const target = classifyRedirectUrl(overrideUrl ?? effectiveCampaign.redirectUrl);
+      if (target.kind === "internal") {
+        push(target.href);
+      } else if (target.kind === "external") {
+        window.open(target.href, "_blank", "noopener,noreferrer");
+      }
+    },
+    [effectiveCampaign, push],
+  );
 
   return {
     activeCampaign: effectiveCampaign,

@@ -9,6 +9,7 @@ import {
   isSpotlightDateActive,
   parseDateKey,
   parseSpotlightCampaign,
+  resolveSpotlightMedia,
   spotlightDismissKey,
 } from "./spotlight";
 
@@ -77,10 +78,14 @@ describe("parseSpotlightCampaign and cleanSpotlightCampaign", () => {
       startDate: "2026-12-01",
       endDate: "2026-12-26",
       eyebrow: " Christmas Edition ",
+      bodyHeading: " From the Kharis Family ",
       body: " Warm welcome ",
       details: [{ label: "Date", value: "20 Dec" }],
       highlights: [{ time: "6:00 PM", title: "Carols", detail: "Live choir" }],
+      closingHeading: " Join Us This Season ",
       closingNote: " See you there ",
+      closingCtaText: " Find a Branch ",
+      closingRedirectUrl: " /locations ",
     });
 
     expect(parsed).toEqual({
@@ -98,11 +103,76 @@ describe("parseSpotlightCampaign and cleanSpotlightCampaign", () => {
       startDate: "2026-12-01",
       endDate: "2026-12-26",
       eyebrow: "Christmas Edition",
+      bodyHeading: "From the Kharis Family",
       body: "Warm welcome",
       details: [{ label: "Date", value: "20 Dec" }],
       highlights: [{ time: "6:00 PM", title: "Carols", detail: "Live choir" }],
+      closingHeading: "Join Us This Season",
       closingNote: "See you there",
+      closingCtaText: "Find a Branch",
+      closingRedirectUrl: "/locations",
     });
+  });
+
+  it("keeps cleared body, details, and highlights explicitly empty", () => {
+    const cleaned = cleanSpotlightCampaign({
+      ...SPOTLIGHT_PRESETS.christmas,
+      body: "   ",
+      details: [],
+      highlights: [],
+      closingNote: "",
+    });
+    expect(cleaned.body).toBe("");
+    expect(cleaned.details).toEqual([]);
+    expect(cleaned.highlights).toEqual([]);
+    expect(cleaned.closingNote).toBe("");
+  });
+
+  it("supports up to 4 mixed media items and syncs primary mediaType/mediaUrl", () => {
+    const cleaned = cleanSpotlightCampaign({
+      ...SPOTLIGHT_PRESETS.nye,
+      media: [
+        { kind: "video", url: " https://images.kharis.org/nye.mp4 ", label: " New Year Video " },
+        { kind: "poster", url: "https://images.kharis.org/year.jpg", label: "2027 Declaration" },
+        { kind: "poster", url: "https://images.kharis.org/jan.jpg", label: "January" },
+        { kind: "poster", url: "https://images.kharis.org/extra.jpg" },
+        { kind: "poster", url: "https://images.kharis.org/overflow.jpg" },
+      ],
+    });
+    expect(cleaned.media).toHaveLength(4);
+    expect(cleaned.mediaType).toBe("video");
+    expect(cleaned.mediaUrl).toBe("https://images.kharis.org/nye.mp4");
+    expect(cleaned.media?.[0]).toEqual({
+      kind: "video",
+      url: "https://images.kharis.org/nye.mp4",
+      label: "New Year Video",
+    });
+    expect(resolveSpotlightMedia(cleaned)).toHaveLength(4);
+    expect(
+      resolveSpotlightMedia({
+        mediaType: "poster",
+        mediaUrl: "https://images.kharis.org/legacy.jpg",
+      }),
+    ).toEqual([{ kind: "poster", url: "https://images.kharis.org/legacy.jpg" }]);
+
+    const parsed = parseSpotlightCampaign({
+      id: "multi",
+      title: "Multi",
+      media: [
+        { kind: "poster", url: "https://images.kharis.org/1.jpg", label: " One " },
+        { kind: "video", url: "https://images.kharis.org/2.mp4" },
+        { kind: "poster", url: "   " },
+        { kind: "poster", url: "https://images.kharis.org/3.jpg" },
+        { kind: "poster", url: "https://images.kharis.org/4.jpg" },
+        { kind: "poster", url: "https://images.kharis.org/5.jpg" },
+      ],
+    });
+    expect(parsed?.media).toEqual([
+      { kind: "poster", url: "https://images.kharis.org/1.jpg", label: "One" },
+      { kind: "video", url: "https://images.kharis.org/2.mp4" },
+      { kind: "poster", url: "https://images.kharis.org/3.jpg" },
+      { kind: "poster", url: "https://images.kharis.org/4.jpg" },
+    ]);
   });
 
   it("returns null when missing or empty", () => {

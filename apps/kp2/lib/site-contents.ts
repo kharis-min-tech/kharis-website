@@ -105,8 +105,9 @@ export function emptySiteContents(): SiteContents {
 
 export async function fetchSiteContents(
   workspace: "kharis" | "kp2" = "kp2",
+  revalidate: number | false = 60,
 ): Promise<SiteContents> {
-  const data = await siteGet<unknown>(`/contents?workspace=${workspace}`);
+  const data = await siteGet<unknown>(`/contents?workspace=${workspace}`, revalidate);
   if (!data) return emptySiteContents();
   return parseSiteContents(data);
 }

@@ -24,25 +24,25 @@ export const KP2_SPOTLIGHT_THEMES: Record<SpotlightTheme, Kp2SpotlightThemeStyle
     editionLabel: "KP2 SPOTLIGHT // CHRISTMAS EDITION",
     sheetClass:
       "border-[4px] border-[#151218] bg-[#faf8ff] text-[#151218] shadow-[10px_10px_0_#151218]",
-    mastheadClass: "border-b-[3px] border-[#151218] bg-[#0d281e] text-white",
+    mastheadClass: "border-b-[3px] border-[#151218] bg-[#073042] text-white",
     heroClass:
-      "bg-[radial-gradient(circle_at_15%_20%,rgba(255,222,89,0.28),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(217,56,72,0.38),transparent_50%),linear-gradient(145deg,#0d2a20_0%,#091c16_58%,#1c0e14_100%)] text-white",
-    badgeClass: "border-2 border-[#151218] bg-[#ffde59] text-[#151218] shadow-[3px_3px_0_#151218]",
+      "bg-[radial-gradient(ellipse_62%_65%_at_14%_20%,rgba(18,186,255,0.44),transparent_56%),radial-gradient(ellipse_55%_60%_at_52%_86%,rgba(192,132,252,0.36),transparent_56%),radial-gradient(ellipse_52%_58%_at_88%_18%,rgba(168,228,44,0.28),transparent_54%),radial-gradient(ellipse_60%_55%_at_86%_84%,rgba(18,168,42,0.42),transparent_56%),linear-gradient(138deg,#062a3b_0%,#0d2438_42%,#1a183b_70%,#083321_100%)] text-white",
+    badgeClass: "border-2 border-[#151218] bg-[#A8E42C] text-[#151218] shadow-[3px_3px_0_#151218]",
     detailCardClass:
-      "border-[3px] border-[#151218] bg-white text-[#151218] shadow-[4px_4px_0_#151218]",
+      "border-[3px] border-[#151218] bg-white text-[#151218] shadow-[4px_4px_0_#12BAFF]",
     highlightCardClass:
-      "border-[3px] border-[#151218] bg-white text-[#151218] shadow-[5px_5px_0_#0d281e]",
-    highlightTimeClass: "bg-[#d93848] text-white border-2 border-[#151218]",
+      "border-[3px] border-[#151218] bg-white text-[#151218] shadow-[5px_5px_0_#12A82A]",
+    highlightTimeClass: "bg-[#C084FC] text-[#151218] border-2 border-[#151218]",
     closingCardClass:
-      "border-[3px] border-[#151218] bg-[#0d281e] text-white shadow-[6px_6px_0_#ffde59]",
+      "border-[3px] border-[#151218] bg-gradient-to-r from-[#073042] via-[#122645] to-[#0a3b20] text-white shadow-[6px_6px_0_#A8E42C]",
     ctaClass:
-      "border-[3px] border-[#151218] bg-[#ffde59] text-[#151218] shadow-[4px_4px_0_#151218] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#151218]",
-    secondaryBtnClass: "border-[3px] border-[#151218] bg-white text-[#151218] hover:bg-[#eeedf5]",
+      "border-[3px] border-[#151218] bg-[#D8B4FE] text-[#151218] shadow-[4px_4px_0_#151218] hover:bg-[#e5cbff] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#151218]",
+    secondaryBtnClass: "border-[3px] border-[#151218] bg-white text-[#151218] hover:bg-[#f3e8ff]",
     pillClass:
-      "border-2 border-[#151218] bg-[#0d281e] text-white shadow-[4px_4px_0_#151218] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
-    pillDotClass: "bg-[#ffde59]",
-    accentHex: "#ffde59",
-    secondaryHex: "#d93848",
+      "border-2 border-[#151218] bg-[#073042] text-white shadow-[4px_4px_0_#12BAFF] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+    pillDotClass: "bg-[#A8E42C]",
+    accentHex: "#12BAFF",
+    secondaryHex: "#D8B4FE",
     stampText: "DEC 2026",
   },
   nye: {

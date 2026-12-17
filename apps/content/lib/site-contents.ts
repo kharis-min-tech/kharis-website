@@ -9,8 +9,11 @@ import {
   type SeasonalFeatures,
 } from "../../../shared/fasting";
 import {
+  KP2_SPOTLIGHT_PRESETS,
+  SPOTLIGHT_PRESETS,
   cleanSpotlightCampaign,
   parseSpotlightCampaign,
+  resolveSpotlightMedia,
   type SpotlightCampaign,
 } from "../../../shared/spotlight";
 import {
@@ -413,6 +416,112 @@ export async function saveSpotlightCampaign(
   throw new Error("Spotlight settings are being saved by someone else. Try again in a moment.");
 }
 
+export type SpotlightSyncMode = "media" | "full";
+
+function siteClosingRedirectUrl(
+  workspace: SiteContentsWorkspace,
+  rawUrl: string | undefined,
+): string | undefined {
+  const trimmed = rawUrl?.trim() ?? "";
+  if (!trimmed || trimmed === "/locations" || trimmed === "/branches") {
+    return workspace === "kp2" ? "/branches" : "/locations";
+  }
+  return trimmed;
+}
+
+/**
+ * Sync Spotlight from General -> Spotlight to both `site_contents_kharis` and
+ * `site_contents_kp2`.
+ * - `"media"` updates only `media`, `mediaType`, and `mediaUrl` on each site while
+ *   keeping each site's existing copy, dates, links, and seasonal settings intact.
+ * - `"full"` updates the entire Spotlight campaign and seasonal toggles on both
+ *   sites while mapping `/locations` vs `/branches` for the default closing button.
+ */
+export async function syncSpotlightToWebsites(
+  campaign: SpotlightCampaign,
+  features: SeasonalFeatures,
+  mode: SpotlightSyncMode,
+): Promise<{ kharis: SpotlightCampaign; kp2: SpotlightCampaign }> {
+  const cleaned = cleanSpotlightCampaign(campaign);
+  if (mode === "full") {
+    if (!cleaned.title) throw new Error("A spotlight campaign needs a title.");
+    if (!cleaned.startDate || !cleaned.endDate) {
+      throw new Error("Choose both a start date and an end date.");
+    }
+    if (cleaned.endDate < cleaned.startDate) {
+      throw new Error("End date must be on or after the start date.");
+    }
+  }
+
+  const mediaItems = resolveSpotlightMedia(cleaned);
+  const primaryMedia = mediaItems[0];
+  const cleanedSeasonal = cleanSeasonalFeatures(features);
+  assertNoLocalOnlyAddresses(mode === "full" ? cleaned : { media: mediaItems }, "spotlight");
+  if (mode === "full") assertNoLocalOnlyAddresses(cleanedSeasonal, "seasonal");
+  const targets: readonly SiteContentsWorkspace[] = ["kharis", "kp2"];
+  const results = {} as Record<SiteContentsWorkspace, SpotlightCampaign>;
+
+  for (const workspace of targets) {
+    const key = siteContentsConfigKey(workspace);
+    let savedSpotlight: SpotlightCampaign | null = null;
+
+    for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+      const [row] = await studioData.list<{ value: unknown }>("app_config", {
+        where: { key },
+        limit: 1,
+      });
+      const stored = parseSiteContents(workspace, row?.value);
+
+      const nextSpotlight: SpotlightCampaign =
+        mode === "media"
+          ? cleanSpotlightCampaign({
+              ...(stored.spotlight ?? {
+                ...(workspace === "kp2"
+                  ? KP2_SPOTLIGHT_PRESETS.christmas
+                  : SPOTLIGHT_PRESETS.christmas),
+                isEnabled: false,
+              }),
+              media: mediaItems,
+              mediaType: primaryMedia ? primaryMedia.kind : cleaned.mediaType,
+              mediaUrl: primaryMedia ? primaryMedia.url : "",
+            })
+          : cleanSpotlightCampaign({
+              ...cleaned,
+              media: mediaItems,
+              mediaType: primaryMedia ? primaryMedia.kind : cleaned.mediaType,
+              mediaUrl: primaryMedia ? primaryMedia.url : "",
+              closingRedirectUrl: siteClosingRedirectUrl(workspace, cleaned.closingRedirectUrl),
+            });
+
+      const next: SiteContents = {
+        pages: stored.pages,
+        updatedAt: new Date().toISOString(),
+        spotlight: nextSpotlight,
+        ...(stored.fasting ? { fasting: stored.fasting } : {}),
+        ...(mode === "full"
+          ? { seasonal: cleanedSeasonal }
+          : stored.seasonal
+            ? { seasonal: stored.seasonal }
+            : {}),
+      };
+
+      if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+        savedSpotlight = nextSpotlight;
+        break;
+      }
+    }
+
+    if (!savedSpotlight) {
+      throw new Error(
+        `${workspace === "kp2" ? "KP2" : "Kharis"} spotlight is being saved by someone else. Try again in a moment.`,
+      );
+    }
+    results[workspace] = savedSpotlight;
+  }
+
+  return results;
+}
+
 export async function getFastingSettings(
   workspace: SiteContentsWorkspace,
 ): Promise<FastingSettings | null> {
@@ -495,4 +604,48 @@ export async function saveSeasonalFeatures(
   throw new Error(
     "Seasonal feature settings are being saved by someone else. Try again in a moment.",
   );
+}
+
+/**
+ * Atomically save Spotlight and Seasonal toggles in a single `site_contents_<workspace>`
+ * write so back-to-back saves cannot read a stale row and revert cleared fields.
+ */
+export async function saveSpotlightAndSeasonal(
+  workspace: SiteContentsWorkspace,
+  campaign: SpotlightCampaign,
+  features: SeasonalFeatures,
+): Promise<{ spotlight: SpotlightCampaign; seasonal: SeasonalFeatures }> {
+  const cleanedSpotlight = cleanSpotlightCampaign(campaign);
+  if (!cleanedSpotlight.title) throw new Error("A spotlight campaign needs a title.");
+  if (!cleanedSpotlight.startDate || !cleanedSpotlight.endDate) {
+    throw new Error("Choose both a start date and an end date.");
+  }
+  if (cleanedSpotlight.endDate < cleanedSpotlight.startDate) {
+    throw new Error("End date must be on or after the start date.");
+  }
+  const cleanedSeasonal = cleanSeasonalFeatures(features);
+  assertNoLocalOnlyAddresses(cleanedSpotlight, "spotlight");
+  assertNoLocalOnlyAddresses(cleanedSeasonal, "seasonal");
+  const key = siteContentsConfigKey(workspace);
+
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const [row] = await studioData.list<{ value: unknown }>("app_config", {
+      where: { key },
+      limit: 1,
+    });
+    const stored = parseSiteContents(workspace, row?.value);
+    const next: SiteContents = {
+      pages: stored.pages,
+      updatedAt: new Date().toISOString(),
+      spotlight: cleanedSpotlight,
+      ...(stored.fasting ? { fasting: stored.fasting } : {}),
+      seasonal: cleanedSeasonal,
+    };
+
+    if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+      return { spotlight: cleanedSpotlight, seasonal: cleanedSeasonal };
+    }
+  }
+
+  throw new Error("Spotlight settings are being saved by someone else. Try again in a moment.");
 }
