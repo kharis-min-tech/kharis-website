@@ -22,23 +22,25 @@ export const SPOTLIGHT_THEME_STYLES: Record<SpotlightTheme, SpotlightThemeStyle>
   christmas: {
     editionLabel: "Kharis Church Spotlight · Christmas Edition",
     sheetClass:
-      "bg-gradient-to-b from-[#0a1d17] via-[#091613] to-[#070f0e] border-amber-200/25 text-white",
-    mastheadClass: "border-b border-amber-200/15 bg-[#081712]/90 backdrop-blur-md",
+      "bg-gradient-to-b from-[#132c23] via-[#10241d] to-[#160b0e] border-[#B27F49]/35 text-white",
+    mastheadClass: "border-b border-[#B27F49]/25 bg-[#163329]/92 backdrop-blur-md",
     heroArtworkClass:
-      "bg-[radial-gradient(ellipse_75%_65%_at_18%_20%,rgba(244,207,106,0.22),transparent_55%),radial-gradient(ellipse_65%_55%_at_84%_78%,rgba(164,42,58,0.28),transparent_55%),radial-gradient(ellipse_50%_45%_at_65%_12%,rgba(26,92,69,0.45),transparent_55%),linear-gradient(155deg,#0d271e_0%,#081712_52%,#140d14_100%)]",
-    badgeClass: "bg-amber-300/15 text-[#f7da7c] border border-amber-300/35",
-    detailTileClass: "border-amber-200/15 bg-white/[0.035]",
-    highlightCardClass: "border-amber-200/15 bg-white/[0.03] hover:border-amber-200/30",
-    highlightTimeClass: "text-[#f5d061]",
+      "bg-[radial-gradient(ellipse_80%_75%_at_18%_22%,rgba(160,6,27,0.52),transparent_58%),radial-gradient(ellipse_70%_65%_at_82%_76%,rgba(40,96,76,0.55),transparent_60%),radial-gradient(ellipse_55%_45%_at_55%_10%,rgba(178,127,73,0.28),transparent_55%),linear-gradient(142deg,#2c0810_0%,#1c0b10_36%,#122921_74%,#1b2c23_100%)]",
+    badgeClass: "bg-[#B27F49]/20 text-[#f1d5a8] border border-[#B27F49]/50",
+    detailTileClass: "border-[#B27F49]/22 bg-[#28604C]/22",
+    highlightCardClass:
+      "border-[#B27F49]/22 bg-[#3E5647]/20 hover:border-[#B27F49]/45 hover:bg-[#28604C]/28",
+    highlightTimeClass: "text-[#dfb06e]",
     closingBoxClass:
-      "border-amber-200/20 bg-gradient-to-r from-[#132c22]/85 via-[#0f1d19]/85 to-[#1c1015]/80",
+      "border-[#B27F49]/35 bg-gradient-to-r from-[#28604C]/55 via-[#3E5647]/42 to-[#A0061B]/38",
     ctaClass:
-      "bg-[#f5d061] text-[#141416] hover:bg-[#ffe184] shadow-[0_10px_28px_rgba(245,208,97,0.26)]",
-    secondaryBtnClass: "border-amber-200/25 bg-white/[0.04] text-white/85 hover:bg-white/[0.1]",
-    pillClass: "bg-[#091b15]/95 border-amber-300/40 hover:border-amber-200/75 hover:bg-[#0e261e]",
-    pillDotClass: "bg-[#f5d061]",
-    accentHex: "#f5d061",
-    secondaryAccentHex: "#c94452",
+      "bg-[#fffdf9] text-[#1a1210] hover:bg-[#f5e7d2] border border-[#B27F49]/45 shadow-[0_8px_24px_rgba(0,0,0,0.32)]",
+    secondaryBtnClass:
+      "border-[#B27F49]/35 bg-[#3E5647]/30 text-white/90 hover:bg-[#28604C]/55 hover:border-[#B27F49]/60",
+    pillClass: "bg-[#28604C]/95 border-[#B27F49]/60 hover:border-[#B27F49] hover:bg-[#3E5647]",
+    pillDotClass: "bg-[#B27F49]",
+    accentHex: "#B27F49",
+    secondaryAccentHex: "#A0061B",
   },
   nye: {
     editionLabel: "Kharis Church Spotlight · Crossover Edition",

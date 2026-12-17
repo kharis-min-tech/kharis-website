@@ -4,6 +4,14 @@ export type SpotlightTheme = (typeof SPOTLIGHT_THEMES)[number];
 export const SPOTLIGHT_MEDIA_TYPES = ["poster", "video"] as const;
 export type SpotlightMediaType = (typeof SPOTLIGHT_MEDIA_TYPES)[number];
 
+export const MAX_SPOTLIGHT_MEDIA = 4;
+
+export interface SpotlightMediaItem {
+  kind: SpotlightMediaType;
+  url: string;
+  label?: string;
+}
+
 export interface SpotlightDetail {
   label: string;
   value: string;
@@ -21,6 +29,7 @@ export interface SpotlightCampaign {
   theme: SpotlightTheme;
   mediaType: SpotlightMediaType;
   mediaUrl: string;
+  media?: SpotlightMediaItem[];
   pillLabel: string;
   dateBadge: string;
   title: string;
@@ -30,10 +39,14 @@ export interface SpotlightCampaign {
   startDate: string;
   endDate: string;
   eyebrow?: string;
+  bodyHeading?: string;
   body?: string;
   details?: SpotlightDetail[];
   highlights?: SpotlightHighlight[];
+  closingHeading?: string;
   closingNote?: string;
+  closingCtaText?: string;
+  closingRedirectUrl?: string;
 }
 
 export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", SpotlightCampaign> = {
@@ -49,6 +62,7 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
     title: "Christmas Carol Service",
     subtitle:
       "Gather with family and friends for candlelit carols, live choir worship, and a message of hope across our Kharis branches.",
+    bodyHeading: "From the Kharis Family",
     body: "Christmas at Kharis is one of our favourite nights of the year. Whether this is your very first time stepping through our doors or you have worshipped with us for years, come expectant for an evening filled with timeless carols, joyful fellowship, warm hospitality, and the wonder of Christ's birth.",
     details: [
       { label: "Date", value: "Sunday, 20 December 2026" },
@@ -80,8 +94,11 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
         detail: "Stay back afterwards for photos, kids' gifts, and catching up with friends.",
       },
     ],
+    closingHeading: "Join Us This Season",
     closingNote:
       '"The light shines in the darkness, and the darkness has not overcome it." — John 1:5. Invite a friend, neighbour, or colleague to share the evening with you.',
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/locations",
     ctaText: "Watch a Special Christmas Service",
     redirectUrl: "https://www.youtube.com/live/71yzF9EfC3g?si=ElST_n-hPDnaKQZk",
     startDate: "2026-12-01",
@@ -99,6 +116,7 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
     title: "New Year's Eve Crossover Night",
     subtitle:
       "Step into 2027 together in worship, prayer, and prophetic thanksgiving as we cross over into a new year of grace.",
+    bodyHeading: "From the Kharis Family",
     body: "Every year we gather as one church family to thank God for His faithfulness across the year behind us and to consecrate the year ahead. Bring your notebooks, your prayers, and your praise as we count down to midnight in the presence of God.",
     details: [
       { label: "Date", value: "Thursday, 31 December 2026" },
@@ -128,8 +146,11 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
         detail: "Celebrate the opening moments of the new year with the Kharis family.",
       },
     ],
+    closingHeading: "Join Us This Season",
     closingNote:
       '"Behold, I am doing a new thing; now it springs forth, do you not perceive it?" — Isaiah 43:19. Come ready to step boldly into 2027.',
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/locations",
     ctaText: "Enter 2026 with Kharis Church",
     redirectUrl: "https://www.youtube.com/live/XQhQ6Jhln4A?si=UH6sB4fr16sQlHBl",
     startDate: "2026-12-27",
@@ -147,6 +168,7 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
     title: "Grace & Glory Convention",
     subtitle:
       "Three nights of the Word, worship, and encounter for the whole Kharis Church family.",
+    bodyHeading: "From the Kharis Family",
     body: "Join believers from every Kharis branch for three unforgettable evenings centred on scripture, passionate worship, and building community together.",
     details: [
       { label: "Format", value: "3 Evening Sessions" },
@@ -171,7 +193,10 @@ export const SPOTLIGHT_PRESETS: Record<"christmas" | "nye" | "announcement", Spo
         detail: "Closing celebration service with testimonies and communion.",
       },
     ],
+    closingHeading: "Join Us This Season",
     closingNote: "Invite your friends and check your local branch page for full schedule details.",
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/locations",
     ctaText: "Explore Church Life",
     redirectUrl: "/life",
     startDate: "2026-01-01",
@@ -195,6 +220,7 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
     title: "KP2 Christmas Carols & Winter Jam",
     subtitle:
       "Live band carols, candlelit worship, winter street treats, and real community across our UK fellowships.",
+    bodyHeading: "The Word for This Season",
     body: "Pull up with your uni crew, housemates, and friends for the biggest festive night on the KP2 calendar. Think unplugged acoustics, high-energy carols, a real message on hope, and late-night hot chocolate hangs after the service.",
     details: [
       { label: "Date", value: "Friday, 18 December 2026" },
@@ -224,8 +250,9 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
         detail: "Mince pies, games, and meeting new people across your city.",
       },
     ],
-    closingNote:
-      "No ticket stress, no awkwardness — just pull up, bring a friend, and celebrate Christmas with KP2.",
+    closingNote: "Find your nearest branch and celebrate Christmas with KP2.",
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/branches",
     ctaText: "Watch a Special Christmas Service",
     redirectUrl: "https://www.youtube.com/live/71yzF9EfC3g?si=ElST_n-hPDnaKQZk",
     startDate: "2026-12-01",
@@ -243,6 +270,7 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
     title: "KP2 Crossover Night 2027",
     subtitle:
       "Leave 2026 with gratitude and launch into 2027 in live worship, prayer, and midnight celebration.",
+    bodyHeading: "The Word for This Season",
     body: "Don't spend New Year's Eve scrolling. Step into 2027 surrounded by faith, loud praise, prophetic prayer, and people actually cheering for your next chapter.",
     details: [
       { label: "Date", value: "Thursday, 31 December 2026" },
@@ -273,6 +301,8 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
       },
     ],
     closingNote: "New year, deeper faith, unstoppable grace. See you before midnight.",
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/branches",
     ctaText: "Enter 2026 with Kharis Church",
     redirectUrl: "https://www.youtube.com/live/XQhQ6Jhln4A?si=UH6sB4fr16sQlHBl",
     startDate: "2026-12-27",
@@ -289,6 +319,7 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
     dateBadge: "Save the Date · All Fellowships",
     title: "KP2 Encounter Weekend",
     subtitle: "Worship nights, real conversations, and fellowship across every KP2 city.",
+    bodyHeading: "The Word for This Season",
     body: "A weekend built for students and young adults to pause, hear God clearly, and build friendships that last well beyond the semester.",
     details: [
       { label: "Format", value: "Friday Night – Sunday" },
@@ -309,6 +340,8 @@ export const KP2_SPOTLIGHT_PRESETS: Record<
       },
     ],
     closingNote: "Check your local KP2 fellowship page for times and travel info.",
+    closingCtaText: "Find a Branch",
+    closingRedirectUrl: "/branches",
     ctaText: "Explore KP2 Life",
     redirectUrl: "/life",
     startDate: "2026-01-01",
@@ -347,6 +380,41 @@ function readHighlights(value: unknown): SpotlightHighlight[] | undefined {
   return items.length ? items : undefined;
 }
 
+function readMediaItems(value: unknown): SpotlightMediaItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items = value
+    .map((entry): SpotlightMediaItem | null => {
+      const row = entry && typeof entry === "object" ? (entry as Record<string, unknown>) : {};
+      const url = readString(row.url);
+      if (!url) return null;
+      const kind: SpotlightMediaType = isSpotlightMediaType(row.kind) ? row.kind : "poster";
+      const label = readString(row.label);
+      return label ? { kind, url, label } : { kind, url };
+    })
+    .filter((item): item is SpotlightMediaItem => Boolean(item))
+    .slice(0, MAX_SPOTLIGHT_MEDIA);
+  return items;
+}
+
+/** Resolve ordered media items (up to 4), falling back to the legacy single mediaType/mediaUrl pair. */
+export function resolveSpotlightMedia(
+  campaign: Pick<SpotlightCampaign, "media" | "mediaType" | "mediaUrl">,
+): SpotlightMediaItem[] {
+  const fromList = (campaign.media ?? [])
+    .map((item): SpotlightMediaItem | null => {
+      const url = item.url.trim();
+      if (!url) return null;
+      const label = item.label?.trim() ?? "";
+      return label ? { kind: item.kind, url, label } : { kind: item.kind, url };
+    })
+    .filter((item): item is SpotlightMediaItem => Boolean(item))
+    .slice(0, MAX_SPOTLIGHT_MEDIA);
+  if (fromList.length) return fromList;
+  const legacyUrl = campaign.mediaUrl.trim();
+  if (!legacyUrl) return [];
+  return [{ kind: campaign.mediaType, url: legacyUrl }];
+}
+
 function isSpotlightTheme(value: unknown): value is SpotlightTheme {
   return typeof value === "string" && SPOTLIGHT_THEMES.includes(value as SpotlightTheme);
 }
@@ -368,17 +436,33 @@ export function cleanSpotlightCampaign(campaign: SpotlightCampaign): SpotlightCa
   const title = campaign.title.trim();
   const id = slugifyCampaignId(campaign.id) || slugifyCampaignId(title) || "spotlight-campaign";
   const eyebrow = campaign.eyebrow?.trim() ?? "";
+  const hasBodyHeading = campaign.bodyHeading !== undefined;
+  const bodyHeading = campaign.bodyHeading?.trim() ?? "";
   const body = campaign.body?.trim() ?? "";
+  const hasClosingHeading = campaign.closingHeading !== undefined;
+  const closingHeading = campaign.closingHeading?.trim() ?? "";
   const closingNote = campaign.closingNote?.trim() ?? "";
-  const details = readDetails(campaign.details);
-  const highlights = readHighlights(campaign.highlights);
+  const closingCtaText = campaign.closingCtaText?.trim() ?? "";
+  const closingRedirectUrl = campaign.closingRedirectUrl?.trim() ?? "";
+  const details = readDetails(campaign.details) ?? [];
+  const highlights = readHighlights(campaign.highlights) ?? [];
+  const hasMediaList = Array.isArray(campaign.media);
+  const cleanedMedia = hasMediaList ? (readMediaItems(campaign.media) ?? []) : undefined;
+  const fallbackMediaType: SpotlightMediaType = isSpotlightMediaType(campaign.mediaType)
+    ? campaign.mediaType
+    : "poster";
+  const fallbackMediaUrl = campaign.mediaUrl.trim();
+  const primaryMedia = cleanedMedia?.[0];
+  const mediaType = primaryMedia ? primaryMedia.kind : fallbackMediaType;
+  const mediaUrl = cleanedMedia !== undefined ? (primaryMedia?.url ?? "") : fallbackMediaUrl;
 
   return {
     id,
     isEnabled: Boolean(campaign.isEnabled),
     theme: isSpotlightTheme(campaign.theme) ? campaign.theme : "announcement",
-    mediaType: isSpotlightMediaType(campaign.mediaType) ? campaign.mediaType : "poster",
-    mediaUrl: campaign.mediaUrl.trim(),
+    mediaType,
+    mediaUrl,
+    ...(cleanedMedia !== undefined ? { media: cleanedMedia } : {}),
     pillLabel: campaign.pillLabel.trim(),
     dateBadge: campaign.dateBadge.trim(),
     title,
@@ -388,10 +472,14 @@ export function cleanSpotlightCampaign(campaign: SpotlightCampaign): SpotlightCa
     startDate: parseDateKey(campaign.startDate) ?? campaign.startDate.trim(),
     endDate: parseDateKey(campaign.endDate) ?? campaign.endDate.trim(),
     ...(eyebrow ? { eyebrow } : {}),
-    ...(body ? { body } : {}),
-    ...(details ? { details } : {}),
-    ...(highlights ? { highlights } : {}),
-    ...(closingNote ? { closingNote } : {}),
+    ...(hasBodyHeading ? { bodyHeading } : {}),
+    body,
+    details,
+    highlights,
+    ...(hasClosingHeading ? { closingHeading } : {}),
+    closingNote,
+    ...(closingCtaText ? { closingCtaText } : {}),
+    ...(closingRedirectUrl ? { closingRedirectUrl } : {}),
   };
 }
 
@@ -403,12 +491,15 @@ export function parseSpotlightCampaign(value: unknown): SpotlightCampaign | null
   const title = readString(row.title);
   if (!id && !title) return null;
 
+  const media = readMediaItems(row.media);
+
   return cleanSpotlightCampaign({
     id,
     isEnabled: Boolean(row.isEnabled),
     theme: isSpotlightTheme(row.theme) ? row.theme : "announcement",
     mediaType: isSpotlightMediaType(row.mediaType) ? row.mediaType : "poster",
     mediaUrl: readString(row.mediaUrl),
+    ...(media !== undefined ? { media } : {}),
     pillLabel: readString(row.pillLabel),
     dateBadge: readString(row.dateBadge),
     title,
@@ -418,10 +509,16 @@ export function parseSpotlightCampaign(value: unknown): SpotlightCampaign | null
     startDate: readString(row.startDate),
     endDate: readString(row.endDate),
     eyebrow: readString(row.eyebrow),
+    ...(typeof row.bodyHeading === "string" ? { bodyHeading: readString(row.bodyHeading) } : {}),
     body: readString(row.body),
     details: readDetails(row.details),
     highlights: readHighlights(row.highlights),
+    ...(typeof row.closingHeading === "string"
+      ? { closingHeading: readString(row.closingHeading) }
+      : {}),
     closingNote: readString(row.closingNote),
+    closingCtaText: readString(row.closingCtaText),
+    closingRedirectUrl: readString(row.closingRedirectUrl),
   });
 }
 
