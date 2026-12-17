@@ -47,8 +47,7 @@ import { CHURCH_VALUES } from "@/lib/church-values";
 import { cdnImage } from "@/lib/image-cdn";
 import type { LifeActivity, LifeActivitySlug } from "@/lib/life-activities";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { allWorks, LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gallery";
-import { useMediaQuery } from "@/lib/use-media-query";
+import { allWorks } from "@/lib/life-gallery";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ActivityDetail, type FastingDocument } from "./life-gallery/ActivityDetail";
 import "./life-gallery.css";
@@ -212,7 +211,6 @@ function glideTo(top: number): () => void {
 export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) {
   const everything = allWorks(activities);
   const reduced = usePrefersReducedMotion();
-  const wideGallery = useMediaQuery(LIFE_GALLERY_WIDE_QUERY);
 
   const [view, setView] = useState<"gallery" | "list">("gallery");
   /* Once somebody has pressed GALLERY themselves, a motion preference stops
@@ -228,9 +226,9 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
      wrong thing to open with under a motion preference, so the list is what
      that asks for - until the visitor says otherwise. */
   const showGalleryView = view === "gallery" && (!reduced || chosen);
-  /* On a laptop the wall is the whole page and the list replaces it. On a
-     phone the list hangs under the wall, and the page scrolls down to it. */
-  const listBelow = showGalleryView && !wideGallery;
+  /* The list hangs under the wall on every screen, and the buttons between
+     them glide the page rather than swapping one for the other. */
+  const listBelow = showGalleryView;
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("moment");

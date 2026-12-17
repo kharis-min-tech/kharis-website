@@ -35,20 +35,8 @@
   position: relative;
   background: var(--surface-0);
   color: var(--fg);
-  /* Air before the footer. In gallery view there is no footer and no page
-     below the gallery, so this comes off - see below. */
+  /* Air between the list, which ends the page in both views, and the footer. */
   padding-bottom: var(--pad-lg);
-}
-
-/* The gallery is the page, to the pixel.
- *
- * With the footer hidden, this one piece of padding was the last thing left
- * to scroll to: 4.5rem of empty surface under a gallery that is already
- * exactly one viewport tall, which is just enough travel to push it off the
- * top of the screen and show a blank strip. Nothing below the gallery means
- * nothing below the gallery. */
-.life-gallery[data-view="gallery"] {
-  padding-bottom: 0;
 }
 
 /* —— The first frame ————————————————————————————————————————
@@ -62,8 +50,8 @@
  * CSS can answer the same question at paint time. This is
  * `LIFE_GALLERY_WIDE_QUERY` from lib/life-gallery.ts, written out because a
  * media query cannot read a custom property: keep the two in step. Under it
- * the paper is already down and the list never shows, so the first frame is
- * the page with its photographs still arriving.
+ * the paper is already down, so the first frame is the page with its
+ * photographs still arriving.
  */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .life-gallery[data-view="gallery"] {
@@ -80,13 +68,6 @@
      the page's own: a rectangle of the wrong white over the right one. */
   .life-gallery[data-view="gallery"] .life-gallery__loading {
     background: transparent;
-  }
-
-  /* A phone hangs the list under the wall; a laptop swaps one for the
-     other. Hidden here as well as by the `hidden` attribute, because that
-     is only set once hydration knows which screen this is. */
-  .life-gallery[data-view="gallery"] .life-gallery__list {
-    display: none;
   }
 }
 
@@ -387,20 +368,6 @@ html[data-theme="dark"] .life-gallery__title span {
  * component say something about an element above it in the document. Where
  * `:has` is not supported the footer simply stays - which is what it did
  * before, so nothing is worse than it was. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  /* Only where the wall is the whole page. On a phone the list hangs under
-     it, and the list is a page, so the footer stays. */
-  body:has(.life-gallery[data-view="gallery"]) .site-footer {
-    display: none;
-  }
-
-  /* Nothing scrolls between the wall and the list here, so no arrow, even
-     for the moment before hydration says which screen this is. */
-  .life-gallery__go-arrow {
-    display: none;
-  }
-}
-
 /* And no line under the header while the gallery is up.
  *
  * The site header carries a hairline and a one-pixel shadow to separate it
