@@ -1209,10 +1209,6 @@ html[data-kp-turn="leave"] .kp-turn__stamp {
   .kp-mission-hero .kp-parallax {
     object-position: center 40%;
   }
-  .kp-listen__slot > .kp-platform-card {
-    min-height: 0;
-    height: auto;
-  }
   html {
     scroll-padding-top: 90px;
   }

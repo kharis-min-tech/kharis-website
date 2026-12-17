@@ -2310,8 +2310,10 @@
 }
 .lb-more__swipe-hint {
   position: absolute;
-  right: max(1rem, calc(50% - 10rem));
-  bottom: 0;
+  left: 50%;
+  bottom: -2.5rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
   z-index: 2;
   display: flex;
   align-items: center;
