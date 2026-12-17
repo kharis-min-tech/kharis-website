@@ -160,13 +160,13 @@ function Index({
         <div className="kp-home-hero__veil absolute inset-0 z-20 bg-[#151218]/55 md:bg-transparent"></div>
 
         <div className="kp-home-hero-copy absolute inset-0 z-20 flex flex-col justify-center items-center pointer-events-none px-margin-mobile md:px-margin-desktop text-center mt-0 md:mt-[-10vh]">
-          <div className="bg-[#f7be1d] px-4 sm:px-6 py-2 sm:py-3 mb-5 md:mb-8 pointer-events-auto shadow-[4px_4px_0px_0px_rgba(19,16,22,1)] border-2 border-[#151218] rotate-[-2deg] max-w-full">
+          <div className="kp-home-hero__eyebrow bg-[#f7be1d] px-4 sm:px-6 py-2 sm:py-3 mb-5 md:mb-8 pointer-events-auto shadow-[4px_4px_0px_0px_rgba(19,16,22,1)] border-2 border-[#151218] rotate-[-2deg] max-w-full">
             <span className="font-label-comic text-[11px] sm:text-label-comic text-[#3f2e00] uppercase tracking-widest">
               Christ our foundation.
             </span>
           </div>
           <HeroTitle />
-          <p className="font-body-lg text-base sm:text-body-lg text-[#e8e0e9] mt-5 md:mt-6 max-w-2xl bg-[#151218]/40 backdrop-blur-md p-4 border border-[#958da1]/30 pointer-events-auto rounded">
+          <p className="kp-home-hero__description font-body-lg text-base sm:text-body-lg text-[#e8e0e9] mt-5 md:mt-6 max-w-2xl bg-[#151218]/40 backdrop-blur-md p-4 border border-[#958da1]/30 pointer-events-auto rounded">
             A revival-seeking church of young people who have genuinely encountered Christ,
             passionate about God’s Word, and committed to carrying out the assignment He has given
             us.
@@ -214,7 +214,7 @@ function Index({
                 className="font-display-xl uppercase text-[#630ed4] leading-[0.95]"
                 style={{ fontSize: "clamp(2.25rem, 5.2vw, 5.5rem)" }}
               >
-                WE ARE <br />
+                <span className="kp-intro-heading-first">WE ARE</span> <br />
                 KHARIS PHASE 2
               </h2>
               <div
@@ -276,7 +276,7 @@ function Index({
                 <div className="absolute -inset-4 bg-[#f7be1d] rounded-[2rem] rotate-3 opacity-30 blur-sm"></div>
                 <img
                   alt="Pastor David Antwi, Head Pastor of Kharis Phase 2"
-                  className="relative w-full aspect-[4/5] object-cover rounded-[2rem] shadow-2xl rotate-1 hover:rotate-0 transition-transform duration-500"
+                  className="relative w-full aspect-[4/3] md:aspect-[4/5] object-cover object-[center_30%] md:object-center rounded-[2rem] shadow-2xl rotate-1 hover:rotate-0 transition-transform duration-500"
                   src={pastorPhoto}
                   loading="lazy"
                   decoding="async"
@@ -306,7 +306,7 @@ function Index({
         >
           <div className="halftone-bg text-[#630ed4]/10 opacity-30 absolute inset-0 z-0"></div>
           <div className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
-            <div className="text-center max-w-3xl mx-auto mb-6">
+            <div className="kp-app-heading text-center max-w-3xl mx-auto mb-6">
               <span className="font-label-comic text-xs tracking-[0.2em] text-[#630ed4] dark:text-[#d2bbff] uppercase mb-3 block">
                 Get The App
               </span>

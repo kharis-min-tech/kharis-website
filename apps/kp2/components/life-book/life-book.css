@@ -2308,6 +2308,36 @@
   min-height: 0;
   padding: 3.5rem 0 4.5rem;
 }
+.lb-more__swipe-hint {
+  position: absolute;
+  right: max(1rem, calc(50% - 10rem));
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #fff;
+  font:
+    700 0.7rem var(--font-hanken),
+    sans-serif;
+  pointer-events: none;
+  animation: lb-swipe-hint 4.8s ease both;
+}
+.lb-more__swipe-hint svg {
+  width: 34px;
+  height: 34px;
+  color: var(--lb-gold);
+}
+@keyframes lb-swipe-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+}
 
 /* Retro dithered backdrop behind the Events book (RetroDither). Drawn one canvas pixel per
    dither cell and scaled up crisply. Once it is running, the CSS dot pattern steps aside. */
