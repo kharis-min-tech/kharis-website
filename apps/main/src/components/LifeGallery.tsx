@@ -177,6 +177,38 @@ function GoTo({
   );
 }
 
+/* A slower, eased glide than the browser's own smooth scroll, which on a
+   phone is quick and stops dead. The page asks for `scroll-behavior: smooth`
+   on html, so each step is written as "instant" or the browser would ease
+   every frame again. A touch, wheel or key from the visitor lets go of it. */
+function glideTo(top: number): () => void {
+  const from = window.scrollY;
+  const distance = top - from;
+  if (Math.abs(distance) < 2) return () => {};
+  const duration = Math.min(1200, Math.max(800, Math.abs(distance) * 0.9));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let frame = 0;
+  let start = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  const step = (now: number) => {
+    if (!start) start = now;
+    const t = Math.min(1, (now - start) / duration);
+    window.scrollTo({ top: from + distance * ease(t), behavior: "instant" });
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  frame = requestAnimationFrame(step);
+  return stop;
+}
+
 export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) {
   const everything = allWorks(activities);
   const reduced = usePrefersReducedMotion();
@@ -188,6 +220,9 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   const [chosen, setChosen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
+  /* Lets go of a glide still running when another starts or the page goes. */
+  const glide = useRef<(() => void) | null>(null);
+  useEffect(() => () => glide.current?.(), []);
 
   /* A rail that moves on its own and cannot be stopped or walked is the
      wrong thing to open with under a motion preference, so the list is what
@@ -216,9 +251,14 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   const showList = useCallback(() => {
     setChosen(true);
     if (listBelow) {
-      document
-        .getElementById("life-everything")
-        ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      const list = document.getElementById("life-everything");
+      if (list) {
+        const margin = parseFloat(getComputedStyle(list).scrollMarginTop) || 0;
+        const top = list.getBoundingClientRect().top + window.scrollY - margin;
+        glide.current?.();
+        if (reduced) window.scrollTo({ top, behavior: "instant" });
+        else glide.current = glideTo(top);
+      }
       listTitle.current?.focus({ preventScroll: true });
       return;
     }
@@ -234,7 +274,9 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
     /* The gallery is one viewport pinned to the top of the page. Arriving at
        it from halfway down the list would show its lower half and nothing
        else. */
-    window.scrollTo({ top: 0, behavior: listBelow && !reduced ? "smooth" : "auto" });
+    glide.current?.();
+    if (listBelow && !reduced) glide.current = glideTo(0);
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }, [listBelow, reduced]);
 
   const activitiesBySlug = new Map(activities.map((activity) => [activity.slug, activity]));
