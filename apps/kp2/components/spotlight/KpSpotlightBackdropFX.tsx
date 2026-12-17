@@ -14,7 +14,7 @@ interface SnowFlake {
   crystal: boolean;
   rotation: number;
   spin: number;
-  warm: boolean;
+  tint: string | null;
 }
 
 interface FireworkRocket {
@@ -39,6 +39,7 @@ interface FireworkParticle {
   sparkle: boolean;
 }
 
+const KP2_CHRISTMAS_SNOW_TINTS = ["18, 186, 255", "216, 180, 254", "168, 228, 44"] as const;
 const KP2_FIREWORK_COLORS = ["#ffde59", "#9b5de5", "#c4a6ff", "#ffffff", "#f7be1d", "#e0aaff"];
 
 function drawCrystal(
@@ -146,7 +147,12 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
             crystal,
             rotation: Math.random() * Math.PI,
             spin: (Math.random() - 0.5) * 0.014,
-            warm: !crystal && Math.random() > 0.84,
+            tint:
+              !crystal && Math.random() > 0.78
+                ? (KP2_CHRISTMAS_SNOW_TINTS[
+                    Math.floor(Math.random() * KP2_CHRISTMAS_SNOW_TINTS.length)
+                  ] ?? null)
+                : null,
           };
         });
       };
@@ -174,8 +180,8 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
           } else {
             ctx.beginPath();
             ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-            ctx.fillStyle = flake.warm
-              ? `rgba(255, 222, 89, ${flake.alpha * 0.88})`
+            ctx.fillStyle = flake.tint
+              ? `rgba(${flake.tint}, ${flake.alpha * 0.9})`
               : `rgba(255, 255, 255, ${flake.alpha})`;
             ctx.fill();
           }
@@ -195,8 +201,8 @@ export function KpSpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
             } else {
               ctx.beginPath();
               ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-              ctx.fillStyle = flake.warm
-                ? `rgba(255, 222, 89, ${flake.alpha * 0.88})`
+              ctx.fillStyle = flake.tint
+                ? `rgba(${flake.tint}, ${flake.alpha * 0.9})`
                 : `rgba(255, 255, 255, ${flake.alpha})`;
               ctx.fill();
             }

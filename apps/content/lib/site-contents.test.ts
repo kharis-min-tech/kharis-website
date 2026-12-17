@@ -12,11 +12,13 @@ vi.mock("./studio-data", () => ({
 }));
 
 const {
+  parseSiteContents,
   saveFastingSettings,
   saveSeasonalFeatures,
   saveSitePage,
+  saveSpotlightAndSeasonal,
   saveSpotlightCampaign,
-  parseSiteContents,
+  syncSpotlightToWebsites,
 } = await import("./site-contents");
 
 type Stored = {
@@ -483,5 +485,184 @@ describe("saveFastingSettings and saveSeasonalFeatures", () => {
     const [resource, writtenRow] = upsert.mock.calls[0];
     expect(resource).toBe("app_config");
     expect((writtenRow as { key: string }).key).toBe("site_contents_kharis");
+  });
+
+  it("atomically saves spotlight (including cleared empty fields) and seasonal toggles in one write", async () => {
+    list.mockResolvedValue(
+      row(
+        "2026-12-01T10:00:00.000Z",
+        { about: about("kept") },
+        {
+          id: "old",
+          title: "Old",
+          details: [{ label: "Date", value: "20 Dec" }],
+          highlights: [{ time: "6 PM", title: "Carols", detail: "Choir" }],
+          body: "Old message",
+        },
+      ),
+    );
+    updateWhere.mockResolvedValue(1);
+
+    const result = await saveSpotlightAndSeasonal(
+      "kharis",
+      {
+        id: "christmas-2026",
+        isEnabled: true,
+        theme: "christmas",
+        mediaType: "video",
+        mediaUrl: "https://images.kharis.org/video.mp4",
+        pillLabel: "Christmas",
+        dateBadge: "20 Dec",
+        title: "Merry Christmas!",
+        subtitle: "Join us",
+        ctaText: "Watch a Special Christmas Service",
+        redirectUrl: "https://www.youtube.com/live/71yzF9EfC3g",
+        closingCtaText: "Find a Branch",
+        closingRedirectUrl: "/locations",
+        startDate: "2026-12-01",
+        endDate: "2026-12-26",
+        body: "",
+        details: [],
+        highlights: [],
+        closingNote: "Find your nearest branch.",
+      },
+      { mascotChristmasHat: true },
+    );
+
+    expect(updateWhere).toHaveBeenCalledTimes(1);
+    expect(result.spotlight.details).toEqual([]);
+    expect(result.spotlight.highlights).toEqual([]);
+    expect(result.spotlight.body).toBe("");
+    expect(result.spotlight.closingCtaText).toBe("Find a Branch");
+    expect(result.spotlight.closingRedirectUrl).toBe("/locations");
+    expect(result.seasonal).toEqual({ mascotChristmasHat: true });
+    const [, , patch] = updateWhere.mock.calls[0];
+    const written = (patch as { value: Stored & { seasonal?: unknown } }).value;
+    expect(written.spotlight?.details).toEqual([]);
+    expect(written.spotlight?.highlights).toEqual([]);
+    expect(written.spotlight?.body).toBe("");
+    expect(written.seasonal).toEqual({ mascotChristmasHat: true });
+  });
+
+  it("syncSpotlightToWebsites updates media only across both sites while keeping per-site copy", async () => {
+    list
+      .mockResolvedValueOnce(
+        row(
+          "2026-12-01T10:00:00.000Z",
+          { about: about("kharis") },
+          {
+            id: "christmas-2026",
+            isEnabled: true,
+            theme: "christmas",
+            mediaType: "poster",
+            mediaUrl: "https://images.kharis.org/old-k.jpg",
+            pillLabel: "Carol Service",
+            dateBadge: "20 Dec",
+            title: "Kharis Christmas",
+            subtitle: "Kharis copy",
+            ctaText: "Watch",
+            redirectUrl: "https://youtube.com/1",
+            closingRedirectUrl: "/locations",
+            startDate: "2026-12-01",
+            endDate: "2026-12-26",
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        row(
+          "2026-12-01T10:00:00.000Z",
+          { about: about("kp2") },
+          {
+            id: "kp2-christmas-2026",
+            isEnabled: true,
+            theme: "christmas",
+            mediaType: "poster",
+            mediaUrl: "https://images.kharis.org/old-p.jpg",
+            pillLabel: "KP2 Christmas",
+            dateBadge: "18 Dec",
+            title: "KP2 Winter Jam",
+            subtitle: "KP2 copy",
+            ctaText: "Watch",
+            redirectUrl: "https://youtube.com/2",
+            closingRedirectUrl: "/branches",
+            startDate: "2026-12-01",
+            endDate: "2026-12-26",
+          },
+        ),
+      );
+    updateWhere.mockResolvedValue(1);
+
+    const synced = await syncSpotlightToWebsites(
+      {
+        id: "shared",
+        isEnabled: true,
+        theme: "nye",
+        mediaType: "video",
+        mediaUrl: "https://images.kharis.org/nye.mp4",
+        media: [
+          { kind: "video", url: "https://images.kharis.org/nye.mp4", label: "Video" },
+          { kind: "poster", url: "https://images.kharis.org/year.jpg", label: "2027" },
+        ],
+        pillLabel: "Shared",
+        dateBadge: "Shared",
+        title: "Shared Title Should Not Overwrite",
+        subtitle: "Shared Subtitle",
+        ctaText: "CTA",
+        redirectUrl: "/locations",
+        startDate: "2026-12-27",
+        endDate: "2027-01-02",
+      },
+      { mascotChristmasHat: false },
+      "media",
+    );
+
+    expect(updateWhere).toHaveBeenCalledTimes(2);
+    expect(synced.kharis.title).toBe("Kharis Christmas");
+    expect(synced.kharis.closingRedirectUrl).toBe("/locations");
+    expect(synced.kharis.media).toHaveLength(2);
+    expect(synced.kharis.mediaUrl).toBe("https://images.kharis.org/nye.mp4");
+    expect(synced.kp2.title).toBe("KP2 Winter Jam");
+    expect(synced.kp2.closingRedirectUrl).toBe("/branches");
+    expect(synced.kp2.media).toHaveLength(2);
+    expect(synced.kp2.mediaType).toBe("video");
+  });
+
+  it("syncSpotlightToWebsites updates full spotlight and seasonal while mapping closing routes", async () => {
+    list
+      .mockResolvedValueOnce(row("2026-12-01T10:00:00.000Z", { about: about("kharis") }))
+      .mockResolvedValueOnce(row("2026-12-01T10:00:00.000Z", { about: about("kp2") }));
+    updateWhere.mockResolvedValue(1);
+
+    const synced = await syncSpotlightToWebsites(
+      {
+        id: "nye-2027",
+        isEnabled: true,
+        theme: "nye",
+        mediaType: "video",
+        mediaUrl: "https://images.kharis.org/nye.mp4",
+        media: [
+          { kind: "video", url: "https://images.kharis.org/nye.mp4", label: "Video" },
+          { kind: "poster", url: "https://images.kharis.org/jan.jpg", label: "January" },
+        ],
+        pillLabel: "Crossover",
+        dateBadge: "31 Dec",
+        title: "Crossover Night 2027",
+        subtitle: "Step into 2027",
+        ctaText: "Watch",
+        redirectUrl: "https://youtube.com/live",
+        closingCtaText: "Find a Branch",
+        closingRedirectUrl: "/locations",
+        startDate: "2026-12-27",
+        endDate: "2027-01-02",
+      },
+      { mascotChristmasHat: false },
+      "full",
+    );
+
+    expect(synced.kharis.title).toBe("Crossover Night 2027");
+    expect(synced.kharis.closingRedirectUrl).toBe("/locations");
+    expect(synced.kp2.title).toBe("Crossover Night 2027");
+    expect(synced.kp2.closingRedirectUrl).toBe("/branches");
+    expect(synced.kp2.media).toHaveLength(2);
   });
 });
