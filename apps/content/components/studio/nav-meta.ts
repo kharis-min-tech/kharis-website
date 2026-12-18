@@ -48,7 +48,7 @@ export const SECTION_HINTS: Record<string, string> = {
   "/documents": "Governance and fasting PDF uploads.",
   "/site-contents": "Homepage and page section images and videos.",
   "/spotlight": "Seasonal and announcement pop-up modal.",
-  "/fasting": "Fasting toggle, schedule cover picture, and booklet PDF.",
+  "/fasting": "Fasting toggle, schedule cover photo or video, and booklet PDF.",
   "/testimonies": "Stories of what God has done. General lists every site.",
   "/visitors": "People who planned a visit.",
   "/messages": "Contact form inbox.",

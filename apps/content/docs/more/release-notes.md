@@ -4,6 +4,12 @@ What's changed in Content Studio, newest first.
 
 ## December 2026
 
+### Seasonal Spotlight, Fasting & Interactive Booklet
+
+- New **Spotlight** editor for seasonal campaigns (**Christmas**, **New Year**, **Convention**, and **Custom** themes), up to 4 mixed photos and videos, the **Mochi Christmas hat** mascot toggle, and **General → Spotlight** sync to both Kharis Website and KP2 Website. See [Spotlight](/studio/spotlight).
+- New **Fasting** editor to show or hide the Fasting navigation menu, set schedule dates, upload an optional **image or video** schedule cover, attach the booklet PDF, or sync both sites from **General → Fasting**. See [Fasting](/studio/fasting).
+- **View Booklet** on `/fasting/schedule` now opens an interactive two-page flipbook reader on `/fasting/booklet` with zoom, page jump, fullscreen, and **Download Booklet (PDF)** underneath.
+
 ### "Website admin" is now "Workspace admin"
 
 - The role is unchanged -- same reach, same accounts, nothing to redo. Only the

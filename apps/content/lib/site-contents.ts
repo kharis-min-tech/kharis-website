@@ -1,6 +1,7 @@
 import { studioData } from "./studio-data";
 import { assertNoLocalOnlyAddresses } from "./local-only-media";
 import {
+  DEFAULT_FASTING_SETTINGS,
   cleanFastingSettings,
   cleanSeasonalFeatures,
   parseFastingSettings,
@@ -561,6 +562,74 @@ export async function saveFastingSettings(
   }
 
   throw new Error("Fasting settings are being saved by someone else. Try again in a moment.");
+}
+
+export type FastingSyncMode = "media" | "full";
+
+/**
+ * Sync Fasting from General -> Fasting to both `site_contents_kharis` and
+ * `site_contents_kp2`.
+ * - `"media"` updates only the schedule cover photo/video, its alt text, and the
+ *   booklet PDF link while keeping each site's toggle, dates, and copy intact.
+ * - `"full"` updates all Fasting settings on both sites.
+ */
+export async function syncFastingToWebsites(
+  settings: FastingSettings,
+  mode: FastingSyncMode,
+): Promise<{ kharis: FastingSettings; kp2: FastingSettings }> {
+  const cleaned = cleanFastingSettings(settings);
+  assertNoLocalOnlyAddresses(
+    mode === "full" ? cleaned : { coverImageUrl: cleaned.coverImageUrl, pdfUrl: cleaned.pdfUrl },
+    "fasting",
+  );
+  const targets: readonly SiteContentsWorkspace[] = ["kharis", "kp2"];
+  const results = {} as Record<SiteContentsWorkspace, FastingSettings>;
+
+  for (const workspace of targets) {
+    const key = siteContentsConfigKey(workspace);
+    let savedFasting: FastingSettings | null = null;
+
+    for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+      const [row] = await studioData.list<{ value: unknown }>("app_config", {
+        where: { key },
+        limit: 1,
+      });
+      const stored = parseSiteContents(workspace, row?.value);
+
+      const nextFasting: FastingSettings =
+        mode === "media"
+          ? cleanFastingSettings({
+              ...(stored.fasting ?? DEFAULT_FASTING_SETTINGS),
+              coverImageUrl: cleaned.coverImageUrl,
+              coverMediaType: cleaned.coverMediaType,
+              coverImageAlt: cleaned.coverImageAlt,
+              pdfUrl: cleaned.pdfUrl,
+            })
+          : cleaned;
+
+      const next: SiteContents = {
+        pages: stored.pages,
+        updatedAt: new Date().toISOString(),
+        ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+        fasting: nextFasting,
+        ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
+      };
+
+      if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
+        savedFasting = nextFasting;
+        break;
+      }
+    }
+
+    if (!savedFasting) {
+      throw new Error(
+        `${workspace === "kp2" ? "KP2" : "Kharis"} fasting settings are being saved by someone else. Try again in a moment.`,
+      );
+    }
+    results[workspace] = savedFasting;
+  }
+
+  return results;
 }
 
 export async function getSeasonalFeatures(
