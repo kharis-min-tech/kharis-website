@@ -10,6 +10,8 @@ Never shown to anyone but a super admin. It holds the shared content and the stu
 
 | Section           | Super admin | Workspace admin | Branch admin |
 | ----------------- | ----------- | --------------- | ------------ |
+| Spotlight         | ✓           |                 |              |
+| Fasting           | ✓           |                 |              |
 | Branches          | ✓           |                 |              |
 | Department Videos | ✓           |                 |              |
 | Documents         | ✓           |                 |              |
@@ -35,6 +37,8 @@ Never shown to anyone but a super admin. It holds the shared content and the stu
 | Section       | Super admin | Workspace admin | Branch admin              |
 | ------------- | ----------- | --------------- | ------------------------- |
 | Site contents | ✓           | ✓               |                           |
+| Spotlight     | ✓           | ✓               |                           |
+| Fasting       | ✓           | ✓               |                           |
 | Branches      | ✓           | Its branches    | Their branches            |
 | Events        | ✓           | ✓               | Events for their branches |
 | Announcements | ✓           | ✓               |                           |
@@ -46,6 +50,8 @@ Never shown to anyone but a super admin. It holds the shared content and the stu
 | Section       | Super admin | Workspace admin | Branch admin              |
 | ------------- | ----------- | --------------- | ------------------------- |
 | Site contents | ✓           | ✓               |                           |
+| Spotlight     | ✓           | ✓               |                           |
+| Fasting       | ✓           | ✓               |                           |
 | Branches      | ✓           | Its branches    | Their branches            |
 | Events        | ✓           | ✓               | Events for their branches |
 | Announcements | ✓           | ✓               |                           |

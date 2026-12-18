@@ -504,12 +504,14 @@ export function PdfDrop({
   value,
   folder = "documents",
   subfolder,
+  preservePrevious = false,
   onChange,
 }: {
   label?: string;
   value: string;
   folder?: string;
   subfolder?: string | null;
+  preservePrevious?: boolean;
   onChange: (url: string, key?: string) => void | Promise<void>;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -519,7 +521,7 @@ export function PdfDrop({
     setUploading(true);
     try {
       const uploaded = await uploadDocument(file, folder, undefined, subfolder);
-      if (value) await clearUrl(value);
+      if (value && !preservePrevious) await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("PDF uploaded");
     } catch (error) {
@@ -530,7 +532,7 @@ export function PdfDrop({
   }
 
   async function clear() {
-    if (value) await clearUrl(value);
+    if (value && !preservePrevious) await clearUrl(value);
     await onChange("");
   }
 
@@ -612,6 +614,176 @@ export function PdfDrop({
             />
           </label>
         )}
+      </div>
+    </div>
+  );
+}
+
+const VIDEO_FILE_PATTERN = /\.(mp4|mov|m4v|webm|ogv)(\?|#|$)/i;
+
+function isVideoFile(file: File) {
+  return file.type.startsWith("video/") || VIDEO_FILE_PATTERN.test(file.name);
+}
+
+export function MediaDrop({
+  label,
+  value,
+  mediaType,
+  folder,
+  mediaBranchId,
+  subfolder,
+  preservePrevious = false,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  mediaType: "image" | "video";
+  folder?: string;
+  mediaBranchId?: string | null;
+  subfolder?: string | null;
+  preservePrevious?: boolean;
+  onChange: (url: string, kind: "image" | "video", key?: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [paste, setPaste] = useState("");
+  const [useDevLocal, setUseDevLocal] = useState(false);
+
+  const basePreviewSrc = safeMediaUrl(value);
+  const devFallbackSrc =
+    process.env.NODE_ENV === "development" &&
+    basePreviewSrc.startsWith("https://images.kharis.org/site-media/")
+      ? `/api/media/${basePreviewSrc.slice("https://images.kharis.org/".length)}`
+      : "";
+  const previewSrc = useDevLocal && devFallbackSrc ? devFallbackSrc : basePreviewSrc;
+
+  useEffect(() => {
+    setUseDevLocal(false);
+  }, [basePreviewSrc]);
+
+  async function takeFile(file: File | undefined) {
+    if (!file) return;
+    const video = isVideoFile(file);
+    setUploading(true);
+    setProgress(0);
+    try {
+      const uploaded = video
+        ? await uploadVideo(file, folder ?? "uploads", setProgress, mediaBranchId, subfolder)
+        : await uploadImage(file, folder ?? "uploads", setProgress, mediaBranchId, subfolder);
+      if (value && !preservePrevious && folder !== "site-contents") await clearUrl(value);
+      onChange(uploaded.url, video ? "video" : "image", uploaded.path);
+      toast.success(video ? "Video uploaded" : "Image uploaded");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Upload failed");
+    } finally {
+      setUploading(false);
+      setProgress(null);
+    }
+  }
+
+  function applyPastedUrl() {
+    const safe = safeMediaUrl(paste);
+    if (safe) {
+      const kind = VIDEO_FILE_PATTERN.test(safe) ? "video" : "image";
+      onChange(safe, kind);
+    } else if (paste.trim()) {
+      toast.error("Enter a valid http(s) or relative image or video URL.");
+    }
+    setPaste("");
+  }
+
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium">{label}</p>
+      <label
+        className={cn(
+          "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background px-4 py-4 text-center text-sm text-muted-foreground",
+          uploading && "opacity-60",
+        )}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          void takeFile(event.dataTransfer.files[0]);
+        }}
+      >
+        {previewSrc ? (
+          mediaType === "video" ? (
+            <video
+              src={previewSrc}
+              muted
+              playsInline
+              preload="metadata"
+              onError={() => {
+                if (!useDevLocal && devFallbackSrc) setUseDevLocal(true);
+              }}
+              className="max-h-36 rounded-md bg-black object-contain"
+            />
+          ) : (
+            <img
+              src={previewSrc}
+              alt=""
+              onError={() => {
+                if (!useDevLocal && devFallbackSrc) setUseDevLocal(true);
+              }}
+              className="max-h-36 rounded-md object-cover"
+            />
+          )
+        ) : (
+          <div className="flex items-center gap-2">
+            <ImagePlus className="h-5 w-5" />
+            <Video className="h-5 w-5" />
+          </div>
+        )}
+        <span>
+          {uploading
+            ? `Uploading${progress != null ? ` ${progress}%` : "…"}`
+            : "Drop an image or video (.mp4, .mov, .webm), or click to browse"}
+        </span>
+        {progress != null ? (
+          <span className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-muted">
+            <span className="block h-full bg-primary" style={{ width: `${progress}%` }} />
+          </span>
+        ) : null}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm"
+          className="sr-only"
+          disabled={uploading}
+          onChange={(event) => {
+            void takeFile(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      <div className="mt-2 flex gap-2">
+        <Input
+          value={paste}
+          placeholder="Or paste an image or video URL"
+          onChange={(event) => setPaste(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              applyPastedUrl();
+            }
+          }}
+        />
+        <Button type="button" variant="outline" onClick={applyPastedUrl}>
+          Use URL
+        </Button>
+        {value ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Remove media"
+            onClick={() => {
+              if (!preservePrevious && folder !== "site-contents") void clearUrl(value);
+              onChange("", "image");
+            }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        ) : null}
       </div>
     </div>
   );

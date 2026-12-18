@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Download } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Download } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,11 +13,13 @@ import {
   FASTING_GUIDE,
   FASTING_SCHEDULE,
   fastingToolbarLabel,
+  resolveFastingCoverMediaType,
   type FastingSettings,
 } from "../../../../../shared/fasting";
+import { FastingBookletViewer } from "../../../../../shared/fasting/FastingBookletViewer";
 
 interface FastingExperienceProps {
-  page: "schedule" | "guide";
+  page: "schedule" | "booklet" | "guide";
   schedule?: FastingSettings;
 }
 
@@ -39,30 +41,49 @@ function ScheduleContent({ schedule }: { schedule: FastingSettings }) {
   const rawCoverUrl = schedule.coverImageUrl.trim();
   const devFallbackUrl = devLocalMediaFallback(rawCoverUrl);
   const resolvedCoverUrl = useDevLocalCover && devFallbackUrl ? devFallbackUrl : rawCoverUrl;
-  const showCoverImage = Boolean(resolvedCoverUrl) && failedCoverUrl !== rawCoverUrl;
+  const showCoverMedia = Boolean(resolvedCoverUrl) && failedCoverUrl !== rawCoverUrl;
+  const isCoverVideo = showCoverMedia && resolveFastingCoverMediaType(schedule) === "video";
   const dateBadge = schedule.dateBadge.trim() || FASTING_SCHEDULE.badge;
   const title = schedule.title.trim() || FASTING_SCHEDULE.title;
-  const downloadLabel = schedule.downloadLabel.trim() || FASTING_SCHEDULE.downloadLabel;
 
   useEffect(() => {
     setUseDevLocalCover(false);
   }, [rawCoverUrl]);
 
-  const coverBox = showCoverImage ? (
+  const handleCoverError = () => {
+    if (!useDevLocalCover && devFallbackUrl) {
+      setUseDevLocalCover(true);
+      return;
+    }
+    setFailedCoverUrl(rawCoverUrl);
+  };
+
+  const coverBox = showCoverMedia ? (
     <div className="mx-auto max-w-lg overflow-hidden rounded-none border border-[var(--line-strong)] bg-[var(--surface-1)]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- uses cdnImage per AGENTS.md */}
-      <img
-        src={cdnImage(resolvedCoverUrl, { width: 1200, quality: 86 })}
-        alt={schedule.coverImageAlt || title}
-        onError={() => {
-          if (!useDevLocalCover && devFallbackUrl) {
-            setUseDevLocalCover(true);
-            return;
-          }
-          setFailedCoverUrl(rawCoverUrl);
-        }}
-        className="block h-auto w-full object-contain"
-      />
+      {isCoverVideo ? (
+        <video
+          src={resolvedCoverUrl}
+          controls
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={schedule.coverImageAlt || title}
+          onError={handleCoverError}
+          className="block h-auto w-full bg-black object-contain"
+        />
+      ) : (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- uses cdnImage per AGENTS.md */}
+          <img
+            src={cdnImage(resolvedCoverUrl, { width: 1200, quality: 86 })}
+            alt={schedule.coverImageAlt || title}
+            onError={handleCoverError}
+            className="block h-auto w-full object-contain"
+          />
+        </>
+      )}
     </div>
   ) : (
     <div
@@ -114,29 +135,27 @@ function ScheduleContent({ schedule }: { schedule: FastingSettings }) {
           </div>
 
           <div className="p-6 md:p-10">
-            {hasBooklet ? (
-              <a
-                href="/api/fasting-booklet"
-                download
-                aria-label={`${downloadLabel} — ${title}`}
+            {hasBooklet && !isCoverVideo ? (
+              <Link
+                href="/fasting/booklet"
+                aria-label={`${FASTING_SCHEDULE.viewBookletLabel} — ${title}`}
                 className="block no-underline transition hover:opacity-95"
               >
                 {coverBox}
-              </a>
+              </Link>
             ) : (
               coverBox
             )}
 
             <div className="mt-8 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
               {hasBooklet ? (
-                <a
-                  href="/api/fasting-booklet"
-                  download
+                <Link
+                  href="/fasting/booklet"
                   className="inline-flex items-center justify-center gap-2 rounded-none bg-[#ffde59] px-7 py-3.5 text-sm font-extrabold text-[#0c0814] no-underline transition hover:bg-[#ffe785]"
                 >
-                  <Download className="h-4 w-4" aria-hidden />
-                  <span>{downloadLabel}</span>
-                </a>
+                  <BookOpen className="h-4 w-4" aria-hidden />
+                  <span>{FASTING_SCHEDULE.viewBookletLabel}</span>
+                </Link>
               ) : (
                 <button
                   type="button"
@@ -144,8 +163,8 @@ function ScheduleContent({ schedule }: { schedule: FastingSettings }) {
                   title="Fasting booklet PDF will be linked from Content Studio when published"
                   className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-none bg-[#ffde59]/85 px-7 py-3.5 text-sm font-extrabold text-[#0c0814]"
                 >
-                  <Download className="h-4 w-4" aria-hidden />
-                  <span>{downloadLabel}</span>
+                  <BookOpen className="h-4 w-4" aria-hidden />
+                  <span>{FASTING_SCHEDULE.viewBookletLabel}</span>
                 </button>
               )}
 
@@ -158,6 +177,90 @@ function ScheduleContent({ schedule }: { schedule: FastingSettings }) {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function BookletContent({ schedule }: { schedule: FastingSettings }) {
+  const hasBooklet = Boolean(schedule.pdfUrl.trim());
+  const dateBadge = schedule.dateBadge.trim() || FASTING_SCHEDULE.badge;
+  const title = schedule.title.trim() || FASTING_SCHEDULE.title;
+  const downloadLabel = schedule.downloadLabel.trim() || FASTING_SCHEDULE.downloadLabel;
+
+  return (
+    <>
+      <section
+        className="relative overflow-hidden border-b border-white/10 bg-[#0c0814] pt-28 pb-10 md:pt-36 md:pb-12"
+        style={{
+          backgroundImage:
+            "radial-gradient(60% 90% at 50% 0%, rgba(99, 14, 212, 0.34) 0%, rgba(12, 8, 20, 0) 72%)",
+        }}
+      >
+        <div className="mx-auto max-w-5xl px-5 text-center md:px-8">
+          <Link
+            href="/fasting/schedule"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 no-underline transition hover:text-[#ffde59]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            <span>Back to Fasting Schedule</span>
+          </Link>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight !text-white sm:text-4xl md:text-5xl">
+            {title}
+          </h1>
+          <p className="mt-2 text-sm font-bold tracking-[0.06em] text-[#ffde59] md:text-base">
+            {dateBadge}
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        {hasBooklet ? (
+          <FastingBookletViewer
+            pdfUrl="/api/fasting-booklet?inline=1"
+            title={title}
+            variant="kharis"
+          />
+        ) : (
+          <div className="border border-[var(--line-strong)] bg-[var(--surface-raised)] p-10 text-center">
+            <p className="text-base font-bold text-[var(--fg)]">
+              The fasting booklet PDF has not been published yet.
+            </p>
+            <p className="mt-2 text-sm text-[var(--fg-soft)]">
+              Please check back soon or view the six-step Fasting Guide in the meantime.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
+          {hasBooklet ? (
+            <a
+              href="/api/fasting-booklet"
+              download
+              className="inline-flex items-center justify-center gap-2 rounded-none bg-[#ffde59] px-7 py-3.5 text-sm font-extrabold text-[#0c0814] no-underline transition hover:bg-[#ffe785]"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              <span>{downloadLabel}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-none bg-[#ffde59]/85 px-7 py-3.5 text-sm font-extrabold text-[#0c0814]"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              <span>{downloadLabel}</span>
+            </button>
+          )}
+
+          <Link
+            href="/fasting/guide"
+            className="inline-flex items-center justify-center gap-2 rounded-none border border-[var(--line-strong)] bg-transparent px-7 py-3.5 text-sm font-bold text-[var(--fg)] no-underline transition hover:border-[var(--purple)] hover:bg-[var(--surface-1)] hover:text-[var(--purple)]"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden />
+            <span>{FASTING_SCHEDULE.guideCtaLabel}</span>
+          </Link>
         </div>
       </section>
     </>
@@ -306,6 +409,8 @@ export function FastingExperience({ page, schedule }: FastingExperienceProps) {
       <main>
         {page === "schedule" ? (
           <ScheduleContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
+        ) : page === "booklet" ? (
+          <BookletContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
         ) : (
           <GuideContent />
         )}

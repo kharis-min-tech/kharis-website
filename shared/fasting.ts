@@ -29,9 +29,12 @@ export const FASTING_SCHEDULE = {
   toolbarLabel: "Fasting Booklet · 1st - 21st June 2026",
   coverBrandKharis: "KHARIS CHURCH",
   coverBrandKp2: "KP2 · KHARIS PHASE 2",
+  viewBookletLabel: "View Booklet",
   downloadLabel: "Download Booklet (PDF)",
   guideCtaLabel: "Fasting Guide",
 } as const;
+
+export type FastingCoverMediaType = "image" | "video";
 
 export interface FastingSettings {
   /** Controls whether the Fasting dropdown is shown in site navigation. */
@@ -40,9 +43,11 @@ export interface FastingSettings {
   dateBadge: string;
   /** Main schedule title. */
   title: string;
-  /** Optional picture URL that replaces the default purple schedule cover box. */
+  /** Optional picture or video URL that replaces the default purple schedule cover box. */
   coverImageUrl: string;
-  /** Alt text for the optional schedule cover picture. */
+  /** Whether the optional schedule cover is an image or video (auto-detected for .mp4/.mov/.webm). */
+  coverMediaType?: FastingCoverMediaType;
+  /** Alt text / accessible label for the optional schedule cover media. */
   coverImageAlt: string;
   /** PDF file URL (uploaded in Content Studio or pasted directly) for booklet download. */
   pdfUrl: string;
@@ -73,14 +78,36 @@ function readTrimmed(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const FASTING_VIDEO_URL_PATTERN = /\.(mp4|mov|m4v|webm|ogv)(\?|#|$)/i;
+
+export function isFastingVideoUrl(url: string | null | undefined): boolean {
+  const trimmed = readTrimmed(url);
+  return Boolean(trimmed) && FASTING_VIDEO_URL_PATTERN.test(trimmed);
+}
+
+export function resolveFastingCoverMediaType(
+  settings: Pick<FastingSettings, "coverImageUrl" | "coverMediaType">,
+): FastingCoverMediaType {
+  if (settings.coverMediaType === "video") return "video";
+  if (settings.coverMediaType === "image") {
+    return isFastingVideoUrl(settings.coverImageUrl) ? "video" : "image";
+  }
+  return isFastingVideoUrl(settings.coverImageUrl) ? "video" : "image";
+}
+
 export function cleanFastingSettings(input: Partial<FastingSettings>): FastingSettings {
   const title = readTrimmed(input.title) || DEFAULT_FASTING_SETTINGS.title;
+  const coverImageUrl = readTrimmed(input.coverImageUrl);
+  const isVideo =
+    Boolean(coverImageUrl) &&
+    (input.coverMediaType === "video" || isFastingVideoUrl(coverImageUrl));
   return {
     isEnabled:
       typeof input.isEnabled === "boolean" ? input.isEnabled : DEFAULT_FASTING_SETTINGS.isEnabled,
     dateBadge: readTrimmed(input.dateBadge) || DEFAULT_FASTING_SETTINGS.dateBadge,
     title,
-    coverImageUrl: readTrimmed(input.coverImageUrl),
+    coverImageUrl,
+    ...(isVideo ? { coverMediaType: "video" as const } : {}),
     coverImageAlt: readTrimmed(input.coverImageAlt) || title,
     pdfUrl: readTrimmed(input.pdfUrl),
     downloadLabel: readTrimmed(input.downloadLabel) || DEFAULT_FASTING_SETTINGS.downloadLabel,
@@ -90,11 +117,15 @@ export function cleanFastingSettings(input: Partial<FastingSettings>): FastingSe
 export function parseFastingSettings(value: unknown): FastingSettings | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
+  const rawType = row.coverMediaType;
+  const coverMediaType: FastingCoverMediaType | undefined =
+    rawType === "video" || rawType === "image" ? rawType : undefined;
   return cleanFastingSettings({
     isEnabled: typeof row.isEnabled === "boolean" ? row.isEnabled : undefined,
     dateBadge: readTrimmed(row.dateBadge),
     title: readTrimmed(row.title),
     coverImageUrl: readTrimmed(row.coverImageUrl),
+    coverMediaType,
     coverImageAlt: readTrimmed(row.coverImageAlt),
     pdfUrl: readTrimmed(row.pdfUrl),
     downloadLabel: readTrimmed(row.downloadLabel),
@@ -122,6 +153,50 @@ export function parseSeasonalFeatures(value: unknown): SeasonalFeatures | null {
 export function fastingToolbarLabel(dateBadge: string): string {
   const trimmed = dateBadge.trim();
   return trimmed ? `Fasting Booklet · ${trimmed}` : "Fasting Booklet";
+}
+
+/** Returns the 1-based page numbers visible for a given active page in single or two-page spread mode. */
+export function getVisibleBookletPages(
+  currentPage: number,
+  numPages: number,
+  spreadMode: boolean,
+): number[] {
+  if (numPages <= 0) return [];
+  const clamped = Math.max(1, Math.min(numPages, Math.floor(currentPage)));
+  if (!spreadMode || numPages === 1) return [clamped];
+  // Page 1 is the front cover shown solo.
+  if (clamped === 1) return [1];
+  // Interior pages pair as [2, 3], [4, 5], ...
+  const left = clamped % 2 === 0 ? clamped : clamped - 1;
+  const right = left + 1;
+  return right <= numPages ? [left, right] : [left];
+}
+
+/** Returns the next active page when turning forward in the booklet viewer. */
+export function nextBookletPage(
+  currentPage: number,
+  numPages: number,
+  spreadMode: boolean,
+): number {
+  if (numPages <= 0) return 1;
+  const visible = getVisibleBookletPages(currentPage, numPages, spreadMode);
+  const lastVisible = visible[visible.length - 1] ?? currentPage;
+  return Math.min(numPages, lastVisible + 1);
+}
+
+/** Returns the previous active page when turning backward in the booklet viewer. */
+export function prevBookletPage(
+  currentPage: number,
+  numPages: number,
+  spreadMode: boolean,
+): number {
+  if (numPages <= 0) return 1;
+  const visible = getVisibleBookletPages(currentPage, numPages, spreadMode);
+  const firstVisible = visible[0] ?? currentPage;
+  if (firstVisible <= 1) return 1;
+  if (!spreadMode) return firstVisible - 1;
+  if (firstVisible === 2) return 1;
+  return Math.max(1, firstVisible - 2);
 }
 
 /**
