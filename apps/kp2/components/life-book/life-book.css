@@ -2334,3 +2334,12 @@
 .lb-events:has(.lb-dither[data-ready])::before {
   display: none;
 }
+
+/* The site gives every button and link `touch-action: manipulation` on phones (to drop the tap
+   delay). Inside the book that also lets the browser claim sideways pans, so a swipe starting
+   on a chapter button was cancelled after its first move (each page face clips its contents,
+   so the book's own `pan-y` doesn't reach them). `pan-y` keeps vertical scrolling and the
+   instant tap, and leaves sideways movement to the page-turn drag. */
+.lb-book :is(button, a) {
+  touch-action: pan-y;
+}

@@ -655,6 +655,8 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
   // left alone so the page still scrolls.
   const drag = useRef<{
     id: number;
+    /** The touch began on a button or link (a still touch is that control's tap). */
+    onControl: boolean;
     x: number;
     y: number;
     axis: "x" | "y" | null;
@@ -707,11 +709,26 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     }
   };
 
+  // After a sideways drag the browser still fires a click on whatever the finger lifted over
+  // (often a chapter button on the contents page); swallow it so a swipe never opens a chapter.
+  const swallowClickUntil = useRef(0);
+  const onClickCapture = (event: React.MouseEvent) => {
+    if (performance.now() > swallowClickUntil.current) return;
+    swallowClickUntil.current = 0;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   const onPointerDown = (event: React.PointerEvent) => {
     if (reduce || (event.pointerType === "mouse" && event.button !== 0)) return;
-    if ((event.target as HTMLElement).closest("button, a, video, input")) return;
+    // Drags may start anywhere, buttons included: most of the contents page is chapter buttons,
+    // and refusing to start there left swipes dead over it. A touch that doesn't move is still
+    // a tap on the button; one that moves sideways turns the page and its click is swallowed.
+    if ((event.target as HTMLElement).closest("input, select, textarea")) return;
+    const onControl = Boolean((event.target as HTMLElement).closest("button, a"));
     drag.current = {
       id: event.pointerId,
+      onControl,
       x: event.clientX,
       y: event.clientY,
       axis: null,
@@ -779,6 +796,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     if (!d || !book) return;
     if (d.axis === "x") {
       setGrabbing(false);
+      swallowClickUntil.current = performance.now() + 350;
       if (d.leaf < 0) return;
       // Progress towards finishing this turn, and how fast it was heading there (per ms).
       const progress = d.forward ? d.t : 1 - d.t;
@@ -790,7 +808,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
       return;
     }
     // A tap on a phone: right side goes forward, left side goes back.
-    if (d.axis === null && compact) {
+    if (d.axis === null && compact && !d.onControl) {
       const rect = book.getBoundingClientRect();
       const at = (event.clientX - rect.left) / rect.width;
       if (at > 0.72) goToState(Math.round(swipeTurn.get()) + 1);
@@ -961,6 +979,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
+            onClickCapture={onClickCapture}
           >
             <div className="lb-book__board lb-book__board--left" aria-hidden="true">
               <span className="lb-book__plate">
