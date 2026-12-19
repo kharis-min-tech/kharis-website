@@ -6160,6 +6160,13 @@ html[data-theme="light"] .msg-tile--series:focus-visible .msg-tile__cta {
 }
 
 /* Floating theme toggle — bottom-left so it never fights the chat launcher */
+/* The Spotlight button sits above everything so it is never lost behind the
+   page, which also puts it over any dialog's own foot. While a dialog is open
+   it stands aside. */
+body:has([aria-modal="true"]) .spotlight-pill {
+  display: none;
+}
+
 .floating-theme-toggle {
   position: fixed;
   bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));

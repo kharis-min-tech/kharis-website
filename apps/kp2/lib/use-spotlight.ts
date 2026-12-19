@@ -6,31 +6,8 @@ import {
   KP2_SPOTLIGHT_PRESETS,
   classifyRedirectUrl,
   isSpotlightActive,
-  spotlightDismissKey,
   type SpotlightCampaign,
 } from "@/lib/spotlight";
-
-function kp2DismissKey(campaignId: string) {
-  return `kp2:${spotlightDismissKey(campaignId)}`;
-}
-
-function readDismissed(campaignId: string): boolean {
-  if (!campaignId) return false;
-  try {
-    return window.sessionStorage.getItem(kp2DismissKey(campaignId)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeDismissed(campaignId: string) {
-  if (!campaignId) return;
-  try {
-    window.sessionStorage.setItem(kp2DismissKey(campaignId), "1");
-  } catch {
-    // Ignore storage errors (private browsing / disabled storage).
-  }
-}
 
 function readPreviewPreset(): SpotlightCampaign | null {
   if (process.env.NODE_ENV === "production") return null;
@@ -102,46 +79,40 @@ export function useKp2Spotlight(campaign: SpotlightCampaign | null) {
       return;
     }
 
-    if (previewCampaign) {
-      setDismissed(false);
-      setIsOpen(true);
-      return;
-    }
-
-    const alreadyDismissed = readDismissed(campaignId);
-    setDismissed(alreadyDismissed);
-    setIsOpen(!alreadyDismissed);
-  }, [isActive, campaignId, previewCampaign]);
+    setDismissed(false);
+    setIsOpen(true);
+  }, [isActive, campaignId]);
 
   const dismiss = useCallback(() => {
-    if (campaignId && !previewCampaign) writeDismissed(campaignId);
     setDismissed(true);
     setIsOpen(false);
-  }, [campaignId, previewCampaign]);
+  }, []);
 
   const reopen = useCallback(() => {
     if (!isActive) return;
     setIsOpen(true);
   }, [isActive]);
 
-  const consumeAndNavigate = useCallback(() => {
-    if (!effectiveCampaign) return;
-    if (campaignId && !previewCampaign) writeDismissed(campaignId);
-    setDismissed(true);
-    setIsOpen(false);
+  const consumeAndNavigate = useCallback(
+    (overrideUrl?: string) => {
+      if (!effectiveCampaign) return;
+      setDismissed(true);
+      setIsOpen(false);
 
-    const target = classifyRedirectUrl(effectiveCampaign.redirectUrl);
-    if (target.kind === "internal") {
-      const stripped = target.href.startsWith("/kp2/")
-        ? target.href.slice(4)
-        : target.href === "/kp2"
-          ? "/"
-          : target.href;
-      router.push(stripped);
-    } else if (target.kind === "external") {
-      window.open(target.href, "_blank", "noopener,noreferrer");
-    }
-  }, [effectiveCampaign, campaignId, previewCampaign, router]);
+      const target = classifyRedirectUrl(overrideUrl ?? effectiveCampaign.redirectUrl);
+      if (target.kind === "internal") {
+        const stripped = target.href.startsWith("/kp2/")
+          ? target.href.slice(4)
+          : target.href === "/kp2"
+            ? "/"
+            : target.href;
+        router.push(stripped);
+      } else if (target.kind === "external") {
+        window.open(target.href, "_blank", "noopener,noreferrer");
+      }
+    },
+    [effectiveCampaign, router],
+  );
 
   return {
     activeCampaign: effectiveCampaign,

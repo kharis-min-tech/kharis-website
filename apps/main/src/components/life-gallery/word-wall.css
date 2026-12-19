@@ -19,6 +19,8 @@
   inset: 0;
   overflow: hidden;
   cursor: grab;
+  /* A sideways swipe is the wall's; up and down is the page's. */
+  touch-action: pan-y;
   /* The two names the rest of this file is written in. Everything the
      paper is made of comes from these, so the theme switch moves the
      whole wall with one change. */
@@ -113,7 +115,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 58%; /* SHEET in life-gallery/WordWall.tsx */
+  top: var(--sheet, 58%); /* SHEET in life-gallery/WordWall.tsx */
   bottom: 0;
   padding: 0;
   background: none;
@@ -125,8 +127,14 @@
    so the letters standing on it light up with it. That is the one place
    the word and the wall are visibly the same surface. */
 .word-wall__strip:has(.word-wall__grab:hover),
-.word-wall__strip:has(.word-wall__grab:focus-visible) {
+.word-wall__strip:has(.word-wall__grab:focus-visible),
+.word-wall__strip[data-over] {
   filter: brightness(1.12);
+}
+
+/* Inside a letter: the same photograph, so the same pointer as its foot. */
+.word-wall__strip[data-over] {
+  cursor: pointer;
 }
 
 .word-wall__grab:focus-visible {
@@ -168,7 +176,7 @@ so
   left: 0;
   top: 0;
   width: 100%;
-  height: 58%;
+  height: var(--sheet, 58%);
   pointer-events: none;
 }
 
@@ -186,7 +194,7 @@ so
 .word-wall__plaque {
   position: absolute;
   left: 50%;
-  top: 58%; /* SHEET in life-gallery/WordWall.tsx */
+  top: var(--sheet, 58%); /* SHEET in life-gallery/WordWall.tsx */
   transform: translateX(-50%);
   max-width: min(34rem, 86vw);
   padding: 0.85rem 1.6rem 1rem;
@@ -209,6 +217,24 @@ so
 .word-wall__title:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
+}
+
+/* On a phone the plaque is given its width outright. Pinned at the middle
+   and pulled back by half, it otherwise shrinks to the half of the screen
+   right of centre, and the heading and its line wrap a word at a time. */
+@media (max-width: 700px) {
+  .word-wall__plaque {
+    width: min(34rem, 90vw);
+    padding: 0.75rem 1rem 0.85rem;
+  }
+
+  .word-wall__title {
+    letter-spacing: 0.16em;
+  }
+
+  .word-wall__lede {
+    font-size: 0.85rem;
+  }
 }
 
 /* One line under it, for what the word cannot say. */
@@ -252,25 +278,6 @@ so
   margin-top: 0;
 }
 
-.word-wall__hint-dot {
-  width: 7px;
-  height: 7px;
-  background: #ffde59;
-  animation: word-wall-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@keyframes word-wall-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.72);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* Stacked over the hint and anchored to the same edge, not centred: a
    centred plate recentres itself on every title, so the caption hopped
    sideways by the width difference each time the pointer crossed into
@@ -303,7 +310,6 @@ so
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word-wall__hint-dot,
   .word-wall__strip {
     animation: none;
     transition: none;

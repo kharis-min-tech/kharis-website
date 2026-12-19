@@ -184,7 +184,7 @@ export function SpotlightBackdropFX({ theme }: { theme: SpotlightTheme }) {
             ctx.beginPath();
             ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
             ctx.fillStyle = flake.warm
-              ? `rgba(255, 226, 138, ${flake.alpha * 0.85})`
+              ? `rgba(218, 174, 114, ${flake.alpha * 0.88})`
               : `rgba(255, 255, 255, ${flake.alpha})`;
             ctx.fill();
           }

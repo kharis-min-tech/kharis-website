@@ -46,11 +46,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHURCH_VALUES } from "@/lib/church-values";
 import { cdnImage } from "@/lib/image-cdn";
 import type { LifeActivity, LifeActivitySlug } from "@/lib/life-activities";
-import { allWorks, galleryWorks, LIFE_GALLERY_WIDE_QUERY } from "@/lib/life-gallery";
-import { useMediaQuery } from "@/lib/use-media-query";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { allWorks } from "@/lib/life-gallery";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { ActivityDetail, type FastingDocument } from "./life-gallery/ActivityDetail";
-import { TouchWalkthrough } from "./life-gallery/TouchWalkthrough";
 import "./life-gallery.css";
 
 /**
@@ -150,48 +149,68 @@ export type LifeGalleryProps = {
 };
 
 /**
- * The switch between the two. Rendered once over the gallery and once at the
- * head of the list, rather than moved between them, because a control that
- * jumps when you use it is a control you have to find again.
+ * The way from one to the other: one button, naming where it goes. It used
+ * to be a two-part Gallery/List switch in both places, and half of each was
+ * the place you were already standing in.
  */
-function ViewSwitch({
-  view,
-  onGallery,
-  onList,
+function GoTo({
+  label,
+  onClick,
+  direction,
   className,
 }: {
-  view: "gallery" | "list";
-  onGallery: () => void;
-  onList: () => void;
+  label: string;
+  onClick: () => void;
+  /** Which way the page moves, when the list is under the wall. */
+  direction?: "down" | "up";
   className: string;
 }) {
+  const Arrow = direction === "down" ? ArrowDown : direction === "up" ? ArrowUp : null;
   return (
-    <div className={className} role="group" aria-label="How to browse">
-      <button
-        type="button"
-        className="life-gallery__tab"
-        aria-pressed={view === "gallery"}
-        onClick={onGallery}
-      >
-        Gallery
-      </button>
-      <button
-        type="button"
-        className="life-gallery__tab"
-        aria-pressed={view === "list"}
-        onClick={onList}
-      >
-        List
+    <div className={className}>
+      <button type="button" className="life-gallery__tab life-gallery__go" onClick={onClick}>
+        {label}
+        {Arrow ? <Arrow aria-hidden className="life-gallery__go-arrow" /> : null}
       </button>
     </div>
   );
 }
 
+/* A slower, eased glide than the browser's own smooth scroll, which on a
+   phone is quick and stops dead. The page asks for `scroll-behavior: smooth`
+   on html, so each step is written as "instant" or the browser would ease
+   every frame again. A touch, wheel or key from the visitor lets go of it. */
+function glideTo(top: number): () => void {
+  const from = window.scrollY;
+  const distance = top - from;
+  if (Math.abs(distance) < 2) return () => {};
+  const duration = Math.min(1200, Math.max(800, Math.abs(distance) * 0.9));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let frame = 0;
+  let start = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  const step = (now: number) => {
+    if (!start) start = now;
+    const t = Math.min(1, (now - start) / duration);
+    window.scrollTo({ top: from + distance * ease(t), behavior: "instant" });
+    if (t < 1) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  frame = requestAnimationFrame(step);
+  return stop;
+}
+
 export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) {
-  const featured = galleryWorks(activities);
   const everything = allWorks(activities);
   const reduced = usePrefersReducedMotion();
-  const wideGallery = useMediaQuery(LIFE_GALLERY_WIDE_QUERY);
 
   const [view, setView] = useState<"gallery" | "list">("gallery");
   /* Once somebody has pressed GALLERY themselves, a motion preference stops
@@ -199,13 +218,17 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
   const [chosen, setChosen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
-  const compactTitle = useRef<HTMLHeadingElement>(null);
+  /* Lets go of a glide still running when another starts or the page goes. */
+  const glide = useRef<(() => void) | null>(null);
+  useEffect(() => () => glide.current?.(), []);
 
   /* A rail that moves on its own and cannot be stopped or walked is the
      wrong thing to open with under a motion preference, so the list is what
      that asks for - until the visitor says otherwise. */
-  const showGalleryView = view === "gallery" && (!wideGallery || !reduced || chosen);
-  const showWalkthrough = showGalleryView && wideGallery;
+  const showGalleryView = view === "gallery" && (!reduced || chosen);
+  /* The list hangs under the wall on every screen, and the buttons between
+     them glide the page rather than swapping one for the other. */
+  const listBelow = showGalleryView;
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("moment");
@@ -225,11 +248,23 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
 
   const showList = useCallback(() => {
     setChosen(true);
+    if (listBelow) {
+      const list = document.getElementById("life-everything");
+      if (list) {
+        const margin = parseFloat(getComputedStyle(list).scrollMarginTop) || 0;
+        const top = list.getBoundingClientRect().top + window.scrollY - margin;
+        glide.current?.();
+        if (reduced) window.scrollTo({ top, behavior: "instant" });
+        else glide.current = glideTo(top);
+      }
+      listTitle.current?.focus({ preventScroll: true });
+      return;
+    }
     setView("list");
     /* Changing the view is no use to a keyboard or a screen reader unless
        focus goes with it. */
     requestAnimationFrame(() => listTitle.current?.focus({ preventScroll: true }));
-  }, []);
+  }, [listBelow, reduced]);
 
   const showGallery = useCallback(() => {
     setChosen(true);
@@ -237,9 +272,10 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
     /* The gallery is one viewport pinned to the top of the page. Arriving at
        it from halfway down the list would show its lower half and nothing
        else. */
-    window.scrollTo({ top: 0 });
-    requestAnimationFrame(() => compactTitle.current?.focus({ preventScroll: true }));
-  }, []);
+    glide.current?.();
+    if (listBelow && !reduced) glide.current = glideTo(0);
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [listBelow, reduced]);
 
   const activitiesBySlug = new Map(activities.map((activity) => [activity.slug, activity]));
   const ungroupedSlugs = activities
@@ -262,7 +298,7 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
         data-view={showGalleryView ? "gallery" : "list"}
         aria-labelledby={showGalleryView ? "life-gallery-title" : "life-gallery-list-title"}
       >
-        {showWalkthrough ? (
+        {showGalleryView ? (
           <div className="life-gallery__shell">
             {/* The wall hangs everything, not a featured subset: the
                 page's own rule is that it does not sort, and a wall that
@@ -277,45 +313,23 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               reducedMotion={reduced}
             />
 
-            <ViewSwitch
-              view="gallery"
-              onGallery={showGallery}
-              onList={showList}
+            <GoTo
+              label="See the list"
+              onClick={showList}
+              direction={listBelow ? "down" : undefined}
               className="life-gallery__switch life-gallery__switch--stage"
             />
-          </div>
-        ) : null}
-
-        {showGalleryView && !wideGallery ? (
-          <div className="life-gallery__compact">
-            <div className="life-gallery__list-head">
-              <div>
-                <h1
-                  id="life-gallery-title"
-                  className="life-gallery__list-title"
-                  ref={compactTitle}
-                  tabIndex={-1}
-                >
-                  Life at Kharis
-                </h1>
-                <p className="life-gallery__list-lede">The Kharis we see day to day.</p>
-              </div>
-              <ViewSwitch
-                view="gallery"
-                onGallery={showGallery}
-                onList={showList}
-                className="life-gallery__switch life-gallery__switch--list"
-              />
-            </div>
-
-            <TouchWalkthrough works={featured} onOpen={setOpen} />
           </div>
         ) : null}
 
         {/* Always in the markup, whichever view is showing: this is the page
             a crawler reads, and the page anyone who cannot use a moving rail
             is given instead. */}
-        <div className="life-gallery__list" id="life-everything" hidden={showGalleryView}>
+        <div
+          className="life-gallery__list"
+          id="life-everything"
+          hidden={showGalleryView && !listBelow}
+        >
           {/* The name and its line are one block, with the way back beside
               them. They were two, with the switch between: on a phone the
               title and the switch do not fit on one line, so the switch
@@ -330,15 +344,15 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               >
                 Life at Kharis
               </ListHeading>
-              {/* Not the same line as the compact gallery head above. Both
-                  are in the markup at once, so one sentence written twice
-                  is a sentence a crawler reads twice. */}
+              {/* Not the same line as the wall's above it. Both are in the
+                  markup at once, so one sentence written twice is a
+                  sentence a crawler reads twice. */}
               <p className="life-gallery__list-lede">Everything, in the order it happens.</p>
             </div>
-            <ViewSwitch
-              view="list"
-              onGallery={showGallery}
-              onList={showList}
+            <GoTo
+              label="Back to the gallery"
+              onClick={showGallery}
+              direction={listBelow ? "up" : undefined}
               className="life-gallery__switch life-gallery__switch--list"
             />
           </div>
