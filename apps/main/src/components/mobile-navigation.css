@@ -60,13 +60,15 @@
   color: var(--menu-fg);
   cursor: pointer;
 }
+/* The links sit near the top and KP2 sits at the foot, so any spare height
+   on a tall phone falls between this site and the other one, not above the menu. */
 .mobile-nav__links {
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  padding: 1rem 0;
+  padding: clamp(0.75rem, 3.5dvh, 2rem) 0 1.5rem;
 }
 .mobile-nav__links > div {
   width: 100%;
@@ -104,24 +106,94 @@
 .mobile-nav__links a[aria-current="page"] {
   color: var(--menu-accent);
 }
-.mobile-nav__bottom {
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-}
-.mobile-nav__secondary {
+.mobile-nav__kp2 {
+  margin-top: auto;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.6rem;
+  padding: 1.25rem 0 0.5rem;
   border-top: 1px solid var(--menu-line);
-  padding-top: 0.5rem;
+  text-align: center;
+  transform-origin: 50% 100%;
 }
-.mobile-nav__secondary a {
+.mobile-nav__kp2-logo {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+}
+/* The file is a 600px square with the mark in its middle; crop to the mark. */
+.mobile-nav__kp2-logo img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 172px;
+  max-width: none;
+  height: 172px;
+  transform: translate(-50%, -50%);
+}
+.mobile-nav--dark .mobile-nav__kp2-logo img {
+  filter: brightness(0) invert(1);
+}
+.mobile-nav__kp2-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.mobile-nav__kp2-blurb {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--menu-muted);
+}
+.mobile-nav__kp2-cta {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: 44px;
-  font-size: 0.75rem;
-  color: var(--menu-muted);
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--menu-fg);
+}
+.mobile-nav__kp2-cta svg {
+  color: var(--menu-accent);
+  transition: transform 200ms ease-out;
+}
+.mobile-nav__kp2:hover .mobile-nav__kp2-cta svg {
+  transform: translateX(3px);
+}
+/* Shorter phones (an iPhone SE and below): a smaller KP2 and slightly tighter
+   links keep the whole menu on one screen, still clear of the theme button. */
+@media (max-height: 780px) {
+  .mobile-nav__links > div > a,
+  .mobile-nav__parent {
+    min-height: 48px;
+  }
+  .mobile-nav__kp2 {
+    gap: 0.3rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0;
+  }
+  .mobile-nav__kp2-logo {
+    width: 56px;
+    height: 56px;
+  }
+  .mobile-nav__kp2-logo img {
+    width: 100px;
+    height: 100px;
+  }
+  .mobile-nav__kp2-text {
+    gap: 0;
+  }
+  .mobile-nav__kp2-cta {
+    min-height: 36px;
+  }
 }
 .mobile-nav :is(a, button):focus-visible {
   outline: none;
@@ -183,8 +255,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu-toggle,
-  .mobile-menu-toggle__stroke {
+  .mobile-menu-toggle__stroke,
+  .mobile-nav__kp2-cta svg {
     transition-duration: 0.01ms;
+  }
+  .mobile-nav__kp2:hover .mobile-nav__kp2-cta svg {
+    transform: none;
   }
 }
 @media (min-width: 1024px) {
@@ -198,7 +274,7 @@
     min-height: 72px;
   }
   .mobile-nav__links {
-    padding-block: 0.25rem;
+    padding-block: 0.25rem 1rem;
   }
   .mobile-nav__links > div > a,
   .mobile-nav__parent {
