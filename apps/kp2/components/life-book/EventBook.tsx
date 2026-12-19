@@ -11,6 +11,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import {
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -252,7 +253,8 @@ function buildPages(chapters: EventChapter[]): PageDef[] {
 const BEND_LEAD = 0.18;
 /** The bent page is drawn as this many hinged strips. More is smoother and costs more DOM. */
 const STRIPS_WIDE = 12;
-const STRIPS_COMPACT = 10;
+/** Phones: the bend is subtler on a narrow page, so fewer strips read the same and cost less. */
+const STRIPS_COMPACT = 6;
 /** Leaves this close to the reader keep their strips mounted, ready to turn. */
 const ARM_RANGE = 0.9;
 /** A turn this close to 0 or 1 is treated as landed. */
@@ -470,7 +472,9 @@ function Leaf({
 
   useMotionValueEvent(turn, "change", (v) => {
     const next = isArmed(v);
-    if (next !== armedRef.current) setArmed(next);
+    // Building a sheet's strip copies is heavy; as an interruptible transition it yields to
+    // animation frames instead of stalling the page as it lands.
+    if (next !== armedRef.current) startTransition(() => setArmed(next));
     paint(v);
   });
   // Paint on mount, and again once the strips exist (or are gone).
@@ -540,8 +544,12 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
   const [reach, setReach] = useState(2);
   useMotionValueEvent(turn, "change", (v) => {
     const s = Math.round(v);
-    setCurrent(s);
-    setReach((r) => Math.max(r, s + 2));
+    // Passing halfway re-renders the whole book (every page and its strip copies). As a
+    // transition it no longer lands as one long task in the middle of a swipe.
+    startTransition(() => {
+      setCurrent(s);
+      setReach((r) => Math.max(r, s + 2));
+    });
   });
   useEffect(() => {
     setCurrent(Math.round(turn.get()));
