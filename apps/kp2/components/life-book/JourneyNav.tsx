@@ -49,7 +49,14 @@ export function JourneyNav({ chapters }: { chapters: EventChapter[] }) {
       const end = document.getElementById("lb-you");
       const opened = cover ? cover.getBoundingClientRect().bottom < window.innerHeight * 0.9 : true;
       const done = end ? end.getBoundingClientRect().top < window.innerHeight * 0.45 : false;
-      setShow(opened && !done);
+      // Phones: the Events book has its own page counter and prev/next buttons along the
+      // bottom, right where this would sit, so step aside while the book is on screen.
+      const book = document.getElementById("lb-events");
+      const r = book?.getBoundingClientRect();
+      const overBook =
+        window.matchMedia("(max-width: 899px)").matches &&
+        Boolean(r && r.top < window.innerHeight * 0.75 && r.bottom > window.innerHeight * 0.35);
+      setShow(opened && !done && !overBook);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

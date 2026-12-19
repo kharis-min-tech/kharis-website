@@ -934,7 +934,8 @@
   top: 0;
   height: auto;
   min-height: var(--lb-pin-h);
-  padding: 1rem 0 5.5rem;
+  /* Room under the page controls so the chat bubble (bottom-right) doesn't cover "next". */
+  padding: 1rem 0 7rem;
 }
 
 /* Chapter tabs: index tabs along the top edge of the book. */
@@ -2090,11 +2091,13 @@
    Page counter
    ============================================================================================ */
 
+/* Sits above the site-wide bottom row (dark-mode toggle, Spotlight tab, chat bubble, all at
+   bottom: 1.25rem and about 44–64px tall), which it used to cover on every screen size. */
 .lb-nav {
   position: fixed;
   z-index: 45;
   left: 16px;
-  bottom: 16px;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   opacity: 0;
   translate: 0 24px;
   pointer-events: none;
@@ -2233,7 +2236,10 @@
 @media (max-width: 899px) {
   .lb-nav {
     left: 12px;
-    bottom: 12px;
+  }
+  /* Clear of the site-wide bottom row (dark-mode toggle and Spotlight tab), which covered it. */
+  .lb-cover__hint {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
   .lb-nav__button {
     gap: 0.45rem;
