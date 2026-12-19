@@ -7,6 +7,24 @@ export type PolicyPdfDocument = {
   pdfUrl: string;
 };
 
+/**
+ * Whether this browser can show a PDF inside a frame. Chrome on Android
+ * cannot: the frame shows a grey "Open" placeholder instead of the document.
+ * iPhone and iPad Safari show only the first page and will not scroll it. On
+ * those the PDF opens on its own, in the device's own viewer.
+ */
+export function canShowPdfInline() {
+  if (typeof navigator === "undefined") return true;
+  if (navigator.pdfViewerEnabled === false) return false;
+  return !window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** Shows the PDF in the popup where it can be read there, else opens it directly. */
+export function openPolicyPdf(document: PolicyPdfDocument, showInline: () => void) {
+  if (canShowPdfInline()) showInline();
+  else window.open(document.pdfUrl, "_blank", "noopener");
+}
+
 export function PolicyPdfDialog({
   document,
   onClose,

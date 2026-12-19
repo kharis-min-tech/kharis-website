@@ -1582,6 +1582,14 @@ html[data-theme="dark"] .testimony-card__read {
   color: color-mix(in srgb, var(--testimony-accent, #c4a6ff) 58%, white);
 }
 
+.testimony-photos {
+  scrollbar-width: none;
+}
+
+.testimony-photos::-webkit-scrollbar {
+  display: none;
+}
+
 .testimony-viewport {
   --testimony-bleed: min(var(--gutter), 5.5vw, 3.25rem);
   position: relative;
@@ -1929,7 +1937,7 @@ html[data-theme="dark"] .testimony-card__read {
   white-space: nowrap;
 }
 
-.testimony-modal-backdrop {
+.testimony-reader-backdrop {
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -1940,44 +1948,58 @@ html[data-theme="dark"] .testimony-card__read {
   backdrop-filter: blur(6px);
 }
 
-.testimony-modal {
+.testimony-reader {
   position: relative;
   width: min(100%, 40rem);
   max-height: min(85vh, 44rem);
+  max-height: min(85dvh, 44rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: #ffffff;
   border: 2px solid #1c1c1f;
   box-shadow: 0 28px 64px rgba(12, 8, 20, 0.42);
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
   color: #1c1c1f;
 }
 
-.testimony-modal__close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
+/* Long stories scroll inside the box, so the close button sticks to the top
+   of it rather than scrolling away with the first paragraph. Floated so the
+   heading wraps around it instead of running underneath. */
+.testimony-reader__close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  margin: calc(-1 * clamp(0.5rem, 1.5vw, 1.25rem)) calc(-1 * clamp(0.5rem, 1.5vw, 1.25rem)) 0.75rem
+    1rem;
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 2px solid #1c1c1f;
-  background: var(--surface-1);
-  color: #1c1c1f;
-  font-size: 1.35rem;
-  font-weight: 800;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.testimony-modal__close:hover {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
   background: #1c1c1f;
   color: #fff;
+  /* A white ring, so the story scrolling underneath stops short of it. */
+  box-shadow: 0 0 0 4px #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.testimony-modal__title {
+.testimony-reader__close svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.testimony-reader__close:hover {
+  background: var(--purple);
+}
+
+.testimony-reader__close:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.testimony-reader__title {
   margin: 0.35rem 0 0.9rem;
   font-family: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: clamp(1.3rem, 2.2vw, 1.65rem);
@@ -1986,7 +2008,7 @@ html[data-theme="dark"] .testimony-card__read {
   color: #1c1c1f !important;
 }
 
-.testimony-modal__body {
+.testimony-reader__body {
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
@@ -1996,12 +2018,12 @@ html[data-theme="dark"] .testimony-card__read {
   color: #211a2a;
 }
 
-.testimony-modal__body p {
+.testimony-reader__body p {
   margin: 0;
   color: #211a2a !important;
 }
 
-.testimony-modal__meta {
+.testimony-reader__meta {
   margin-top: 1.5rem;
   padding-top: 1rem;
   border-top: 1px dashed rgba(28, 28, 31, 0.2);
@@ -2010,13 +2032,13 @@ html[data-theme="dark"] .testimony-card__read {
   gap: 0.2rem;
 }
 
-.testimony-modal__meta strong {
+.testimony-reader__meta strong {
   font-size: 1.05rem;
   font-weight: 800;
   color: #1c1c1f;
 }
 
-.testimony-modal__meta span {
+.testimony-reader__meta span {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--testimony-meta, var(--purple));
@@ -4093,32 +4115,29 @@ html[data-theme="dark"] .testimony-card__read {
   gap: 1.35rem;
 }
 
+/* Below 800px the names took two rows of three and two. The marks are what
+ * people recognise, so the five sit in one row as icons, and the names stay
+ * for screen readers. */
 @media (max-width: 799px) {
   .msg-listen__steps {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: repeat(5, minmax(0, 3.25rem));
     justify-content: center;
-    gap: 1rem 0.5rem;
-    margin-inline: auto;
-    max-width: 26rem;
-  }
-
-  .msg-listen__steps .msg-listen__step {
-    flex: 0 0 calc((100% - 1rem) / 3);
-    min-width: 0;
-    gap: 0.35rem;
+    gap: clamp(0.75rem, 4vw, 1.5rem);
   }
 
   .msg-listen__steps .msg-listen__step-icon {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3.25rem;
+    height: 3.25rem;
     margin-bottom: 0;
   }
 
   .msg-listen__steps .msg-listen__step strong {
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    text-wrap: balance;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

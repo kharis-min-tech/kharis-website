@@ -191,16 +191,22 @@ export function TestimoniesSection({
           <h2 className="section-title mt-2">Testimonies</h2>
         </Reveal>
 
-        <RevealStagger className="grid gap-4 md:grid-cols-3 md:gap-5" stagger={0.12}>
+        {/* Three tall photos stacked on a phone pushed the stories two screens
+            down. Below md they sit landscape in a swipe row, like the app
+            screenshots in "Messages on the go". */}
+        <RevealStagger
+          className="testimony-photos -mx-[var(--gutter)] grid snap-x snap-mandatory auto-cols-[82%] grid-flow-col gap-3 overflow-x-auto px-[var(--gutter)] md:mx-0 md:snap-none md:auto-cols-auto md:grid-flow-row md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0"
+          stagger={0.12}
+        >
           {photos.map((photo) => (
-            <RevealItem key={photo.src} variant="scale" distance={40}>
-              <figure className="group relative aspect-[3/4] overflow-hidden bg-bg-purple shadow-[var(--shadow-lift)]">
+            <RevealItem key={photo.src} variant="scale" distance={40} className="snap-center">
+              <figure className="group relative aspect-[4/3] overflow-hidden bg-bg-purple shadow-[var(--shadow-lift)] md:aspect-[3/4]">
                 <Image
                   src={photo.src}
                   alt={photo.alt}
                   fill
                   className={`object-cover ${photo.position} transition duration-700 group-hover:scale-[1.03]`}
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes="(max-width: 767px) 82vw, 33vw"
                 />
               </figure>
             </RevealItem>
@@ -284,23 +290,30 @@ export function TestimoniesSection({
 
       {selected ? (
         <div
-          className="testimony-modal-backdrop"
+          className="testimony-reader-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="testimony-modal-title"
+          aria-labelledby="testimony-reader-title"
           onClick={() => setSelected(null)}
         >
           <div
-            className={`testimony-modal testimony-card--${selected.accentIndex}`}
+            className={`testimony-reader testimony-card--${selected.accentIndex}`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              className="testimony-modal__close"
+              className="testimony-reader__close"
               aria-label="Close testimony"
               onClick={() => setSelected(null)}
             >
-              ×
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="square"
+                />
+              </svg>
             </button>
             <div className="testimony-card__ornament" aria-hidden>
               <svg className="testimony-card__marks" viewBox="0 0 72 48" fill="none">
@@ -311,15 +324,15 @@ export function TestimoniesSection({
               </svg>
             </div>
             {selected.item.short_description?.trim() ? (
-              <h3 id="testimony-modal-title" className="testimony-modal__title">
+              <h3 id="testimony-reader-title" className="testimony-reader__title">
                 {selected.item.short_description.trim()}
               </h3>
             ) : (
-              <h3 id="testimony-modal-title" className="sr-only">
+              <h3 id="testimony-reader-title" className="sr-only">
                 Testimony from {selected.item.name}
               </h3>
             )}
-            <div className="testimony-modal__body">
+            <div className="testimony-reader__body">
               {(selected.item.description?.trim() || selected.item.short_description?.trim() || "")
                 .split(/\n{2,}|\r\n\r\n/)
                 .filter(Boolean)
@@ -327,7 +340,7 @@ export function TestimoniesSection({
                   <p key={idx}>{para.trim()}</p>
                 ))}
             </div>
-            <div className="testimony-modal__meta">
+            <div className="testimony-reader__meta">
               <strong>{selected.item.name}</strong>
               {selected.item.branch_name ? <span>{selected.item.branch_name}</span> : null}
             </div>

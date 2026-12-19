@@ -7,7 +7,7 @@ import { Reveal, RevealItem, RevealStagger } from "@/components/Reveal";
 import { ContentIcon } from "@/components/ContentIcon";
 import { GOVERNANCE } from "@/lib/about-content";
 import { PolicyPdfModal } from "../../../../shared/PolicyPdfModal";
-import type { PolicyPdfDocument } from "../../../../shared/PolicyPdfDialog";
+import { openPolicyPdf, type PolicyPdfDocument } from "../../../../shared/PolicyPdfDialog";
 
 export type GovernancePolicyCard = {
   id: string;
@@ -45,7 +45,7 @@ export function GovernanceExperience({
                   type="button"
                   className="gov-policy__link gov-policy__button"
                   aria-haspopup="dialog"
-                  onClick={() => setOpenPolicyId(policy.id)}
+                  onClick={() => openPolicyPdf(policy.document!, () => setOpenPolicyId(policy.id))}
                 >
                   <span className="gov-policy__icon">
                     <ContentIcon name={policy.icon} className="h-10 w-10" />

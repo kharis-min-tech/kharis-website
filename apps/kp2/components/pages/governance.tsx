@@ -4,7 +4,11 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { PolicyPdfDialog, type PolicyPdfDocument } from "../../../../shared/PolicyPdfDialog";
+import {
+  PolicyPdfDialog,
+  openPolicyPdf,
+  type PolicyPdfDocument,
+} from "../../../../shared/PolicyPdfDialog";
 import { useState } from "react";
 
 export type GovernancePolicy = {
@@ -101,7 +105,7 @@ function GovernancePage({ policies = DEFAULT_POLICIES }: { policies?: Governance
                   id={policy.id}
                   type="button"
                   aria-haspopup="dialog"
-                  onClick={() => setOpenPolicyId(policy.id)}
+                  onClick={() => openPolicyPdf(policy.document!, () => setOpenPolicyId(policy.id))}
                   className={`${className} w-full text-left`}
                 >
                   {card}
