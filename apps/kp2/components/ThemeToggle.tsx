@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { readTheme, writeTheme } from "@/lib/theme";
 
-export function ThemeToggle() {
+export function ThemeToggle({ inMenu = false }: { inMenu?: boolean }) {
   const [dark, setDark] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -18,7 +18,10 @@ export function ThemeToggle() {
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    const syncTheme = () => setDark(document.documentElement.classList.contains("dark"));
+    window.addEventListener("kp:theme-change", syncTheme);
     return () => {
+      window.removeEventListener("kp:theme-change", syncTheme);
       window.clearTimeout(timerRef.current);
       document.documentElement.classList.remove("theme-transition");
     };
@@ -35,6 +38,7 @@ export function ThemeToggle() {
     setDark(next);
     root.classList.toggle("dark", next);
     root.style.colorScheme = next ? "dark" : "light";
+    window.dispatchEvent(new Event("kp:theme-change"));
     try {
       writeTheme(window.localStorage, next ? "dark" : "light");
     } catch {
@@ -46,12 +50,18 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="theme-toggle fixed bottom-5 left-5 z-[999] flex items-center gap-2 border-2 border-on-background bg-primary px-4 py-3 font-label-comic text-label-comic uppercase text-on-primary neo-shadow transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none"
+      className={
+        inMenu
+          ? "kp-mnav__theme"
+          : "theme-toggle fixed bottom-5 left-5 z-[999] flex items-center gap-2 border-2 border-on-background bg-primary px-4 py-3 font-label-comic text-label-comic uppercase text-on-primary neo-shadow transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none"
+      }
     >
       <span className="material-symbols-outlined text-base">
         {dark ? "light_mode" : "dark_mode"}
       </span>
-      <span className="hidden md:inline">{dark ? "Light" : "Dark"}</span>
+      <span className={inMenu ? undefined : "hidden md:inline"}>
+        {dark ? "Light mode" : "Dark mode"}
+      </span>
     </button>
   );
 }

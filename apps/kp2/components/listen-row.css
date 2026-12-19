@@ -15,3 +15,10 @@
   min-height: 19rem;
   height: 100%;
 }
+
+@media (max-width: 767px) {
+  .kp-listen__slot > .kp-platform-card {
+    min-height: 0;
+    height: auto;
+  }
+}

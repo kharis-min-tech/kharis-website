@@ -23,14 +23,14 @@ export function WhyWeServe() {
   return (
     <section className="relative overflow-hidden border-t-4 border-black bg-gradient-to-b from-[#3a2158] via-[#221532] to-[#141018] px-margin-mobile py-stack-lg text-white md:px-margin-desktop">
       <div className="relative z-10 mx-auto max-w-5xl">
-        <div className="mb-12 text-center">
+        <div className="mb-12 text-left md:text-center">
           <span className="mb-3 inline-block rounded-none border border-on-background/10 bg-secondary-container px-3 py-1 text-xs font-black uppercase tracking-widest text-[#151218]">
             The heart behind it
           </span>
           <h2 className="font-display-lg text-headline-lg leading-none uppercase text-primary-fixed-dim">
             Why We Serve
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-white/80">
+          <p className="mt-3 max-w-xl text-sm text-white/80 md:mx-auto">
             Serving is one of the ways we worship. Everything we do for others, we do for Him.
           </p>
         </div>

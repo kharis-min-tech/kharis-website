@@ -61,6 +61,25 @@ export function MessageBrowser({
     setResultLimit(RESULTS_PER_PAGE);
   };
 
+  const searchInput = (className: string) => (
+    <label className={`kp-filters__search ${className}`}>
+      <span className="material-symbols-outlined" aria-hidden="true">
+        search
+      </span>
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setResultLimit(RESULTS_PER_PAGE);
+        }}
+        placeholder="Search messages"
+        aria-label="Search messages"
+        autoComplete="off"
+      />
+    </label>
+  );
+
   if (messages.length === 0 && latest.length === 0) {
     return (
       <section className="kp-latest" id="latest-messages" aria-label="Latest messages">
@@ -79,7 +98,8 @@ export function MessageBrowser({
     <section className="kp-latest" id="latest-messages" aria-label="Latest messages">
       <div className="kp-latest__inner">
         <h2 className="kp-latest__title">Latest messages</h2>
-        <div className="kp-latest__row">
+        {searchInput("kp-filters__search--mobile")}
+        <div className={`kp-latest__row${filtering ? " kp-latest__row--filtering" : ""}`}>
           {latest.map((message) => (
             <MessageCard key={message.id} message={message} />
           ))}
@@ -119,22 +139,7 @@ export function MessageBrowser({
               </button>
             ))}
           </div>
-          <label className="kp-filters__search">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              search
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setResultLimit(RESULTS_PER_PAGE);
-              }}
-              placeholder="Search messages"
-              aria-label="Search messages"
-              autoComplete="off"
-            />
-          </label>
+          {searchInput("kp-filters__search--desktop")}
         </div>
 
         <div className="kp-browse">
@@ -164,7 +169,7 @@ export function MessageBrowser({
                     type="button"
                     onClick={() => setResultLimit((count) => count + RESULTS_PER_PAGE)}
                   >
-                    Show more messages
+                    Show more results
                   </button>
                 </div>
               )}
@@ -172,15 +177,19 @@ export function MessageBrowser({
           ) : filtering ? (
             <div className="kp-browse__empty">
               <h3>No messages match that</h3>
-              <p>Try another topic or a shorter search.</p>
+              <p>Try a shorter search or a different word.</p>
               <button type="button" onClick={clear}>
                 Clear filters
               </button>
             </div>
           ) : (
             <div className="kp-browse__shelves">
-              {shelves.slice(0, shelfLimit).map((shelf) => (
-                <section key={shelf.id} aria-label={shelf.title}>
+              {shelves.map((shelf, index) => (
+                <section
+                  key={shelf.id}
+                  aria-label={shelf.title}
+                  className={index >= shelfLimit ? "kp-browse__shelf--mobile-extra" : undefined}
+                >
                   <h3 className="mb-5 border-b-2 border-on-background pb-3 font-display-lg text-2xl uppercase tracking-tight text-on-background sm:text-3xl">
                     {shelf.title}
                   </h3>
@@ -194,7 +203,7 @@ export function MessageBrowser({
                     ))}
                   </div>
                   {shelf.rows.length > (expandedShelves[shelf.id] ?? 1) && (
-                    <div className="kp-browse__count kp-browse__more">
+                    <div className="kp-browse__count kp-browse__more kp-browse__more--shelf">
                       <button
                         type="button"
                         onClick={() =>
@@ -211,7 +220,7 @@ export function MessageBrowser({
                 </section>
               ))}
               {shelves.length > shelfLimit && (
-                <div className="kp-browse__count kp-browse__more">
+                <div className="kp-browse__count kp-browse__more kp-browse__more--shelf">
                   <button
                     type="button"
                     onClick={() => setShelfLimit((count) => count + SHELVES_PER_PAGE)}

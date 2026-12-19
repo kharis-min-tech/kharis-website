@@ -247,16 +247,38 @@
     min-height: 0;
   }
 
+  .kp-know__narration {
+    padding: 0.6rem 1rem;
+    font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    line-height: 1.35;
+  }
+
   .kp-know__page {
     min-height: 0;
-    padding: 12px;
+    padding: 8px;
   }
 
   .kp-know__grid {
     grid-template-columns: 1fr;
-    grid-template-rows: 21rem;
-    grid-auto-rows: 17rem;
+    grid-template-rows: none;
+    grid-auto-rows: clamp(12rem, 55vw, 16rem);
     gap: 10px;
+  }
+
+  .kp-know__page.is-armed .kp-know__cell {
+    opacity: 1;
+    transform: none;
+  }
+
+  .kp-know__media img {
+    filter: none;
+  }
+
+  .kp-know__media::after {
+    background: linear-gradient(0deg, rgb(21 10 38 / 80%), transparent 65%);
   }
 
   .kp-know__cell--a {
