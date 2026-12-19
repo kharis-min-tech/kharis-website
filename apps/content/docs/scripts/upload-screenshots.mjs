@@ -54,7 +54,11 @@ console.log(`${images.length} screenshots, ${megabytes.toFixed(1)} MiB`);
 
 if (process.argv.includes("--upload")) {
   await uploadImages(images);
-  const mapping = Object.fromEntries(images.map((image) => [image.source, image.url]));
-  await writeFile(mappingFile, `${JSON.stringify(mapping, null, 2)}\n`);
-  console.log(`Wrote ${Object.keys(mapping).length} URLs to .vitepress/screenshot-urls.json`);
+  const existing = JSON.parse(await readFile(mappingFile, "utf8").catch(() => "{}"));
+  const uploaded = Object.fromEntries(images.map((image) => [image.source, image.url]));
+  const merged = Object.fromEntries(
+    Object.entries({ ...existing, ...uploaded }).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  await writeFile(mappingFile, `${JSON.stringify(merged, null, 2)}\n`);
+  console.log(`Wrote ${Object.keys(merged).length} URLs to .vitepress/screenshot-urls.json`);
 }

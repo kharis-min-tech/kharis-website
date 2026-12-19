@@ -22,6 +22,7 @@ export type StudioWorkspace = {
 
 const generalNav: StudioNavItem[] = [
   { href: "/spotlight", label: "Spotlight" },
+  { href: "/fasting", label: "Fasting" },
   { href: "/branches", label: "Branches" },
   { href: "/department-videos", label: "Department Videos" },
   { href: "/documents", label: "Documents" },

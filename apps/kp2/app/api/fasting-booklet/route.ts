@@ -88,7 +88,8 @@ function cleanPdfFilename(url: string): string {
   return "KP2-Fasting-Booklet.pdf";
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const inline = new URL(request.url).searchParams.get("inline") === "1";
   const [contents, documents] = await Promise.all([fetchSiteContents("kp2"), fetchSiteDocuments()]);
   const pdfUrl = (
     contents.fasting?.pdfUrl ||
@@ -138,10 +139,11 @@ export async function GET() {
     const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
     const filename = cleanPdfFilename(pdfUrl);
+    const disposition = inline ? "inline" : "attachment";
     return new NextResponse(new Blob([copy]), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": `${disposition}; filename="${filename}"`,
         "Cache-Control": "no-store",
       },
     });
