@@ -907,6 +907,36 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     cast.style.opacity = (Math.sin(Math.PI * t) * (compact && over === "left" ? 0 : 1)).toFixed(3);
   });
 
+  // Chapter tabs: on phones the row is much wider than the screen. Fade whichever edge has
+  // more tabs past it, and slide the active tab into view (the row only, never the page).
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!tabs) return;
+    const edges = () => {
+      tabs.toggleAttribute("data-more-left", tabs.scrollLeft > 4);
+      tabs.toggleAttribute(
+        "data-more-right",
+        tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4,
+      );
+    };
+    edges();
+    tabs.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    return () => {
+      tabs.removeEventListener("scroll", edges);
+      window.removeEventListener("resize", edges);
+    };
+  }, []);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    const active = tabs?.querySelector<HTMLElement>("[aria-current]");
+    if (!tabs || !active || tabs.scrollWidth <= tabs.clientWidth) return;
+    const left = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tabs.scrollTo({ left, behavior: reduce ? "instant" : "smooth" });
+  }, [current]);
+
   const atStart = current <= 0;
   const atEnd = current >= states;
   const shownPages = visible(current).filter((p) => p >= 0 && p < pages.length);
@@ -957,7 +987,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
             pixelSize={compact ? 2 : 3}
             radius={compact ? 100 : 150}
           />
-          <nav className="lb-tabs" aria-label="Event chapters">
+          <nav ref={tabsRef} className="lb-tabs" aria-label="Event chapters">
             {chapters.map((event, i) => {
               const active = compact
                 ? current === 2 * i + 1 || current === 2 * i + 2

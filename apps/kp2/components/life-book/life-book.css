@@ -2402,3 +2402,20 @@
     line-height: 1.1;
   }
 }
+
+/* Chapter tabs: fade the edge that has more tabs past it, so the row visibly scrolls. */
+.lb-tabs[data-more-right] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.lb-tabs[data-more-left] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+.lb-tabs[data-more-left][data-more-right] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 2.5rem,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
+}
