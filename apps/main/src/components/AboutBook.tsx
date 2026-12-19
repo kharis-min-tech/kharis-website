@@ -474,6 +474,9 @@ const SINGLE_TURN_MS = 420;
 const SWIPE_PX = 48;
 const FLICK_PX = 24;
 const FLICK_PX_PER_MS = 0.35;
+/* A touch that moves less than this, and lifts within TAP_MS, is a tap. */
+const TAP_SLOP_PX = 10;
+const TAP_MS = 350;
 
 /** Blank overrides are dropped, so an emptied Studio field keeps its default. */
 function stripEmpty(photos: BookPhotos | undefined): BookPhotos {
@@ -699,9 +702,31 @@ export function AboutBook({
     const distance = Math.abs(dx);
     const velocity = distance / Math.max(1, event.timeStamp - start.time);
     const flick = distance >= FLICK_PX && velocity >= FLICK_PX_PER_MS;
+    if (isPageTap(event, start, dx, dy)) {
+      /* A quick tap on the paper turns it, as a phone reader expects. Text is
+         selected with a long press, so a tap never fights it. The left third
+         goes back; anywhere else goes on. */
+      const bounds = event.currentTarget.getBoundingClientRect();
+      suppressClick.current = true;
+      go(turned + (event.clientX - bounds.left < bounds.width / 3 ? -1 : 1));
+      return;
+    }
     if (distance <= Math.abs(dy) || (distance < SWIPE_PX && !flick)) return;
     suppressClick.current = true;
     go(turned + (dx < 0 ? 1 : -1));
+  }
+
+  function isPageTap(
+    event: ReactPointerEvent<HTMLDivElement>,
+    start: { time: number },
+    dx: number,
+    dy: number,
+  ) {
+    if (turned === 0 || Math.hypot(dx, dy) > TAP_SLOP_PX) return false;
+    if (event.timeStamp - start.time > TAP_MS) return false;
+    if (window.getSelection()?.toString()) return false;
+    const target = event.target as Element | null;
+    return !target?.closest("a, button, input, select, textarea, summary, [role='button']");
   }
 
   // Tilt the desktop spread without rerendering on pointer moves.
@@ -846,8 +871,9 @@ export function AboutBook({
           })}
 
           {/* The shut cover is the one thing you can click on the book itself.
-              Turning pages by clicking the paper would fight text selection,
-              so past the cover it is the arrows, the keys or the contents. */}
+              Turning pages by clicking the paper with a mouse would fight text
+              selection, so past the cover a mouse uses the arrows, the keys or
+              the contents. A tap on a touch screen turns it (see finishSwipe). */}
           {turned === 0 ? (
             <button
               type="button"
