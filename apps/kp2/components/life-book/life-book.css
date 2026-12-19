@@ -2343,3 +2343,62 @@
 .lb-book :is(button, a) {
   touch-action: pan-y;
 }
+
+/* Phones: readable text sizes. Much of the book's type scales with the page width (cqw), which
+   on a ~360px phone page bottomed out at 8–11px. Anything meant to be read is at least 12px;
+   small uppercase labels (kickers, page numbers, mastheads) at least 11px. */
+@media (max-width: 899px) {
+  /* Read */
+  .lb .lb-bubble {
+    font-size: 0.8rem;
+  }
+  .lb .lb-bubble :is(span, cite) {
+    font-size: 0.72rem;
+  }
+  .lb .lb-story__facts dd {
+    font-size: 0.78rem;
+  }
+  .lb .lb-story__gallery {
+    font-size: 0.75rem;
+  }
+  .lb .lb-issue__line {
+    font-size: 0.75rem;
+  }
+  .lb .lb-cover__note {
+    font-size: 0.8rem;
+  }
+  .lb .lb-caption,
+  .lb .lb-cover__byline {
+    font-size: 0.75rem;
+  }
+  /* Labels */
+  .lb .lb-cover__issue,
+  .lb .lb-kicker,
+  .lb .lb-titlepage__hint,
+  .lb .lb-folio,
+  .lb .lb-story__facts dt,
+  .lb .lb-issue__mast {
+    font-size: 0.7rem;
+  }
+  .lb .lb-titlepage__num,
+  .lb .lb-nav__ch {
+    font-size: 0.72rem;
+  }
+}
+
+/* Phones: the contents page lists chapters in two columns. In one column the eight chapters
+   didn't fit the page, so the last ones sat in a tiny scroll box inside the swipeable page. */
+@media (max-width: 899px) {
+  .lb-events[data-mode="swipe"] .lb-titlepage__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3cqw;
+    row-gap: 1.6cqh;
+    overflow: visible;
+  }
+  .lb-events[data-mode="swipe"] .lb-titlepage__list button {
+    align-items: flex-start;
+    gap: 2cqw;
+    font-size: max(0.78rem, 3.9cqw);
+    line-height: 1.1;
+  }
+}
