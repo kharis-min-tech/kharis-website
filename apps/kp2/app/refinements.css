@@ -205,6 +205,13 @@
   min-height: 100px;
   min-width: 0;
 }
+.dark .kp-mission-tab[aria-selected="true"],
+.dark .kp-mission-tab[aria-selected="true"] * {
+  color: #151218 !important;
+}
+.dark .kp-mission-tab[aria-selected="true"] {
+  background: #f7be1d !important;
+}
 
 @media (max-width: 1279px) {
   button.kp-mission-tab {
@@ -919,7 +926,7 @@ html[data-kp-turn="leave"] .kp-turn__stamp {
     gap: 1.5rem;
   }
   .kp-app-phone {
-    width: min(76vw, 16rem);
+    width: min(65vw, 13.75rem);
   }
   .kp-app-step h3 {
     font-size: 1.65rem;
@@ -1061,18 +1068,25 @@ html[data-kp-turn="leave"] .kp-turn__stamp {
 }
 @media (max-width: 767px) {
   .kp-home-intro {
-    padding-block: 2.5rem;
+    padding-block: 2rem;
   }
   .kp-home-intro > div {
-    gap: 2.5rem !important;
+    gap: 2rem !important;
   }
-  .kp-home-intro.is-armed .kp-intro-visual,
-  .kp-home-intro.is-revealed .kp-intro-visual {
-    transform-origin: 50% 70%;
+  .kp-home-intro .kp-intro-photo {
+    filter: none;
+    height: clamp(190px, 55vw, 250px) !important;
   }
-  .kp-home-intro.is-armed .kp-intro-copy,
-  .kp-home-intro.is-revealed .kp-intro-copy {
-    transform-origin: 50% 30%;
+  .kp-intro-heading-first {
+    color: #151218;
+  }
+  .dark .kp-intro-heading-first {
+    color: #fff;
+  }
+  .kp-home-intro:is(.is-armed, .is-revealed) :is(.kp-intro-visual, .kp-intro-copy) {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1186,12 +1200,21 @@ html[data-kp-turn="leave"] .kp-turn__stamp {
 }
 
 @media (max-width: 767px) {
+  .kp-mission-hero {
+    height: min(65svh, 620px);
+    min-height: 430px;
+    margin-top: 74px;
+    padding-block: 2rem 2.5rem;
+  }
+  .kp-mission-hero .kp-parallax {
+    object-position: center 40%;
+  }
   html {
     scroll-padding-top: 90px;
   }
   .kp-home-hero {
     height: auto;
-    min-height: min(680px, calc(100svh - 74px));
+    min-height: min(600px, calc(100svh - 74px));
   }
   .kp-home-hero__mosaic {
     display: none;
@@ -1217,15 +1240,48 @@ html[data-kp-turn="leave"] .kp-turn__stamp {
   .kp-home-hero-copy {
     position: relative;
     flex: 1;
+    align-items: flex-start;
+    text-align: left;
     padding-block: 3rem;
   }
+  .kp-home-hero__description {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    line-height: 1.5;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 75%);
+  }
+  .kp-home-hero .kp-hero-title {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .kp-home-hero .kp-hero-phrase {
+    white-space: normal;
+  }
+  #testimonies :is(.kp-tst__head, .kp-tst__family),
+  #app .kp-app-heading {
+    text-align: left;
+  }
+  #app .kp-app-stores {
+    justify-content: flex-start;
+  }
   .kp-home-hero h1 {
-    font-size: clamp(2rem, 10.5vw, 2.75rem);
+    font-size: clamp(2.45rem, 10.5vw, 3.6rem);
     line-height: 1.08;
   }
   main h2.font-display-xl {
     font-size: clamp(1.875rem, 8vw, 2.25rem);
     line-height: 1.12;
+  }
+  :is(.kp-home-intro, .kp-know, #pastor, #testimonies, #app) h2 {
+    font-size: clamp(2rem, 8.5vw, 2.25rem) !important;
+    line-height: 1.08;
+  }
+  #pastor .kp-depth-button {
+    min-height: 44px;
+    padding: 0.7rem 1.1rem;
+    border-width: 2px;
   }
   main :is(h1, h2, h3) {
     overflow-wrap: anywhere;

@@ -245,8 +245,10 @@ export function SiteHeader() {
             onClick={() => setOpen(true)}
           >
             <span>Menu</span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              menu
+            <span className="kp-menu-icon" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </span>
           </button>
         </div>
