@@ -23,7 +23,7 @@ const LISTEN_STEPS = [
 
 export function AppListenSteps({ images }: { images?: string[] }) {
   return (
-    <div className="kp-app-steps">
+    <div className="kp-app-steps" role="region" aria-label="Kharis app screenshots" tabIndex={0}>
       {LISTEN_STEPS.map((step, index) => (
         <article key={step.title} className="kp-app-step">
           <div className="kp-app-phone">
