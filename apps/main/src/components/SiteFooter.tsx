@@ -2,7 +2,8 @@
 
 import { SPURGEONS_CENTRE } from "@/lib/spurgeons";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { ChevronDown } from "lucide-react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { EvangelicalAllianceMark } from "@/components/EvangelicalAllianceMark";
 import "./evangelical-alliance.css";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -14,6 +15,43 @@ type Props = {
   tone?: "onLight" | "onDark";
 };
 
+type FooterGroup = "about" | "belong" | "build";
+
+/**
+ * A column heading. Below the desktop layout the three headings sit in one
+ * row as toggles, each opening its own links underneath it; the desktop row
+ * shows every column open, so the toggle is hidden there and the label shows.
+ */
+function GroupHeading({
+  id,
+  open,
+  onToggle,
+  className,
+  children,
+}: {
+  id: FooterGroup;
+  open: boolean;
+  onToggle: () => void;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <h5 className={`site-footer__heading ${className}`}>
+      <span className="site-footer__heading-text">{children}</span>
+      <button
+        type="button"
+        className="site-footer__toggle"
+        aria-expanded={open}
+        aria-controls={`footer-${id}`}
+        onClick={onToggle}
+      >
+        {children}
+        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </h5>
+  );
+}
+
 export function SiteFooter({ tone }: Props) {
   const theme = useSyncExternalStore(subscribeSiteTheme, getSiteTheme, () => "light" as const);
   const resolved = tone ?? (theme === "dark" ? "onDark" : "onLight");
@@ -21,6 +59,17 @@ export function SiteFooter({ tone }: Props) {
   const linkHover = dark ? "hover:text-white" : "hover:text-purple";
   const muted = dark ? "text-white/55" : "text-muted";
   const heading = dark ? "text-white" : "text-fg";
+  /* Each group opens on its own, so any or all of them can be open at once. */
+  const [openGroups, setOpenGroups] = useState<FooterGroup[]>([]);
+  const group = (id: FooterGroup) => ({
+    id,
+    open: openGroups.includes(id),
+    onToggle: () =>
+      setOpenGroups((current) =>
+        current.includes(id) ? current.filter((group) => group !== id) : [...current, id],
+      ),
+    className: heading,
+  });
 
   return (
     <footer
@@ -52,9 +101,12 @@ export function SiteFooter({ tone }: Props) {
               {/* The strapline sits under the big wordmark above; repeating it
                   here put it on the page twice, a few hundred pixels apart. */}
             </div>
-            <div className="site-footer__col">
-              <h5 className={`site-footer__heading ${heading}`}>About</h5>
-              <ul className={`site-footer__links ${muted}`}>
+            <div
+              className="site-footer__col site-footer__col--about"
+              data-open={openGroups.includes("about") || undefined}
+            >
+              <GroupHeading {...group("about")}>About</GroupHeading>
+              <ul id="footer-about" className={`site-footer__links ${muted}`}>
                 <li>
                   <Link href="/about" className={linkHover}>
                     About Us
@@ -72,9 +124,12 @@ export function SiteFooter({ tone }: Props) {
                 </li>
               </ul>
             </div>
-            <div className="site-footer__col">
-              <h5 className={`site-footer__heading ${heading}`}>Belong</h5>
-              <ul className={`site-footer__links ${muted}`}>
+            <div
+              className="site-footer__col site-footer__col--belong"
+              data-open={openGroups.includes("belong") || undefined}
+            >
+              <GroupHeading {...group("belong")}>Belong</GroupHeading>
+              <ul id="footer-belong" className={`site-footer__links ${muted}`}>
                 <li>
                   <Link href="/locations" className={linkHover}>
                     Where you can find us
@@ -97,9 +152,12 @@ export function SiteFooter({ tone }: Props) {
                 </li>
               </ul>
             </div>
-            <div className="site-footer__col site-footer__col--build">
-              <h5 className={`site-footer__heading ${heading}`}>Build</h5>
-              <ul className={`site-footer__links ${muted}`}>
+            <div
+              className="site-footer__col site-footer__col--build"
+              data-open={openGroups.includes("build") || undefined}
+            >
+              <GroupHeading {...group("build")}>Build</GroupHeading>
+              <ul id="footer-build" className={`site-footer__links ${muted}`}>
                 <li>
                   <Link href="/give" className={linkHover}>
                     Giving

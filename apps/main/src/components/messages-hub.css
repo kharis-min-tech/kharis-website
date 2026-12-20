@@ -795,6 +795,21 @@ html[data-theme="light"] .msg-app-strip__sub {
   color: var(--muted);
 }
 
+/* Once the copy and the buttons stack, centre both, like the rest of the
+   page on a phone, rather than leaving the copy hanging left over the
+   buttons. */
+@media (max-width: 767px) {
+  .msg-app-strip__inner {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .msg-app-strip .msg-app-buttons {
+    justify-content: center;
+  }
+}
+
 /* Side by side on a phone: two full-width purple bars read as one heavy block. */
 @media (max-width: 479px) {
   .msg-app-buttons {

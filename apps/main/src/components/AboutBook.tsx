@@ -66,7 +66,6 @@ import { Volume2, VolumeX } from "lucide-react";
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -137,7 +136,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * of the frame; anything the picture is actually about has to be inside that
  * half, or moved into it.
  */
-function Plate({ src, alt, position }: { src: string; alt: string; position?: string }) {
+function Plate({
+  src,
+  alt,
+  position,
+  title,
+}: {
+  src: string;
+  alt: string;
+  position?: string;
+  /** The topic the plate opens. On a phone the plate is a page of its own, and
+   *  the title on it is what ties it to the words on the next page, as the
+   *  photo pages of KP2's book do. The spread shows the title opposite. */
+  title?: string;
+}) {
   return (
     <figure className="about-book__plate">
       <Image
@@ -148,6 +160,11 @@ function Plate({ src, alt, position }: { src: string; alt: string; position?: st
         className="object-cover"
         style={position ? { objectPosition: position } : undefined}
       />
+      {title ? (
+        <figcaption className="about-book__plate-title" aria-hidden="true">
+          {title}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
@@ -244,6 +261,7 @@ function buildFaces(
         <Plate
           src={photo.grace}
           alt="A row of people standing in prayer during a service, hands open"
+          title="What Kharis means"
         />
       ),
     },
@@ -397,6 +415,7 @@ function buildFaces(
           /* Off centre to the left, which is what brings Pastor Awo inside the
            * half of the frame a page keeps. */
           position="40% center"
+          title="Their story"
         />
       ),
     },
@@ -435,20 +454,6 @@ function toLeaves(faces: Face[]) {
   }));
 }
 
-/**
- * One page per leaf, for a screen too narrow to carry a spread.
- *
- * A spread leaf is a sheet with a page on each side: turning it moves two
- * pages at once and lands the verso on the left. With one page showing there
- * is no left, so a leaf is a single page and a turn advances by one. The
- * faces are the same objects in the same order either way - only the dealing
- * changes - so everything downstream, the contents included, still works off
- * `turned`.
- */
-function toSingleLeaves(faces: Face[]) {
-  return faces.map((face) => ({ front: face, back: undefined }));
-}
-
 /** What the contents jumps to, as a number of leaves turned in each mode. */
 /**
  * Where each section starts, as an index into FACES.
@@ -456,21 +461,24 @@ function toSingleLeaves(faces: Face[]) {
  * Stored as a face rather than as a number of turns because the two modes
  * count turns differently, and the conversion between them is not a formula:
  * some faces are full-bleed plates, so sections do not fall on a regular
- * stride. A spread showing face f is `ceil(f / 2)` turns in. Single-page mode
- * uses the first column of that face, wherever it lands after pagination.
+ * stride. A spread showing face f is `ceil(f / 2)` turns in; a single page
+ * showing face f is `f` turns in.
+ *
+ * A section that opens on a photo page starts at the photo: on a phone that
+ * is the page carrying its title, and in a spread it is the same spread.
  */
 const CONTENTS = [
   { face: 0, label: "Cover" },
-  { face: 2, label: "What Kharis means" },
+  { face: 1, label: "What Kharis means" },
   { face: 3, label: "What we believe" },
   { face: 5, label: "Our mission", anchor: "mission" },
   { face: 7, label: "Our vision", anchor: "vision" },
   { face: 9, label: "Our leadership", anchor: "leadership" },
-  { face: 12, label: "Their story" },
+  { face: 11, label: "Their story" },
 ];
 
 const SPREAD_TURN_MS = 950;
-const SINGLE_TURN_MS = 420;
+const SINGLE_TURN_MS = 800;
 const SWIPE_PX = 48;
 const FLICK_PX = 24;
 const FLICK_PX_PER_MS = 0.35;
@@ -506,45 +514,37 @@ export function AboutBook({
     return buildFaces(photo, pastors);
   }, [photos, portraits]);
 
-  const leaves = useMemo(() => (single ? toSingleLeaves(faces) : toLeaves(faces)), [single, faces]);
-  const [{ columnCounts, columnStep }, setPagination] = useState({
-    columnCounts: [] as number[],
-    columnStep: 0,
-  });
-  const [reading, setReading] = useState({ face: 0, column: 0 });
+  const leaves = useMemo(() => toLeaves(faces), [faces]);
+  const [reading, setReading] = useState({ face: 0 });
 
-  const pages = useMemo(
-    () =>
-      leaves.flatMap((_, leaf) =>
-        Array.from({ length: single ? (columnCounts[leaf] ?? 1) : 1 }, (_, column) => ({
-          leaf,
-          column,
-        })),
-      ),
-    [leaves, single, columnCounts],
-  );
-  /* Stop before the blank endpaper in single-page mode. */
-  const maxTurn = pages.length - (single ? 2 : 1);
-  const readingLeaf = single ? reading.face : Math.ceil(reading.face / 2);
-  const readingColumn = single ? Math.min(reading.column, (columnCounts[readingLeaf] ?? 1) - 1) : 0;
+  /*
+   * Both modes are the same spreads, the same leaves and the same page turn.
+   * A wide screen shows a whole spread, so `turned` counts spreads. A phone
+   * is too narrow for one, so it shows a page at a time with the edge of the
+   * facing page beside it, as KP2's open book does, and `turned` counts
+   * pages: face f is f turns in, odd faces on the left of their spread and
+   * even ones on the right. Moving to the facing page slides the spread
+   * across; moving on from a right-hand page turns the leaf on the spine.
+   * A page whose type runs long scrolls inside itself, so a topic keeps to
+   * its two pages. A phone stops on the last page, before the endpaper.
+   */
+  const maxTurn = single ? faces.length - 2 : leaves.length - 1;
   const turned = Math.max(
     0,
-    Math.min(
-      maxTurn,
-      pages.findIndex((page) => page.leaf === readingLeaf && page.column === readingColumn),
-    ),
+    Math.min(maxTurn, single ? reading.face : Math.ceil(reading.face / 2)),
   );
-  const activePage = pages[turned];
+  /** Leaves turned: the spread that is open. */
+  const spread = single ? Math.ceil(turned / 2) : turned;
+  /** On a phone, which page of the open spread is in view. */
+  const side = !single || turned === 0 ? undefined : turned % 2 === 1 ? "left" : "right";
 
   const contents = useMemo(
     () =>
       CONTENTS.map((item) => ({
         ...item,
-        turn: pages.findIndex(
-          (page) => page.leaf === (single ? item.face : Math.ceil(item.face / 2)),
-        ),
+        turn: single ? item.face : Math.ceil(item.face / 2),
       })),
-    [pages, single],
+    [single],
   );
 
   const [flipping, setFlipping] = useState<{ leaf: number; direction: "forward" | "back" } | null>(
@@ -558,90 +558,34 @@ export function AboutBook({
   const turnDuration = single ? SINGLE_TURN_MS : SPREAD_TURN_MS;
   const reduced = usePrefersReducedMotion();
 
-  useLayoutEffect(() => {
-    if (!single) return;
-    const flows = sceneRef.current?.querySelectorAll<HTMLDivElement>(".about-book__flow");
-    if (!flows?.length) return;
-    let active = true;
-    const measure = () => {
-      if (!active) return;
-      const next = Array<number>(leaves.length).fill(1);
-      let step = 0;
-      for (const flow of flows) {
-        const bounds = flow.getBoundingClientRect();
-        const style = getComputedStyle(flow);
-        const width = parseFloat(style.width);
-        const gap = parseFloat(style.columnGap);
-        if (!width || !bounds.width) continue;
-        step = (width + gap) / 2;
-        const stride = step * (bounds.width / width);
-
-        // Count occupied columns so the spare measuring column never adds a blank turn.
-        const range = document.createRange();
-        range.selectNodeContents(flow);
-        let lastColumn = 0;
-        for (const fragment of range.getClientRects()) {
-          if (fragment.width && fragment.height) {
-            lastColumn = Math.max(
-              lastColumn,
-              Math.floor((fragment.left - bounds.left + 1) / stride),
-            );
-          }
-        }
-        next[Number(flow.dataset.leaf)] = lastColumn + 1;
-      }
-      setPagination((previous) =>
-        step === previous.columnStep &&
-        next.every((columns, leaf) => columns === previous.columnCounts[leaf])
-          ? previous
-          : { columnCounts: next, columnStep: step },
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    flows.forEach((flow) => observer.observe(flow));
-    measure();
-    void document.fonts.ready.then(measure);
-
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [single, leaves]);
-
-  useLayoutEffect(() => {
-    if (!single) return;
-    const flow = sceneRef.current?.querySelector(
-      `.about-book__flow[data-leaf="${activePage.leaf}"]`,
-    );
-    const pageWindow = flow?.parentElement;
-    if (pageWindow) pageWindow.scrollLeft = activePage.column * columnStep;
-  }, [single, activePage.leaf, activePage.column, columnStep]);
-
   const go = useCallback(
     (to: number) => {
       const next = Math.max(0, Math.min(maxTurn, to));
       if (next === turned) return;
-      const page = pages[next];
       const forward = next > turned;
+      const nextSpread = single ? Math.ceil(next / 2) : next;
+      /* On a phone, moving to the facing page slides the spread and turns
+         nothing, so it gets no turn and no page sound. */
+      const turnsLeaf = nextSpread !== spread;
       window.clearTimeout(settle.current);
-      if (!reduced && page.leaf !== activePage.leaf && (!single || Math.abs(next - turned) === 1)) {
+      if (!reduced && turnsLeaf) {
         setFlipping({
-          leaf: forward ? page.leaf - 1 : page.leaf,
+          leaf: forward ? nextSpread - 1 : nextSpread,
           direction: forward ? "forward" : "back",
         });
         settle.current = window.setTimeout(() => setFlipping(null), turnDuration);
       } else {
         setFlipping(null);
       }
-      setReading({ face: single ? page.leaf : page.leaf * 2, column: page.column });
-      if (soundOn && sound.current) {
+      setReading({ face: single ? next : next * 2 });
+      if (turnsLeaf && soundOn && sound.current) {
         sound.current.currentTime = 0;
         void sound.current.play().catch(() => {
           // Browser or device audio settings can block playback.
         });
       }
     },
-    [turned, maxTurn, pages, activePage.leaf, reduced, single, soundOn, turnDuration],
+    [turned, spread, maxTurn, reduced, single, soundOn, turnDuration],
   );
 
   useEffect(() => () => window.clearTimeout(settle.current), []);
@@ -653,7 +597,7 @@ export function AboutBook({
       if (!chapter) return;
       window.clearTimeout(settle.current);
       setFlipping(null);
-      setReading({ face: chapter.face, column: 0 });
+      setReading({ face: chapter.face });
     }
     openLinkedChapter();
     window.addEventListener("hashchange", openLinkedChapter);
@@ -706,7 +650,9 @@ export function AboutBook({
       /* A quick tap on the paper turns it, as a phone reader expects. Text is
          selected with a long press, so a tap never fights it. The left third
          goes back; anywhere else goes on. */
-      const bounds = event.currentTarget.getBoundingClientRect();
+      /* The scene, not the book: on a phone the book is wider than the
+         screen, so its own box says nothing about where the reader tapped. */
+      const bounds = (sceneRef.current ?? event.currentTarget).getBoundingClientRect();
       suppressClick.current = true;
       go(turned + (event.clientX - bounds.left < bounds.width / 3 ? -1 : 1));
       return;
@@ -797,6 +743,8 @@ export function AboutBook({
       <div className="about-book__scene" ref={sceneRef}>
         <div
           className={`about-book__book${turned === 0 ? " is-shut" : ""}`}
+          data-side={side}
+          data-turning={flipping?.direction}
           onPointerDown={startSwipe}
           onPointerUp={finishSwipe}
           onPointerCancel={() => (swipe.current = null)}
@@ -823,7 +771,7 @@ export function AboutBook({
           <div className="about-book__base about-book__base--right" aria-hidden="true" />
 
           {leaves.map((leaf, i) => {
-            const isTurned = i < activePage.leaf;
+            const isTurned = i < spread;
             /* Unturned leaves stack with the cover on top; turned ones stack
                the other way, so the most recently turned is uppermost. The
                leaf in flight goes above both piles. */
@@ -838,25 +786,19 @@ export function AboutBook({
               >
                 <div
                   className="about-book__face about-book__face--front"
-                  inert={i !== activePage.leaf}
+                  inert={i !== spread || side === "left"}
                 >
                   <div className={`about-book__col${leaf.front.centre ? " is-centred" : ""}`}>
-                    {single && leaf.front.folio ? (
-                      <div className="about-book__flow" data-leaf={i}>
-                        {leaf.front.render()}
-                      </div>
-                    ) : (
-                      leaf.front.render()
-                    )}
+                    {leaf.front.render()}
                   </div>
                   {leaf.front.folio ? (
-                    <p className="about-book__folio">{single ? turned : leaf.front.folio}</p>
+                    <p className="about-book__folio">{leaf.front.folio}</p>
                   ) : null}
                 </div>
                 {leaf.back ? (
                   <div
                     className="about-book__face about-book__face--back"
-                    inert={i !== activePage.leaf - 1}
+                    inert={i !== spread - 1 || side === "right"}
                   >
                     <div className={`about-book__col${leaf.back.centre ? " is-centred" : ""}`}>
                       {leaf.back.render()}
