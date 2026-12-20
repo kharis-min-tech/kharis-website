@@ -358,9 +358,21 @@ function Index({
               >
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-[#3ddc84]">
                   <svg className="w-7 h-7 text-[#073042]" viewBox="0 0 24 24" aria-hidden="true">
-                    <path fill="currentColor" d="M7.2 9.2v6.4c0 .7.6 1.3 1.3 1.3h.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h1.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h.4c.7 0 1.3-.6 1.3-1.3V9.2H7.2Z" />
-                    <path fill="currentColor" d="M15.8 8.1H8.2c-.3-1.6 1-3.1 2.8-3.5l.6-1.3a.4.4 0 0 1 .7 0l.6 1.3c1.8.4 3.1 1.9 2.9 3.5Z" />
-                    <path d="M9.4 6.3 8.4 4.6M14.6 6.3l1-1.7M5.8 9.4v4.6a1 1 0 0 0 2 0V9.8M18.2 9.4v4.6a1 1 0 0 1-2 0V9.8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                    <path
+                      fill="currentColor"
+                      d="M7.2 9.2v6.4c0 .7.6 1.3 1.3 1.3h.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h1.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h.4c.7 0 1.3-.6 1.3-1.3V9.2H7.2Z"
+                    />
+                    <path
+                      fill="currentColor"
+                      d="M15.8 8.1H8.2c-.3-1.6 1-3.1 2.8-3.5l.6-1.3a.4.4 0 0 1 .7 0l.6 1.3c1.8.4 3.1 1.9 2.9 3.5Z"
+                    />
+                    <path
+                      d="M9.4 6.3 8.4 4.6M14.6 6.3l1-1.7M5.8 9.4v4.6a1 1 0 0 0 2 0V9.8M18.2 9.4v4.6a1 1 0 0 1-2 0V9.8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
                     <circle cx="10.2" cy="6.7" r="0.55" fill="#fff" />
                     <circle cx="13.8" cy="6.7" r="0.55" fill="#fff" />
                   </svg>
