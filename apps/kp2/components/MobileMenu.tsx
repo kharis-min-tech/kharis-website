@@ -5,6 +5,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL } from "@/lib/social";
 import "./mobile-menu.css";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export type MobileNavItem = {
   label: string;
@@ -99,8 +100,10 @@ export function MobileMenu({
             aria-label="Close menu"
             onClick={onClose}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              close
+            <span className="kp-menu-icon" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </span>
           </button>
         </div>
@@ -167,6 +170,7 @@ export function MobileMenu({
         </nav>
 
         <div className="kp-mnav__bottom">
+          <ThemeToggle inMenu />
           <Link href="/branches" onClick={onClose} className="kp-mnav__cta">
             <span className="material-symbols-outlined" aria-hidden="true">
               location_on
