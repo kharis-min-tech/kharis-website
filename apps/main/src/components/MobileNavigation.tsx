@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -9,12 +9,13 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { useSiteFeatures } from "@/components/SiteFeaturesProvider";
 import { useDialog } from "@/lib/use-dialog";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-import { KP2_LOGO_URL, KP2_URL } from "@/lib/kp2";
+import { KP2_URL } from "@/lib/kp2";
 import "./mobile-navigation.css";
 
 const primary = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
+  { label: "KP2", href: KP2_URL },
   { label: "Find a Branch", href: "/locations" },
   { label: "Messages", href: "/messages" },
   { label: "Fasting", href: "/fasting" },
@@ -233,37 +234,6 @@ export function MobileNavigation({
                 </motion.div>
               ))}
             </nav>
-            {/* KP2 is the other Kharis site, so it gets its own mark rather than a footnote. */}
-            <motion.a
-              href={KP2_URL}
-              className="mobile-nav__kp2"
-              onClick={onClose}
-              initial={reduce ? false : { opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{
-                duration: reduce ? 0 : 0.42,
-                delay: reduce ? 0 : 0.3,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <span className="mobile-nav__kp2-logo">
-                {/* eslint-disable-next-line @next/next/no-img-element -- same file the KP2 header shows */}
-                <img
-                  src={KP2_LOGO_URL}
-                  alt="KP2, Kharis Phase 2"
-                  width={600}
-                  height={600}
-                  decoding="async"
-                />
-              </span>
-              <span className="mobile-nav__kp2-text">
-                <span className="mobile-nav__kp2-blurb">For students and young people</span>
-                <span className="mobile-nav__kp2-cta">
-                  Visit KP2
-                  <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
-                </span>
-              </span>
-            </motion.a>
           </motion.div>
         </motion.div>
       )}
