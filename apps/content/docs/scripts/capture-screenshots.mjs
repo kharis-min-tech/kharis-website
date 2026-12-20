@@ -121,6 +121,16 @@ export const SHOTS = [
       await page.getByText("Add slide").first().waitFor();
     },
   },
+  {
+    name: "spotlight",
+    path: "/spotlight?workspace=kharis",
+    ready: "text=Status, theme & schedule",
+  },
+  {
+    name: "fasting",
+    path: "/fasting?workspace=kharis",
+    ready: "text=Fasting visibility & schedule copy",
+  },
   { name: "pick-workspace", path: "/events", ready: "text=Choose a workspace" },
   { name: "branches", path: "/branches?workspace=general", ready: "main ul li button" },
   {
@@ -270,7 +280,7 @@ async function main() {
   if (!shots.length) throw new Error(`No shots named ${[...only].join(", ")}.`);
   const api = OFFLINE ? "https://api.screenshots.invalid" : await apiBase();
   const browser = OFFLINE
-    ? await chromium.launch()
+    ? await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }))
     : await chromium.launch({ channel: "msedge", headless: existsSync(AUTH_FILE) });
   const offline = OFFLINE ? offlineState() : null;
   if (!OFFLINE && !existsSync(AUTH_FILE)) {

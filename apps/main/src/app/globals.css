@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../../shared/fasting";
 
 /* —— Breakpoints ——————————————————————————————————————————————
  * A media query cannot read a custom property, so every one of these numbers

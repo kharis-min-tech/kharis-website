@@ -20,6 +20,8 @@ const groups: { text: string; items: Page[] }[] = [
       ["Overview", "/studio/overview", "gauge"],
       ["Workspaces", "/studio/workspaces", "grid"],
       ["Site Contents", "/studio/site-contents", "image"],
+      ["Spotlight", "/studio/spotlight", "sparkles"],
+      ["Fasting", "/studio/fasting", "book"],
       ["Branches", "/studio/branches", "church"],
       ["Events", "/studio/events", "calendar"],
       ["Announcements", "/studio/announcements", "megaphone"],

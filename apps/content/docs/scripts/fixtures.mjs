@@ -677,6 +677,47 @@ export function buildFixtures({ branches, now = new Date() }) {
         title: "Sunday Service Live",
       },
     },
+    {
+      key: "site_contents_kharis",
+      value: {
+        pages: {},
+        updatedAt: at(now, -1, 10),
+        spotlight: {
+          id: "christmas-carol-service-2026",
+          isEnabled: true,
+          theme: "christmas",
+          mediaType: "poster",
+          mediaUrl: "",
+          media: [],
+          pillLabel: "Carol Service",
+          dateBadge: "Sunday 20 Dec · 6:00 PM",
+          title: "Christmas Carol Service",
+          subtitle:
+            "Join the Kharis family across every branch for an evening of carols, worship, and the Word.",
+          ctaText: "Watch Live",
+          redirectUrl: "https://www.youtube.com/@kharischurch/live",
+          closingCtaText: "Find a Branch",
+          closingRedirectUrl: "/locations",
+          startDate: "2026-12-01",
+          endDate: "2026-12-26",
+          details: [],
+          highlights: [],
+        },
+        fasting: {
+          isEnabled: true,
+          dateBadge: "1st - 21st June 2026",
+          title: "Fasting Schedule",
+          coverImageUrl: "",
+          coverImageAlt: "Fasting Schedule",
+          pdfUrl:
+            "https://images.kharis.org/site-media/fasting/kharis/booklet/fasting-booklet-2026.pdf",
+          downloadLabel: "Download Booklet (PDF)",
+        },
+        seasonal: {
+          mascotChristmasHat: true,
+        },
+      },
+    },
   ];
 
   const users = [

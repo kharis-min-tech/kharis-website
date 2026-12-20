@@ -13,11 +13,13 @@ import {
   FASTING_GUIDE,
   FASTING_SCHEDULE,
   fastingToolbarLabel,
+  resolveFastingCoverMediaType,
   type FastingSettings,
 } from "../../../../shared/fasting";
+import { FastingBookletViewer } from "../../../../shared/fasting/FastingBookletViewer";
 
 interface KpFastingExperienceProps {
-  page: "schedule" | "guide";
+  page: "schedule" | "booklet" | "guide";
   schedule?: FastingSettings;
 }
 
@@ -39,31 +41,49 @@ function KpScheduleContent({ schedule }: { schedule: FastingSettings }) {
   const rawCoverUrl = schedule.coverImageUrl.trim();
   const devFallbackUrl = devLocalMediaFallback(rawCoverUrl);
   const resolvedCoverUrl = useDevLocalCover && devFallbackUrl ? devFallbackUrl : rawCoverUrl;
-  const showCoverImage = Boolean(resolvedCoverUrl) && failedCoverUrl !== rawCoverUrl;
+  const showCoverMedia = Boolean(resolvedCoverUrl) && failedCoverUrl !== rawCoverUrl;
+  const isCoverVideo = showCoverMedia && resolveFastingCoverMediaType(schedule) === "video";
   const dateBadge = schedule.dateBadge.trim() || FASTING_SCHEDULE.badge;
   const title = schedule.title.trim() || FASTING_SCHEDULE.title;
-  const downloadLabel = schedule.downloadLabel.trim() || FASTING_SCHEDULE.downloadLabel;
-  const downloadHref = withBasePath("/api/fasting-booklet");
 
   useEffect(() => {
     setUseDevLocalCover(false);
   }, [rawCoverUrl]);
 
-  const coverBox = showCoverImage ? (
+  const handleCoverError = () => {
+    if (!useDevLocalCover && devFallbackUrl) {
+      setUseDevLocalCover(true);
+      return;
+    }
+    setFailedCoverUrl(rawCoverUrl);
+  };
+
+  const coverBox = showCoverMedia ? (
     <div className="mx-auto max-w-lg overflow-hidden border-[3px] border-on-background bg-surface-container-low brutalist-shadow">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={resolvedCoverUrl}
-        alt={schedule.coverImageAlt || title}
-        onError={() => {
-          if (!useDevLocalCover && devFallbackUrl) {
-            setUseDevLocalCover(true);
-            return;
-          }
-          setFailedCoverUrl(rawCoverUrl);
-        }}
-        className="block h-auto w-full object-contain"
-      />
+      {isCoverVideo ? (
+        <video
+          src={resolvedCoverUrl}
+          controls
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={schedule.coverImageAlt || title}
+          onError={handleCoverError}
+          className="block h-auto w-full bg-black object-contain"
+        />
+      ) : (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={resolvedCoverUrl}
+            alt={schedule.coverImageAlt || title}
+            onError={handleCoverError}
+            className="block h-auto w-full object-contain"
+          />
+        </>
+      )}
     </div>
   ) : (
     <div
@@ -116,34 +136,32 @@ function KpScheduleContent({ schedule }: { schedule: FastingSettings }) {
           </div>
 
           <div className="p-6 md:p-10">
-            {hasBooklet ? (
-              <a
-                href={downloadHref}
-                download
-                aria-label={`${downloadLabel} — ${title}`}
+            {hasBooklet && !isCoverVideo ? (
+              <Link
+                href="/fasting/booklet"
+                aria-label={`${FASTING_SCHEDULE.viewBookletLabel} — ${title}`}
                 className="block no-underline transition hover:opacity-95"
               >
                 {coverBox}
-              </a>
+              </Link>
             ) : (
               coverBox
             )}
 
             <div className="mt-9 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
               {hasBooklet ? (
-                <a
-                  href={downloadHref}
-                  download
+                <Link
+                  href="/fasting/booklet"
                   className="kp-depth-button kp-button-purple inline-flex items-center justify-center gap-2 border-2 border-on-background px-7 py-3.5 font-body-md text-xs font-extrabold uppercase tracking-[0.12em] no-underline brutalist-shadow"
                 >
                   <span
                     className="material-symbols-outlined text-[18px] leading-none"
                     aria-hidden="true"
                   >
-                    download
+                    auto_stories
                   </span>
-                  <span>{downloadLabel}</span>
-                </a>
+                  <span>{FASTING_SCHEDULE.viewBookletLabel}</span>
+                </Link>
               ) : (
                 <button
                   type="button"
@@ -155,9 +173,9 @@ function KpScheduleContent({ schedule }: { schedule: FastingSettings }) {
                     className="material-symbols-outlined text-[18px] leading-none"
                     aria-hidden="true"
                   >
-                    download
+                    auto_stories
                   </span>
-                  <span>{downloadLabel}</span>
+                  <span>{FASTING_SCHEDULE.viewBookletLabel}</span>
                 </button>
               )}
 
@@ -175,6 +193,102 @@ function KpScheduleContent({ schedule }: { schedule: FastingSettings }) {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function KpBookletContent({ schedule }: { schedule: FastingSettings }) {
+  const hasBooklet = Boolean(schedule.pdfUrl.trim());
+  const dateBadge = schedule.dateBadge.trim() || FASTING_SCHEDULE.badge;
+  const title = schedule.title.trim() || FASTING_SCHEDULE.title;
+  const downloadLabel = schedule.downloadLabel.trim() || FASTING_SCHEDULE.downloadLabel;
+  const inlinePdfHref = withBasePath("/api/fasting-booklet?inline=1");
+  const downloadHref = withBasePath("/api/fasting-booklet");
+
+  return (
+    <>
+      <section
+        className="relative overflow-hidden border-b-[3px] border-on-background bg-[#151218] pt-[72px]"
+        style={{
+          backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+        }}
+      >
+        <div className="mx-auto max-w-5xl px-5 py-10 text-center md:px-8 md:py-14">
+          <Link
+            href="/fasting/schedule"
+            className="inline-flex items-center gap-1.5 font-label-comic text-xs font-extrabold uppercase tracking-[0.14em] !text-white/80 no-underline transition hover:!text-secondary-container"
+          >
+            <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
+              arrow_back
+            </span>
+            <span>Back to Fasting Schedule</span>
+          </Link>
+          <h1 className="mt-4 font-display-xl text-4xl uppercase leading-none tracking-[0.02em] !text-white sm:text-5xl md:text-6xl">
+            {title}
+          </h1>
+          <div className="mt-4 inline-block -rotate-1 border-2 border-[#151218] bg-secondary-container px-3.5 py-1 font-label-comic text-xs font-extrabold uppercase tracking-[0.16em] !text-[#221b00] shadow-[3px_3px_0_#630ed4]">
+            {dateBadge}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        {hasBooklet ? (
+          <FastingBookletViewer pdfUrl={inlinePdfHref} title={title} variant="kp2" />
+        ) : (
+          <div className="border-[3px] border-on-background bg-surface-container-lowest p-10 text-center brutalist-shadow">
+            <p className="font-display-lg text-xl uppercase text-on-surface">
+              The fasting booklet PDF has not been published yet.
+            </p>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Please check back soon or view the six-step Fasting Guide in the meantime.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
+          {hasBooklet ? (
+            <a
+              href={downloadHref}
+              download
+              className="kp-depth-button kp-button-purple inline-flex items-center justify-center gap-2 border-2 border-on-background px-7 py-3.5 font-body-md text-xs font-extrabold uppercase tracking-[0.12em] no-underline brutalist-shadow"
+            >
+              <span
+                className="material-symbols-outlined text-[18px] leading-none"
+                aria-hidden="true"
+              >
+                download
+              </span>
+              <span>{downloadLabel}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="kp-button-purple inline-flex cursor-not-allowed items-center justify-center gap-2 border-2 border-on-background px-7 py-3.5 font-body-md text-xs font-extrabold uppercase tracking-[0.12em] opacity-85 brutalist-shadow"
+            >
+              <span
+                className="material-symbols-outlined text-[18px] leading-none"
+                aria-hidden="true"
+              >
+                download
+              </span>
+              <span>{downloadLabel}</span>
+            </button>
+          )}
+
+          <Link
+            href="/fasting/guide"
+            className="kp-depth-button kp-button-gold inline-flex items-center justify-center gap-2 border-2 border-on-background px-7 py-3.5 font-body-md text-xs font-extrabold uppercase tracking-[0.12em] no-underline brutalist-shadow"
+          >
+            <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+              menu_book
+            </span>
+            <span>{FASTING_SCHEDULE.guideCtaLabel}</span>
+          </Link>
         </div>
       </section>
     </>
@@ -319,6 +433,8 @@ export function KpFastingExperience({ page, schedule }: KpFastingExperienceProps
       <main>
         {page === "schedule" ? (
           <KpScheduleContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
+        ) : page === "booklet" ? (
+          <KpBookletContent schedule={schedule ?? DEFAULT_FASTING_SETTINGS} />
         ) : (
           <KpGuideContent />
         )}

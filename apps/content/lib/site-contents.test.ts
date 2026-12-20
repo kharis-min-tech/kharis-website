@@ -18,6 +18,7 @@ const {
   saveSitePage,
   saveSpotlightAndSeasonal,
   saveSpotlightCampaign,
+  syncFastingToWebsites,
   syncSpotlightToWebsites,
 } = await import("./site-contents");
 
@@ -664,5 +665,107 @@ describe("saveFastingSettings and saveSeasonalFeatures", () => {
     expect(synced.kp2.title).toBe("Crossover Night 2027");
     expect(synced.kp2.closingRedirectUrl).toBe("/branches");
     expect(synced.kp2.media).toHaveLength(2);
+  });
+
+  it("syncFastingToWebsites updates media & PDF only while preserving per-site toggle and copy", async () => {
+    list
+      .mockResolvedValueOnce([
+        {
+          value: {
+            pages: { about: about("kharis") },
+            updatedAt: "2026-12-01T10:00:00.000Z",
+            fasting: {
+              isEnabled: true,
+              dateBadge: "1st - 21st June 2026",
+              title: "Kharis Fasting Schedule",
+              coverImageUrl: "https://images.kharis.org/site-media/fasting/old.jpg",
+              coverImageAlt: "Old poster",
+              pdfUrl: "https://images.kharis.org/site-media/fasting/old.pdf",
+              downloadLabel: "Download Kharis Booklet",
+            },
+          },
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          value: {
+            pages: { about: about("kp2") },
+            updatedAt: "2026-12-01T10:00:00.000Z",
+            fasting: {
+              isEnabled: false,
+              dateBadge: "1st - 21st June 2026",
+              title: "KP2 Fasting Schedule",
+              coverImageUrl: "",
+              coverImageAlt: "KP2 Fasting Schedule",
+              pdfUrl: "",
+              downloadLabel: "Download KP2 Booklet",
+            },
+          },
+        },
+      ]);
+    updateWhere.mockResolvedValue(1);
+
+    const synced = await syncFastingToWebsites(
+      {
+        isEnabled: true,
+        dateBadge: "Shared Date Should Not Overwrite",
+        title: "Shared Title Should Not Overwrite",
+        coverImageUrl: "https://images.kharis.org/site-media/fasting/shared/promo.mp4",
+        coverMediaType: "video",
+        coverImageAlt: "Fasting promo video",
+        pdfUrl: "https://images.kharis.org/site-media/fasting/shared/booklet.pdf",
+        downloadLabel: "Shared Label",
+      },
+      "media",
+    );
+
+    expect(updateWhere).toHaveBeenCalledTimes(2);
+    expect(synced.kharis.isEnabled).toBe(true);
+    expect(synced.kharis.title).toBe("Kharis Fasting Schedule");
+    expect(synced.kharis.coverImageUrl).toBe(
+      "https://images.kharis.org/site-media/fasting/shared/promo.mp4",
+    );
+    expect(synced.kharis.coverMediaType).toBe("video");
+    expect(synced.kharis.pdfUrl).toBe(
+      "https://images.kharis.org/site-media/fasting/shared/booklet.pdf",
+    );
+
+    expect(synced.kp2.isEnabled).toBe(false);
+    expect(synced.kp2.title).toBe("KP2 Fasting Schedule");
+    expect(synced.kp2.downloadLabel).toBe("Download KP2 Booklet");
+    expect(synced.kp2.coverImageUrl).toBe(
+      "https://images.kharis.org/site-media/fasting/shared/promo.mp4",
+    );
+    expect(synced.kp2.coverMediaType).toBe("video");
+    expect(synced.kp2.pdfUrl).toBe(
+      "https://images.kharis.org/site-media/fasting/shared/booklet.pdf",
+    );
+  });
+
+  it("syncFastingToWebsites updates full fasting settings across both sites", async () => {
+    list
+      .mockResolvedValueOnce(row("2026-12-01T10:00:00.000Z", { about: about("kharis") }))
+      .mockResolvedValueOnce(row("2026-12-01T10:00:00.000Z", { about: about("kp2") }));
+    updateWhere.mockResolvedValue(1);
+
+    const synced = await syncFastingToWebsites(
+      {
+        isEnabled: true,
+        dateBadge: "5th - 25th Jan 2027",
+        title: "21 Days of Prayer & Fasting",
+        coverImageUrl: "https://images.kharis.org/site-media/fasting/shared/promo.mp4",
+        coverMediaType: "video",
+        coverImageAlt: "21 Days Fasting promo",
+        pdfUrl: "https://images.kharis.org/site-media/fasting/shared/booklet.pdf",
+        downloadLabel: "Download Booklet (PDF)",
+      },
+      "full",
+    );
+
+    expect(updateWhere).toHaveBeenCalledTimes(2);
+    expect(synced.kharis).toEqual(synced.kp2);
+    expect(synced.kharis.isEnabled).toBe(true);
+    expect(synced.kharis.dateBadge).toBe("5th - 25th Jan 2027");
+    expect(synced.kharis.coverMediaType).toBe("video");
   });
 });
