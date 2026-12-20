@@ -795,11 +795,19 @@ html[data-theme="light"] .msg-app-strip__sub {
   color: var(--muted);
 }
 
+/* Side by side on a phone: two full-width purple bars read as one heavy block. */
 @media (max-width: 479px) {
   .msg-app-buttons {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
     width: 100%;
+  }
+
+  .msg-app-btn {
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
   }
 }
 

@@ -15,6 +15,7 @@ import "./mobile-navigation.css";
 const primary = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
+  { label: "KP2", href: KP2_URL },
   { label: "Find a Branch", href: "/locations" },
   { label: "Messages", href: "/messages" },
   { label: "Fasting", href: "/fasting" },
@@ -30,7 +31,6 @@ const fastingPages = [
   { label: "Fasting Schedule", href: "/fasting/schedule" },
   { label: "Fasting Guide", href: "/fasting/guide" },
 ];
-const secondary = [{ label: "KP2", href: KP2_URL }];
 
 export function MobileNavigation({
   open,
@@ -234,20 +234,6 @@ export function MobileNavigation({
                 </motion.div>
               ))}
             </nav>
-            <div className="mobile-nav__bottom">
-              <nav aria-label="More Kharis links" className="mobile-nav__secondary">
-                {secondary.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    aria-current={current(item.href) ? "page" : undefined}
-                    onClick={onClose}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
-            </div>
           </motion.div>
         </motion.div>
       )}

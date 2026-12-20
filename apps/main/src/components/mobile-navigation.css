@@ -104,25 +104,6 @@
 .mobile-nav__links a[aria-current="page"] {
   color: var(--menu-accent);
 }
-.mobile-nav__bottom {
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-}
-.mobile-nav__secondary {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
-  border-top: 1px solid var(--menu-line);
-  padding-top: 0.5rem;
-}
-.mobile-nav__secondary a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.75rem;
-  color: var(--menu-muted);
-}
 .mobile-nav :is(a, button):focus-visible {
   outline: none;
   text-decoration: underline dashed;
