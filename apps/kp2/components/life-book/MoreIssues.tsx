@@ -3,7 +3,6 @@
 import {
   animate,
   motion,
-  useInView,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -11,7 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useCallback, useEffect, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useState, useRef, type CSSProperties } from "react";
 import { ComicGallery } from "@/components/ComicGallery";
 import type { ExtraIssue } from "./data";
 import { SCRUB_SPRING, cdn, useCompact } from "./motion";
@@ -29,9 +28,6 @@ export function MoreIssues({ issues }: { issues: ExtraIssue[] }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
   const compact = useCompact();
-  const inView = useInView(ref, { once: true, amount: 0.45 });
-  const introduced = useRef(false);
-  const [showHint, setShowHint] = useState(false);
   const count = issues.length;
   const step = 360 / count;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 74px", "end end"] });
@@ -42,17 +38,6 @@ export function MoreIssues({ issues }: { issues: ExtraIssue[] }) {
   // scroll-linked motion is held still there (a resting tilt, no spin).
   const scrollSpin = useTransform(smooth, [0, 1], compact ? [0, 0] : [18, -360 - 18 + step]);
   const dragSpin = useMotionValue(0);
-  useEffect(() => {
-    if (!compact || reduce || !inView || introduced.current || issues.length < 2) return;
-    introduced.current = true;
-    setShowHint(true);
-    const animation = animate(dragSpin, -360, { duration: 3.2, delay: 0.35, ease: "easeInOut" });
-    const timer = window.setTimeout(() => setShowHint(false), 4800);
-    return () => {
-      animation.stop();
-      window.clearTimeout(timer);
-    };
-  }, [compact, reduce, inView, dragSpin, issues.length]);
   const spin = useTransform(() => scrollSpin.get() + dragSpin.get());
   const tilt = useTransform(smooth, [0, 0.25, 1], compact ? [-6, -6, -6] : [-24, -8, -6]);
   const lift = useTransform(smooth, [0, 0.25], compact ? [0, 0] : [120, 0]);
@@ -87,7 +72,6 @@ export function MoreIssues({ issues }: { issues: ExtraIssue[] }) {
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    setShowHint(false);
     dragSpin.stop();
     drag.current = {
       id: event.pointerId,
@@ -209,26 +193,6 @@ export function MoreIssues({ issues }: { issues: ExtraIssue[] }) {
               ))}
             </motion.ul>
             <span className="lb-more__floor" aria-hidden="true" />
-            {compact && showHint ? (
-              <span className="lb-more__swipe-hint" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none">
-                  <path
-                    d="M39 24a15 15 0 1 1-5-11"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M32 6v8h8"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Swipe to explore
-              </span>
-            ) : null}
           </motion.div>
         )}
       </div>
