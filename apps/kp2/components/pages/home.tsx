@@ -305,7 +305,7 @@ function Index({
           id="app"
         >
           <div className="halftone-bg text-[#630ed4]/10 opacity-30 absolute inset-0 z-0"></div>
-          <div className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
+          <div className="kp-app-content max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
             <div className="kp-app-heading text-center max-w-3xl mx-auto mb-6">
               <span className="font-label-comic text-xs tracking-[0.2em] text-[#630ed4] dark:text-[#d2bbff] uppercase mb-3 block">
                 Get The App
@@ -328,6 +328,7 @@ function Index({
             >
               <a
                 href={KHARIS_APP.iosUrl}
+                aria-label="Download the Kharis app from the App Store"
                 target="_blank"
                 rel="noreferrer"
                 className="kp-depth-button inline-flex items-center gap-3 bg-white dark:bg-[#1f1c24] text-gray-900 dark:text-[#e8e0e9] px-5 py-3 comic-border brutalist-shadow hover:-translate-y-1 transition-transform"
@@ -350,16 +351,30 @@ function Index({
               </a>
               <a
                 href={KHARIS_APP.androidUrl}
+                aria-label="Download the Kharis app from Google Play"
                 target="_blank"
                 rel="noreferrer"
                 className="kp-depth-button inline-flex items-center gap-3 bg-white dark:bg-[#1f1c24] text-gray-900 dark:text-[#e8e0e9] px-5 py-3 comic-border brutalist-shadow hover:-translate-y-1 transition-transform"
               >
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-[#3ddc84]">
-                  <svg className="w-7 h-7" viewBox="2 5 20 12.5" aria-hidden="true">
+                  <svg className="w-7 h-7 text-[#073042]" viewBox="0 0 24 24" aria-hidden="true">
                     <path
-                      fill="#073042"
-                      d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.29-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.16 11.03 2.5 13.58 2.5 16.5h19c0-2.92-1.66-5.47-3.9-7.02z"
+                      fill="currentColor"
+                      d="M7.2 9.2v6.4c0 .7.6 1.3 1.3 1.3h.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h1.4V19a1.2 1.2 0 0 0 2.4 0v-2.1h.4c.7 0 1.3-.6 1.3-1.3V9.2H7.2Z"
                     />
+                    <path
+                      fill="currentColor"
+                      d="M15.8 8.1H8.2c-.3-1.6 1-3.1 2.8-3.5l.6-1.3a.4.4 0 0 1 .7 0l.6 1.3c1.8.4 3.1 1.9 2.9 3.5Z"
+                    />
+                    <path
+                      d="M9.4 6.3 8.4 4.6M14.6 6.3l1-1.7M5.8 9.4v4.6a1 1 0 0 0 2 0V9.8M18.2 9.4v4.6a1 1 0 0 1-2 0V9.8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="10.2" cy="6.7" r="0.55" fill="#fff" />
+                    <circle cx="13.8" cy="6.7" r="0.55" fill="#fff" />
                   </svg>
                 </div>
                 <div className="text-left">

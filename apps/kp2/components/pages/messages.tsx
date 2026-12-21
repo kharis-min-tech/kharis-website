@@ -10,6 +10,7 @@ import "@/components/listen-row.css";
 import { MutedHeroVideo } from "@/components/MutedHeroVideo";
 import { youtubeWatchUrl, type MessageVideo } from "@/lib/youtube";
 import { useEffect, useRef, useState } from "react";
+import { PlatformIcon } from "../../../main/src/components/PlatformIcon";
 
 function MessagesPage({
   latest,
@@ -139,7 +140,7 @@ function MessagesPage({
                 </cite>
               </blockquote>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter">
+            <div className="kp-listen__grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter">
               {[
                 {
                   label: "Kharis App",
@@ -190,12 +191,19 @@ function MessagesPage({
                 <div key={label} className="kp-listen__slot">
                   <Link
                     href={href}
+                    aria-label={cta}
                     target={href.startsWith("http") ? "_blank" : undefined}
                     rel={href.startsWith("http") ? "noreferrer noopener" : undefined}
                     className={`kp-platform-card group ${card} border-2 border-black rounded-none neo-shadow flex flex-col p-6 no-accent-fill`}
                   >
-                    <span className={`material-symbols-outlined text-4xl mb-4 ${muted}`}>
-                      {icon}
+                    <span className={`kp-listen__icon text-4xl mb-4 ${muted}`}>
+                      {label === "Kharis App" ? (
+                        <span className="material-symbols-outlined">{icon}</span>
+                      ) : (
+                        <PlatformIcon
+                          id={label === "Amazon Music" ? "amazon" : label.toLowerCase()}
+                        />
+                      )}
                     </span>
                     <h3 className="font-headline-md text-title-lg uppercase mb-2">{label}</h3>
                     <p className={`font-body-lg text-body-md flex-1 ${muted}`}>{copy}</p>
