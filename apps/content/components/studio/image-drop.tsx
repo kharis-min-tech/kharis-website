@@ -56,6 +56,7 @@ export function ImageDrop({
   folder,
   mediaBranchId,
   subfolder,
+  preservePrevious = false,
   onChange,
   branch,
   onQueue,
@@ -66,6 +67,7 @@ export function ImageDrop({
   mediaBranchId?: string | null;
   /** Optional nest under the folder, e.g. a title slug; otherwise the API uses YYYY-MM. */
   subfolder?: string | null;
+  preservePrevious?: boolean;
   onChange: (url: string, key?: string) => void;
   branch?: { id: string | null; category: BranchImageCategory };
   onQueue?: (file: File) => void;
@@ -115,7 +117,7 @@ export function ImageDrop({
           file,
           onProgress: setProgress,
         });
-        if (value && folder !== "site-contents") await clearUrl(value);
+        if (value && !preservePrevious && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.publicUrl, uploaded.key);
       } else {
         const uploaded = await uploadImage(
@@ -125,7 +127,7 @@ export function ImageDrop({
           mediaBranchId,
           subfolder,
         );
-        if (value && folder !== "site-contents") await clearUrl(value);
+        if (value && !preservePrevious && folder !== "site-contents") await clearUrl(value);
         onChange(uploaded.url, uploaded.path);
       }
       toast.success("Image uploaded");
@@ -219,7 +221,7 @@ export function ImageDrop({
             size="icon"
             aria-label="Remove image"
             onClick={() => {
-              if (folder !== "site-contents") void clearUrl(value);
+              if (!preservePrevious && folder !== "site-contents") void clearUrl(value);
               onChange("");
             }}
           >
@@ -374,6 +376,7 @@ export function VideoDrop({
   folder,
   mediaBranchId,
   subfolder,
+  preservePrevious = false,
   onChange,
 }: {
   label?: string;
@@ -382,6 +385,7 @@ export function VideoDrop({
   mediaBranchId?: string | null;
   /** Optional nest under the folder, e.g. a department name for department-videos. */
   subfolder?: string | null;
+  preservePrevious?: boolean;
   onChange: (url: string, key?: string) => void | Promise<void>;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -397,7 +401,7 @@ export function VideoDrop({
         mediaBranchId,
         subfolder,
       );
-      if (value && folder !== "site-contents") await clearUrl(value);
+      if (value && !preservePrevious && folder !== "site-contents") await clearUrl(value);
       await onChange(uploaded.url, uploaded.path);
       toast.success("Video uploaded");
     } catch (error) {
@@ -455,7 +459,7 @@ export function VideoDrop({
                 size="sm"
                 disabled={uploading}
                 onClick={async () => {
-                  if (folder !== "site-contents") await clearUrl(value);
+                  if (!preservePrevious && folder !== "site-contents") await clearUrl(value);
                   await onChange("");
                 }}
               >
