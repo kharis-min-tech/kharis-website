@@ -755,7 +755,7 @@
 
 .lb-origin {
   position: relative;
-  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem) 0;
+  padding: 0 clamp(1rem, 4vw, 4rem) 0;
   background-color: var(--lb-sheet) !important;
   background-image: radial-gradient(var(--lb-sheet-dots) 1.2px, transparent 1.4px);
   background-size: 9px 9px;
@@ -789,7 +789,7 @@
   text-shadow: 0.05em 0.05em 0 var(--lb-ink);
 }
 .lb-origin__burst {
-  top: clamp(4rem, 9vw, 8rem);
+  top: clamp(1rem, 2vw, 2rem);
   right: clamp(1rem, 7vw, 8rem);
   width: clamp(6rem, 14vw, 12rem);
 }

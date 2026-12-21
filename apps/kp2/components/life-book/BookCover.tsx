@@ -29,7 +29,7 @@ const HINT_OUT = [0, 0.05];
 const OPEN = [0.06, 0.4];
 const READ = 0.47; // resting point: the book lies open on the contents
 const ZOOM = [0.56, 0.93];
-const PAPER_IN = [0.84, 0.97];
+const PAPER_IN = [0.84, 1.0];
 
 /**
  * The front cover. A closed comic book sits on a dark desk; scrolling swings the cover open on its
@@ -53,6 +53,22 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
   const progress = reduce ? resting : smooth;
 
   useSectionSnap(sectionRef, [0, READ, 1], !reduce);
+
+  // Once the paper overlay has fully faded in (smooth ≥ 0.99), glide forward so the next
+  // section's first content lands at ~50 vh — giving the transition a deliberate landing point.
+  useEffect(() => {
+    if (reduce) return;
+    let fired = false;
+    return smooth.on("change", (latest) => {
+      if (latest < 0.9) { fired = false; return; }
+      if (latest < 0.99 || fired) return;
+      fired = true;
+      const section = sectionRef.current;
+      if (!section) return;
+      const docBottom = section.getBoundingClientRect().bottom + window.scrollY;
+      glidePageTo(docBottom - window.innerHeight * 0.2);
+    });
+  }, [smooth, reduce]);
 
   // How far the open spread moves to centre, and how much the first page must grow to fill the pin.
   const pageW = useMotionValue(0);
