@@ -17,8 +17,26 @@
 }
 
 @media (max-width: 767px) {
+  .kp-listen__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
   .kp-listen__slot > .kp-platform-card {
     min-height: 0;
-    height: auto;
+    height: 3.25rem;
+    padding: 0.4rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .kp-listen__slot .kp-platform-card > h3,
+  .kp-listen__slot .kp-platform-card > p,
+  .kp-listen__slot .kp-platform-card > span:last-child {
+    display: none;
+  }
+  .kp-listen__icon {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
