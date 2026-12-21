@@ -59,7 +59,9 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
   useEffect(() => {
     const onGoto = () => {
       suppressAutoScrollRef.current = true;
-      window.setTimeout(() => { suppressAutoScrollRef.current = false; }, 1500);
+      window.setTimeout(() => {
+        suppressAutoScrollRef.current = false;
+      }, 1500);
     };
     window.addEventListener("lifebook:goto", onGoto);
     return () => window.removeEventListener("lifebook:goto", onGoto);
@@ -71,7 +73,10 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
     if (reduce) return;
     let fired = false;
     return smooth.on("change", (latest) => {
-      if (latest < 0.9) { fired = false; return; }
+      if (latest < 0.9) {
+        fired = false;
+        return;
+      }
       if (latest < 0.99 || fired || suppressAutoScrollRef.current) return;
       fired = true;
       const section = sectionRef.current;
