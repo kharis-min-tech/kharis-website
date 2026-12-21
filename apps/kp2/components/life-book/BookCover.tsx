@@ -12,7 +12,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type { BookPhoto } from "./data";
 import {
-  HEADER_PX,
   SCRUB_SPRING,
   cdn,
   cdnSet,
@@ -54,29 +53,6 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
   const progress = reduce ? resting : smooth;
 
   useSectionSnap(sectionRef, [0, READ, 1], !reduce);
-
-  // Track whether the cursor is over the book using pointer events on the element itself —
-  // getBoundingClientRect() is unreliable on 3D-transformed elements mid-animation.
-  const bookHoveredRef = useRef(false);
-
-  // Desktop only: wheel scroll only drives the book animation when the cursor is directly over
-  // the book. If the cursor is elsewhere on the page, skip past the cover section instead.
-  useEffect(() => {
-    if (compact || reduce) return;
-    const onWheel = (e: WheelEvent) => {
-      if (bookHoveredRef.current) return; // cursor on book — drive animation normally
-      const section = sectionRef.current;
-      if (!section) return;
-      const travel = section.offsetHeight - (window.innerHeight - HEADER_PX);
-      const top = section.getBoundingClientRect().top + window.scrollY - HEADER_PX;
-      const f = (window.scrollY - top) / travel;
-      if (f <= 0 || f >= 1) return; // outside animation zone
-      e.preventDefault();
-      glidePageTo(e.deltaY > 0 ? top + travel + 1 : top - 1, 400);
-    };
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [compact, reduce]);
 
   // Chapter navigation (TOC or nav buttons) must not trigger the auto-scroll below.
   const suppressAutoScrollRef = useRef(false);
@@ -201,16 +177,7 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
 
         <motion.div className="lb-cover__scene" style={{ x, scale }}>
           <motion.div className="lb-cover__drop" style={{ rotateX: tiltX, rotateY: tiltY }}>
-            <div
-              ref={bookRef}
-              className="lb-cover__book"
-              onPointerEnter={() => {
-                bookHoveredRef.current = true;
-              }}
-              onPointerLeave={() => {
-                bookHoveredRef.current = false;
-              }}
-            >
+            <div ref={bookRef} className="lb-cover__book">
               {/* Page one, under the cover. It becomes the whole screen. */}
               <div className="lb-cover__first lb-paper">
                 <div className="lb-cover__first-art">
