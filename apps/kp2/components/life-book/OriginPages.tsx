@@ -179,7 +179,7 @@ function OriginWord({
   progress: MotionValue<number>;
   still: boolean;
 }) {
-  const at = 0.03 + index * 0.025;
+  const at = index * 0.025;
   const scale = useTransform(progress, [at, at + 0.06], still ? [1, 1] : [2.4, 1]);
   const opacity = useTransform(progress, [at, at + 0.03], still ? [1, 1] : [0, 1]);
   const rotate = useTransform(

@@ -589,14 +589,14 @@
   gap: 0.12em;
   margin: 0;
   font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
-  font-size: clamp(0.7rem, 1.3vw, 0.95rem);
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
   line-height: 1.15;
   color: #fff;
   text-shadow: 1px 2px 4px #151218;
 }
 .lb-cover__byline strong {
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--lb-gold);
@@ -755,7 +755,7 @@
 
 .lb-origin {
   position: relative;
-  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem) 0;
+  padding: 0 clamp(1rem, 4vw, 4rem) 0;
   background-color: var(--lb-sheet) !important;
   background-image: radial-gradient(var(--lb-sheet-dots) 1.2px, transparent 1.4px);
   background-size: 9px 9px;
@@ -789,7 +789,7 @@
   text-shadow: 0.05em 0.05em 0 var(--lb-ink);
 }
 .lb-origin__burst {
-  top: clamp(4rem, 9vw, 8rem);
+  top: clamp(1rem, 2vw, 2rem);
   right: clamp(1rem, 7vw, 8rem);
   width: clamp(6rem, 14vw, 12rem);
 }
@@ -934,7 +934,8 @@
   top: 0;
   height: auto;
   min-height: var(--lb-pin-h);
-  padding: 1rem 0 5.5rem;
+  /* Room under the page controls so the chat bubble (bottom-right) doesn't cover "next". */
+  padding: 1rem 0 7rem;
 }
 
 /* Chapter tabs: index tabs along the top edge of the book. */
@@ -2090,11 +2091,13 @@
    Page counter
    ============================================================================================ */
 
+/* Sits above the site-wide bottom row (dark-mode toggle, Spotlight tab, chat bubble, all at
+   bottom: 1.25rem and about 44–64px tall), which it used to cover on every screen size. */
 .lb-nav {
   position: fixed;
   z-index: 45;
   left: 16px;
-  bottom: 16px;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   opacity: 0;
   translate: 0 24px;
   pointer-events: none;
@@ -2233,7 +2236,14 @@
 @media (max-width: 899px) {
   .lb-nav {
     left: 12px;
-    bottom: 12px;
+  }
+  /* Clear of the site-wide bottom row (dark-mode toggle and Spotlight tab), which covered it.
+     Right-aligned so it doesn't sit over the bottom-left byline. */
+  .lb-cover__hint {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    left: auto;
+    right: 1.5rem;
+    translate: none;
   }
   .lb-nav__button {
     gap: 0.45rem;
@@ -2327,4 +2337,91 @@
 }
 .lb-events:has(.lb-dither[data-ready])::before {
   display: none;
+}
+
+/* The site gives every button and link `touch-action: manipulation` on phones (to drop the tap
+   delay). Inside the book that also lets the browser claim sideways pans, so a swipe starting
+   on a chapter button was cancelled after its first move (each page face clips its contents,
+   so the book's own `pan-y` doesn't reach them). `pan-y` keeps vertical scrolling and the
+   instant tap, and leaves sideways movement to the page-turn drag. */
+.lb-book :is(button, a) {
+  touch-action: pan-y;
+}
+
+/* Phones: readable text sizes. Much of the book's type scales with the page width (cqw), which
+   on a ~360px phone page bottomed out at 8–11px. Anything meant to be read is at least 12px;
+   small uppercase labels (kickers, page numbers, mastheads) at least 11px. */
+@media (max-width: 899px) {
+  /* Read */
+  .lb .lb-bubble {
+    font-size: 0.8rem;
+  }
+  .lb .lb-bubble :is(span, cite) {
+    font-size: 0.72rem;
+  }
+  .lb .lb-story__facts dd {
+    font-size: 0.78rem;
+  }
+  .lb .lb-story__gallery {
+    font-size: 0.75rem;
+  }
+  .lb .lb-issue__line {
+    font-size: 0.75rem;
+  }
+  .lb .lb-cover__note {
+    font-size: 0.8rem;
+  }
+  .lb .lb-caption {
+    font-size: 0.75rem;
+  }
+  .lb .lb-cover__byline {
+    font-size: 0.9rem;
+  }
+  /* Labels */
+  .lb .lb-cover__issue,
+  .lb .lb-kicker,
+  .lb .lb-titlepage__hint,
+  .lb .lb-folio,
+  .lb .lb-story__facts dt,
+  .lb .lb-issue__mast {
+    font-size: 0.7rem;
+  }
+  .lb .lb-titlepage__num,
+  .lb .lb-nav__ch {
+    font-size: 0.72rem;
+  }
+}
+
+/* Phones: the contents page lists chapters in two columns. In one column the eight chapters
+   didn't fit the page, so the last ones sat in a tiny scroll box inside the swipeable page. */
+@media (max-width: 899px) {
+  .lb-events[data-mode="swipe"] .lb-titlepage__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3cqw;
+    row-gap: 1.6cqh;
+    overflow: visible;
+  }
+  .lb-events[data-mode="swipe"] .lb-titlepage__list button {
+    align-items: flex-start;
+    gap: 2cqw;
+    font-size: max(0.78rem, 3.9cqw);
+    line-height: 1.1;
+  }
+}
+
+/* Chapter tabs: fade the edge that has more tabs past it, so the row visibly scrolls. */
+.lb-tabs[data-more-right] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.lb-tabs[data-more-left] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+.lb-tabs[data-more-left][data-more-right] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 2.5rem,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
 }

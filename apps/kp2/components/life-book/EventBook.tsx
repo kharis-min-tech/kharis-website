@@ -11,6 +11,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import {
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -252,7 +253,8 @@ function buildPages(chapters: EventChapter[]): PageDef[] {
 const BEND_LEAD = 0.18;
 /** The bent page is drawn as this many hinged strips. More is smoother and costs more DOM. */
 const STRIPS_WIDE = 12;
-const STRIPS_COMPACT = 10;
+/** Phones: the bend is subtler on a narrow page, so fewer strips read the same and cost less. */
+const STRIPS_COMPACT = 6;
 /** Leaves this close to the reader keep their strips mounted, ready to turn. */
 const ARM_RANGE = 0.9;
 /** A turn this close to 0 or 1 is treated as landed. */
@@ -470,7 +472,9 @@ function Leaf({
 
   useMotionValueEvent(turn, "change", (v) => {
     const next = isArmed(v);
-    if (next !== armedRef.current) setArmed(next);
+    // Building a sheet's strip copies is heavy; as an interruptible transition it yields to
+    // animation frames instead of stalling the page as it lands.
+    if (next !== armedRef.current) startTransition(() => setArmed(next));
     paint(v);
   });
   // Paint on mount, and again once the strips exist (or are gone).
@@ -540,8 +544,12 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
   const [reach, setReach] = useState(2);
   useMotionValueEvent(turn, "change", (v) => {
     const s = Math.round(v);
-    setCurrent(s);
-    setReach((r) => Math.max(r, s + 2));
+    // Passing halfway re-renders the whole book (every page and its strip copies). As a
+    // transition it no longer lands as one long task in the middle of a swipe.
+    startTransition(() => {
+      setCurrent(s);
+      setReach((r) => Math.max(r, s + 2));
+    });
   });
   useEffect(() => {
     setCurrent(Math.round(turn.get()));
@@ -655,6 +663,8 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
   // left alone so the page still scrolls.
   const drag = useRef<{
     id: number;
+    /** The touch began on a button or link (a still touch is that control's tap). */
+    onControl: boolean;
     x: number;
     y: number;
     axis: "x" | "y" | null;
@@ -707,11 +717,26 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     }
   };
 
+  // After a sideways drag the browser still fires a click on whatever the finger lifted over
+  // (often a chapter button on the contents page); swallow it so a swipe never opens a chapter.
+  const swallowClickUntil = useRef(0);
+  const onClickCapture = (event: React.MouseEvent) => {
+    if (performance.now() > swallowClickUntil.current) return;
+    swallowClickUntil.current = 0;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   const onPointerDown = (event: React.PointerEvent) => {
     if (reduce || (event.pointerType === "mouse" && event.button !== 0)) return;
-    if ((event.target as HTMLElement).closest("button, a, video, input")) return;
+    // Drags may start anywhere, buttons included: most of the contents page is chapter buttons,
+    // and refusing to start there left swipes dead over it. A touch that doesn't move is still
+    // a tap on the button; one that moves sideways turns the page and its click is swallowed.
+    if ((event.target as HTMLElement).closest("input, select, textarea")) return;
+    const onControl = Boolean((event.target as HTMLElement).closest("button, a"));
     drag.current = {
       id: event.pointerId,
+      onControl,
       x: event.clientX,
       y: event.clientY,
       axis: null,
@@ -779,6 +804,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     if (!d || !book) return;
     if (d.axis === "x") {
       setGrabbing(false);
+      swallowClickUntil.current = performance.now() + 350;
       if (d.leaf < 0) return;
       // Progress towards finishing this turn, and how fast it was heading there (per ms).
       const progress = d.forward ? d.t : 1 - d.t;
@@ -790,7 +816,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
       return;
     }
     // A tap on a phone: right side goes forward, left side goes back.
-    if (d.axis === null && compact) {
+    if (d.axis === null && compact && !d.onControl) {
       const rect = book.getBoundingClientRect();
       const at = (event.clientX - rect.left) / rect.width;
       if (at > 0.72) goToState(Math.round(swipeTurn.get()) + 1);
@@ -881,6 +907,36 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
     cast.style.opacity = (Math.sin(Math.PI * t) * (compact && over === "left" ? 0 : 1)).toFixed(3);
   });
 
+  // Chapter tabs: on phones the row is much wider than the screen. Fade whichever edge has
+  // more tabs past it, and slide the active tab into view (the row only, never the page).
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!tabs) return;
+    const edges = () => {
+      tabs.toggleAttribute("data-more-left", tabs.scrollLeft > 4);
+      tabs.toggleAttribute(
+        "data-more-right",
+        tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4,
+      );
+    };
+    edges();
+    tabs.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    return () => {
+      tabs.removeEventListener("scroll", edges);
+      window.removeEventListener("resize", edges);
+    };
+  }, []);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    const active = tabs?.querySelector<HTMLElement>("[aria-current]");
+    if (!tabs || !active || tabs.scrollWidth <= tabs.clientWidth) return;
+    const left = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tabs.scrollTo({ left, behavior: reduce ? "instant" : "smooth" });
+  }, [current]);
+
   const atStart = current <= 0;
   const atEnd = current >= states;
   const shownPages = visible(current).filter((p) => p >= 0 && p < pages.length);
@@ -931,7 +987,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
             pixelSize={compact ? 2 : 3}
             radius={compact ? 100 : 150}
           />
-          <nav className="lb-tabs" aria-label="Event chapters">
+          <nav ref={tabsRef} className="lb-tabs" aria-label="Event chapters">
             {chapters.map((event, i) => {
               const active = compact
                 ? current === 2 * i + 1 || current === 2 * i + 2
@@ -961,6 +1017,7 @@ export function EventBook({ chapters, backdrop }: { chapters: EventChapter[]; ba
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
+            onClickCapture={onClickCapture}
           >
             <div className="lb-book__board lb-book__board--left" aria-hidden="true">
               <span className="lb-book__plate">
