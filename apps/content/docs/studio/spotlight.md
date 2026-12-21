@@ -17,13 +17,16 @@ Every Spotlight campaign has a switch, a visual theme, and an active date window
 3. Choose **Start date (inclusive)** and **End date (inclusive)**. Outside those dates the Spotlight stays hidden automatically, even if the switch is still on.
 4. Set a **Campaign ID (slug)**, such as `christmas-carol-service-2026`. Change the ID whenever you launch a new edition so visitors who dismissed a previous campaign see the new one.
 
-::: tip Quick seasonal presets
-Use **Load preset** (**Christmas**, **New Year**, or **Convention**) to fill in a ready-made theme, dates, and starter copy for that website without losing any photos or videos you already uploaded.
-:::
+::: tip Saved themes & default presets
+Every time you save Spotlight, Content Studio automatically remembers your **latest saved version** of that theme (**Christmas**, **New Year**, or **Convention**) — its title, photos/videos, message, closing note, and Mochi mascot hat setting — marked with a small purple dot.
+
+- Click a button under **Saved themes** to switch straight back to your most recent saved version (or the built-in default if you haven't saved one yet) without changing your active switch, dates, button links, or extra detail/highlight blocks.
+- Press **Load default preset** to reset the current theme to a clean starter template (clearing media and extra detail/highlight blocks while keeping your dates, switch, and links intact).
+  :::
 
 ### Seasonal mascot hat
 
-Inside the same card is **Show seasonal Christmas hat on Grace's Mochi mascot**. Turn it on during December to put a festive hat on Grace's chat mascot on that website, and switch it off again in January. It saves together with Spotlight in one click.
+Inside the same card is **Show seasonal Christmas hat on Grace's Mochi mascot**. Turn it on during December to put a festive hat on Grace's chat mascot on that website, and switch it off again for New Year or other seasons. Its state is remembered per theme, so switching between **Christmas** and **New Year** restores each theme's setting automatically. It saves together with Spotlight in one click.
 
 ## Spotlight media (up to 4 photos or videos)
 
