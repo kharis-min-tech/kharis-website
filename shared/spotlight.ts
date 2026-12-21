@@ -673,3 +673,135 @@ export function detectVideoSource(rawUrl: string): VideoSource {
     return { kind: "none", src: "" };
   }
 }
+
+export const SPOTLIGHT_PRESET_KEYS = ["christmas", "nye", "announcement"] as const;
+export type SpotlightPresetKey = (typeof SPOTLIGHT_PRESET_KEYS)[number];
+
+export const SPOTLIGHT_PRESETS_CONFIG_KEY = "spotlight_saved_presets";
+
+/** Minimal reusable snapshot saved automatically per theme (shared across Kharis & KP2). */
+export interface SpotlightSavedPreset {
+  theme: SpotlightPresetKey;
+  title: string;
+  media: SpotlightMediaItem[];
+  bodyHeading: string;
+  body: string;
+  closingHeading: string;
+  closingNote: string;
+  mascotChristmasHat?: boolean;
+  savedAt: string;
+}
+
+export type SpotlightSavedPresets = Partial<Record<SpotlightPresetKey, SpotlightSavedPreset>>;
+
+export function isSpotlightPresetKey(value: unknown): value is SpotlightPresetKey {
+  return typeof value === "string" && (SPOTLIGHT_PRESET_KEYS as readonly string[]).includes(value);
+}
+
+/** Extract the reusable fields from a campaign to remember as its theme's latest saved version. */
+export function extractSpotlightPreset(
+  campaign: SpotlightCampaign,
+  savedAt = new Date().toISOString(),
+  mascotChristmasHat?: boolean,
+): SpotlightSavedPreset | null {
+  if (!isSpotlightPresetKey(campaign.theme)) return null;
+  const cleaned = cleanSpotlightCampaign(campaign);
+  return {
+    theme: cleaned.theme as SpotlightPresetKey,
+    title: cleaned.title,
+    media: resolveSpotlightMedia(cleaned),
+    bodyHeading: cleaned.bodyHeading ?? "",
+    body: cleaned.body ?? "",
+    closingHeading: cleaned.closingHeading ?? "",
+    closingNote: cleaned.closingNote ?? "",
+    ...(typeof mascotChristmasHat === "boolean" ? { mascotChristmasHat } : {}),
+    savedAt,
+  };
+}
+
+function parseSavedPresetEntry(
+  key: SpotlightPresetKey,
+  value: unknown,
+): SpotlightSavedPreset | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const media = readMediaItems(row.media) ?? [];
+  return {
+    theme: key,
+    title: typeof row.title === "string" ? row.title.trim() : "",
+    media,
+    bodyHeading: typeof row.bodyHeading === "string" ? row.bodyHeading.trim() : "",
+    body: typeof row.body === "string" ? row.body.trim() : "",
+    closingHeading: typeof row.closingHeading === "string" ? row.closingHeading.trim() : "",
+    closingNote: typeof row.closingNote === "string" ? row.closingNote.trim() : "",
+    ...(typeof row.mascotChristmasHat === "boolean"
+      ? { mascotChristmasHat: row.mascotChristmasHat }
+      : {}),
+    savedAt: typeof row.savedAt === "string" ? row.savedAt : "",
+  };
+}
+
+/** Safely parse the shared `spotlight_saved_presets` app_config value. */
+export function parseSpotlightSavedPresets(value: unknown): SpotlightSavedPresets {
+  if (!value || typeof value !== "object") return {};
+  const root = value as Record<string, unknown>;
+  const result: SpotlightSavedPresets = {};
+  for (const key of SPOTLIGHT_PRESET_KEYS) {
+    const parsed = parseSavedPresetEntry(key, root[key]);
+    if (parsed) result[key] = parsed;
+  }
+  return result;
+}
+
+/**
+ * Apply a saved theme snapshot onto the current draft without touching dates,
+ * the active/enabled toggle, button links, or extra detail/highlight blocks.
+ */
+export function applySpotlightPreset(
+  current: SpotlightCampaign,
+  preset: SpotlightSavedPreset,
+): SpotlightCampaign {
+  const media = preset.media.slice(0, MAX_SPOTLIGHT_MEDIA);
+  const first = media.find((item) => item.url.trim()) ?? media[0];
+  const nextId =
+    current.theme !== preset.theme ? slugifyCampaignId(preset.title) || preset.theme : current.id;
+  return {
+    ...current,
+    id: nextId,
+    theme: preset.theme,
+    title: preset.title || current.title,
+    media,
+    mediaType: first ? first.kind : "poster",
+    mediaUrl: first ? first.url : "",
+    bodyHeading: preset.bodyHeading,
+    body: preset.body,
+    closingHeading: preset.closingHeading,
+    closingNote: preset.closingNote,
+  };
+}
+
+/**
+ * Reset the current draft to the clean, minimal built-in default for a theme.
+ * Clears media and extra detail/highlight blocks while keeping dates, toggle,
+ * and button links untouched.
+ */
+export function applyDefaultSpotlightPreset(
+  current: SpotlightCampaign,
+  defaultPreset: SpotlightCampaign,
+): SpotlightCampaign {
+  return {
+    ...current,
+    id: defaultPreset.id,
+    theme: defaultPreset.theme,
+    title: defaultPreset.title,
+    media: [],
+    mediaType: "poster",
+    mediaUrl: "",
+    bodyHeading: defaultPreset.bodyHeading ?? "",
+    body: defaultPreset.body ?? "",
+    closingHeading: defaultPreset.closingHeading ?? "",
+    closingNote: defaultPreset.closingNote ?? "",
+    details: [],
+    highlights: [],
+  };
+}

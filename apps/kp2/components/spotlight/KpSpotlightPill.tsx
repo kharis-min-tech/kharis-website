@@ -26,7 +26,7 @@ export function KpSpotlightPill({ campaign, visible, onReopen }: KpSpotlightPill
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-label={`View KP2 Spotlight: ${campaign.title}`}
           style={{ fontFamily: "var(--font-space), monospace" }}
-          className={`fixed bottom-5 left-[4.75rem] z-[1000] inline-flex max-w-[calc(100vw-9.75rem)] cursor-pointer items-center gap-2 px-3.5 py-3 text-xs font-bold uppercase tracking-wider transition md:left-[8.75rem] md:max-w-[calc(100vw-14rem)] ${style.pillClass}`}
+          className={`fixed bottom-5 left-[5.25rem] z-[1000] inline-flex max-w-[calc(100vw-10.25rem)] cursor-pointer items-center gap-2 px-3.5 py-3 text-xs font-bold uppercase tracking-wider transition md:left-[12.25rem] md:max-w-[calc(100vw-17.5rem)] ${style.pillClass}`}
         >
           <span className="truncate">View KP2 Spotlight</span>
         </motion.button>

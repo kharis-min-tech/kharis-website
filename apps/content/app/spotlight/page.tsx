@@ -24,6 +24,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  getSavedSpotlightPresets,
   getSeasonalFeatures,
   getSpotlightCampaign,
   saveSpotlightAndSeasonal,
@@ -41,9 +42,13 @@ import {
   MAX_SPOTLIGHT_MEDIA,
   SPOTLIGHT_PRESETS,
   SPOTLIGHT_THEMES,
+  applyDefaultSpotlightPreset,
+  applySpotlightPreset,
+  extractSpotlightPreset,
   formatLocalDateKey,
   isSpotlightActive,
   isSpotlightDateActive,
+  isSpotlightPresetKey,
   parseDateKey,
   resolveSpotlightMedia,
   slugifyCampaignId,
@@ -52,6 +57,8 @@ import {
   type SpotlightHighlight,
   type SpotlightMediaItem,
   type SpotlightMediaType,
+  type SpotlightPresetKey,
+  type SpotlightSavedPresets,
   type SpotlightTheme,
 } from "../../../../shared/spotlight";
 
@@ -90,6 +97,7 @@ function withSyncedPrimaryMedia(
 function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace }) {
   const { role, reach } = useStudioRole();
   const [draft, setDraft] = useState<SpotlightCampaign | null>(null);
+  const [savedPresets, setSavedPresets] = useState<SpotlightSavedPresets>({});
   const [seasonal, setSeasonal] = useState<SeasonalFeatures>(DEFAULT_SEASONAL_FEATURES);
   const [syncMode, setSyncMode] = useState<SpotlightSyncMode>("media");
   const [error, setError] = useState("");
@@ -119,16 +127,24 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
           getSpotlightCampaign("kharis"),
           getSpotlightCampaign("kp2"),
           getSeasonalFeatures("kharis"),
-        ]).then(([kharisLoaded, kp2Loaded, loadedSeasonal]) => ({
+          getSavedSpotlightPresets("general"),
+        ]).then(([kharisLoaded, kp2Loaded, loadedSeasonal, loadedPresets]) => ({
           loaded: kharisLoaded ?? kp2Loaded,
           loadedSeasonal,
+          loadedPresets,
         }))
-      : Promise.all([getSpotlightCampaign(workspace), getSeasonalFeatures(workspace)]).then(
-          ([loaded, loadedSeasonal]) => ({ loaded, loadedSeasonal }),
-        );
+      : Promise.all([
+          getSpotlightCampaign(workspace),
+          getSeasonalFeatures(workspace),
+          getSavedSpotlightPresets(workspace),
+        ]).then(([loaded, loadedSeasonal, loadedPresets]) => ({
+          loaded,
+          loadedSeasonal,
+          loadedPresets,
+        }));
 
     load
-      .then(({ loaded, loadedSeasonal }) => {
+      .then(({ loaded, loadedSeasonal, loadedPresets }) => {
         if (cancelled) return;
         const fallback = isKp2 ? KP2_SPOTLIGHT_PRESETS.christmas : SPOTLIGHT_PRESETS.christmas;
         const initial = loaded ?? {
@@ -142,6 +158,7 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
           ...initial,
           media: resolveSpotlightMedia(initial),
         });
+        setSavedPresets(loadedPresets);
         setSeasonal(loadedSeasonal ?? { ...DEFAULT_SEASONAL_FEATURES });
       })
       .catch((caught) => {
@@ -183,21 +200,32 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
           ...synced.kharis,
           media: resolveSpotlightMedia(synced.kharis),
         });
+        if (syncMode === "full") {
+          const snapshot = extractSpotlightPreset(
+            synced.kharis,
+            undefined,
+            seasonal.mascotChristmasHat,
+          );
+          if (snapshot) {
+            setSavedPresets((current) => ({ ...current, [snapshot.theme]: snapshot }));
+          }
+        }
         toast.success(
           syncMode === "media"
             ? "Shared Spotlight media synced to Kharis & KP2"
             : "Full Spotlight & seasonal settings synced to Kharis & KP2",
         );
       } else {
-        const { spotlight: saved, seasonal: savedSeasonal } = await saveSpotlightAndSeasonal(
-          workspace,
-          draft,
-          seasonal,
-        );
+        const {
+          spotlight: saved,
+          seasonal: savedSeasonal,
+          spotlightPresets: nextPresets,
+        } = await saveSpotlightAndSeasonal(workspace, draft, seasonal);
         setDraft({
           ...saved,
           media: resolveSpotlightMedia(saved),
         });
+        if (nextPresets) setSavedPresets(nextPresets);
         setSeasonal(savedSeasonal);
         toast.success(`${siteLabel} spotlight & seasonal toggles saved`);
       }
@@ -208,20 +236,55 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
     }
   }
 
-  function applyPreset(presetKey: keyof typeof SPOTLIGHT_PRESETS) {
-    const preset = presets[presetKey];
+  function rememberCurrentHat(theme: SpotlightTheme, checked: boolean) {
+    if (!isSpotlightPresetKey(theme)) return;
+    setSavedPresets((current) => {
+      const existing = current[theme];
+      if (!existing && !draft) return current;
+      const base = existing ?? extractSpotlightPreset(draft!, undefined, checked);
+      if (!base) return current;
+      return {
+        ...current,
+        [theme]: { ...base, mascotChristmasHat: checked },
+      };
+    });
+  }
+
+  function loadSavedTheme(presetKey: SpotlightPresetKey) {
+    const label =
+      presetKey === "christmas" ? "Christmas" : presetKey === "nye" ? "New Year" : "Convention";
+    if (draft) {
+      rememberCurrentHat(draft.theme, seasonal.mascotChristmasHat);
+    }
+    const saved = savedPresets[presetKey];
+    const defaultPreset = presets[presetKey];
+    setDraft((current) => {
+      if (!current) return current;
+      return saved
+        ? applySpotlightPreset(current, saved)
+        : applyDefaultSpotlightPreset(current, defaultPreset);
+    });
+    const nextHat =
+      typeof saved?.mascotChristmasHat === "boolean"
+        ? saved.mascotChristmasHat
+        : presetKey === "christmas";
+    setSeasonal((current) => ({ ...current, mascotChristmasHat: nextHat }));
+    toast.success(saved ? `Loaded latest saved ${label} theme` : `Loaded default ${label} preset`);
+  }
+
+  function loadDefaultPreset() {
+    if (!draft) return;
+    const presetKey: SpotlightPresetKey = isSpotlightPresetKey(draft.theme)
+      ? draft.theme
+      : "christmas";
+    const label =
+      presetKey === "christmas" ? "Christmas" : presetKey === "nye" ? "New Year" : "Convention";
+    const defaultPreset = presets[presetKey];
     setDraft((current) =>
-      withSyncedPrimaryMedia(
-        {
-          ...preset,
-          isEnabled: current?.isEnabled ?? preset.isEnabled,
-        },
-        current?.media ?? resolveSpotlightMedia(current ?? preset),
-      ),
+      current ? applyDefaultSpotlightPreset(current, defaultPreset) : current,
     );
-    toast.success(
-      `Loaded ${presetKey === "christmas" ? "Christmas" : presetKey === "nye" ? "New Year" : "Convention"} template`,
-    );
+    setSeasonal((current) => ({ ...current, mascotChristmasHat: presetKey === "christmas" }));
+    toast.success(`Reset to default ${label} preset`);
   }
 
   function updateMediaSlots(next: SpotlightMediaItem[]) {
@@ -465,16 +528,41 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
                 />
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="mr-1 text-xs font-medium text-muted-foreground">
-                    Load preset:
+                    Saved themes:
                   </span>
-                  <Button size="sm" variant="outline" onClick={() => applyPreset("christmas")}>
+                  <Button size="sm" variant="outline" onClick={() => loadSavedTheme("christmas")}>
+                    {savedPresets.christmas ? (
+                      <span
+                        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary"
+                        aria-hidden
+                      />
+                    ) : null}
                     Christmas
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => applyPreset("nye")}>
+                  <Button size="sm" variant="outline" onClick={() => loadSavedTheme("nye")}>
+                    {savedPresets.nye ? (
+                      <span
+                        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary"
+                        aria-hidden
+                      />
+                    ) : null}
                     New Year
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => applyPreset("announcement")}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => loadSavedTheme("announcement")}
+                  >
+                    {savedPresets.announcement ? (
+                      <span
+                        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary"
+                        aria-hidden
+                      />
+                    ) : null}
                     Convention
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={loadDefaultPreset}>
+                    Load default preset
                   </Button>
                 </div>
               </div>
@@ -483,9 +571,10 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
                 <ToggleField
                   label={`Show seasonal Christmas hat on Grace's Mochi mascot (${siteHost})`}
                   checked={seasonal.mascotChristmasHat}
-                  onChange={(mascotChristmasHat) =>
-                    setSeasonal({ ...seasonal, mascotChristmasHat })
-                  }
+                  onChange={(mascotChristmasHat) => {
+                    rememberCurrentHat(draft.theme, mascotChristmasHat);
+                    setSeasonal({ ...seasonal, mascotChristmasHat });
+                  }}
                 />
                 <Link
                   href={hrefWithWorkspace("/fasting", workspace)}
@@ -500,9 +589,19 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
                   label="Visual theme"
                   name="theme"
                   value={draft.theme}
-                  onChange={(event) =>
-                    setDraft({ ...draft, theme: event.target.value as SpotlightTheme })
-                  }
+                  onChange={(event) => {
+                    const nextTheme = event.target.value as SpotlightTheme;
+                    rememberCurrentHat(draft.theme, seasonal.mascotChristmasHat);
+                    setDraft({ ...draft, theme: nextTheme });
+                    if (isSpotlightPresetKey(nextTheme)) {
+                      const saved = savedPresets[nextTheme];
+                      const nextHat =
+                        typeof saved?.mascotChristmasHat === "boolean"
+                          ? saved.mascotChristmasHat
+                          : nextTheme === "christmas";
+                      setSeasonal((current) => ({ ...current, mascotChristmasHat: nextHat }));
+                    }
+                  }}
                 >
                   {SPOTLIGHT_THEMES.map((theme) => (
                     <option key={theme} value={theme}>
@@ -678,6 +777,7 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
                         folder="spotlight"
                         subfolder={uploadSubfolder}
                         value={slot.url}
+                        preservePrevious
                         onChange={(url) => updateMediaSlot(index, { url })}
                       />
                     ) : (
@@ -687,6 +787,7 @@ function SpotlightEditor({ workspace }: { workspace: SpotlightEditorWorkspace })
                           folder="spotlight"
                           subfolder={uploadSubfolder}
                           value={slot.url}
+                          preservePrevious
                           onChange={(url) => updateMediaSlot(index, { url })}
                         />
                         <TextField

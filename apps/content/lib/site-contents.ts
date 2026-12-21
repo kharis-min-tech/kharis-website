@@ -12,10 +12,14 @@ import {
 import {
   KP2_SPOTLIGHT_PRESETS,
   SPOTLIGHT_PRESETS,
+  SPOTLIGHT_PRESET_KEYS,
   cleanSpotlightCampaign,
+  extractSpotlightPreset,
   parseSpotlightCampaign,
+  parseSpotlightSavedPresets,
   resolveSpotlightMedia,
   type SpotlightCampaign,
+  type SpotlightSavedPresets,
 } from "../../../shared/spotlight";
 import {
   emptyListSlot,
@@ -50,6 +54,7 @@ export type SiteContents = {
   pages: Record<string, PageContents>;
   updatedAt: string;
   spotlight?: SpotlightCampaign | null;
+  spotlightPresets?: SpotlightSavedPresets;
   fasting?: FastingSettings | null;
   seasonal?: SeasonalFeatures | null;
 };
@@ -148,10 +153,12 @@ export function parseSiteContents(workspace: SiteContentsWorkspace, value: unkno
     pages[page.id] = contents;
   }
 
+  const spotlightPresets = parseSpotlightSavedPresets(root.spotlightPresets);
   return {
     pages,
     updatedAt: readString(root.updatedAt),
     spotlight: parseSpotlightCampaign(root.spotlight),
+    ...(Object.keys(spotlightPresets).length ? { spotlightPresets } : {}),
     fasting: parseFastingSettings(root.fasting),
     seasonal: parseSeasonalFeatures(root.seasonal),
   };
@@ -279,6 +286,7 @@ export async function saveSitePage(
       pages: { ...stored.pages, [pageId]: page },
       updatedAt: new Date().toISOString(),
       ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      ...(stored.spotlightPresets ? { spotlightPresets: stored.spotlightPresets } : {}),
       ...(stored.fasting ? { fasting: stored.fasting } : {}),
       ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
     };
@@ -368,6 +376,49 @@ async function writeSiteContentsRow(
   }
 }
 
+function withUpdatedSpotlightPreset(
+  existing: SpotlightSavedPresets | undefined,
+  campaign: SpotlightCampaign,
+  savedAt: string,
+  mascotChristmasHat?: boolean,
+): SpotlightSavedPresets | undefined {
+  const snapshot = extractSpotlightPreset(campaign, savedAt, mascotChristmasHat);
+  if (!snapshot) return existing;
+  return {
+    ...(existing ?? {}),
+    [snapshot.theme]: snapshot,
+  };
+}
+
+export function mergeSpotlightSavedPresets(
+  ...sources: (SpotlightSavedPresets | undefined)[]
+): SpotlightSavedPresets {
+  const merged: SpotlightSavedPresets = {};
+  for (const key of SPOTLIGHT_PRESET_KEYS) {
+    let best = merged[key];
+    for (const source of sources) {
+      const candidate = source?.[key];
+      if (!candidate) continue;
+      if (!best || (candidate.savedAt && candidate.savedAt >= (best.savedAt ?? ""))) {
+        best = candidate;
+      }
+    }
+    if (best) merged[key] = best;
+  }
+  return merged;
+}
+
+export async function getSavedSpotlightPresets(
+  workspace: SiteContentsWorkspace | "general",
+): Promise<SpotlightSavedPresets> {
+  if (workspace === "general") {
+    const [kharis, kp2] = await Promise.all([getSiteContents("kharis"), getSiteContents("kp2")]);
+    return mergeSpotlightSavedPresets(kharis.spotlightPresets, kp2.spotlightPresets);
+  }
+  const contents = await getSiteContents(workspace);
+  return contents.spotlightPresets ?? {};
+}
+
 export async function getSpotlightCampaign(
   workspace: SiteContentsWorkspace,
 ): Promise<SpotlightCampaign | null> {
@@ -401,10 +452,13 @@ export async function saveSpotlightCampaign(
       limit: 1,
     });
     const stored = parseSiteContents(workspace, row?.value);
+    const savedAt = new Date().toISOString();
+    const spotlightPresets = withUpdatedSpotlightPreset(stored.spotlightPresets, cleaned, savedAt);
     const next: SiteContents = {
       pages: stored.pages,
-      updatedAt: new Date().toISOString(),
+      updatedAt: savedAt,
       spotlight: cleaned,
+      ...(spotlightPresets ? { spotlightPresets } : {}),
       ...(stored.fasting ? { fasting: stored.fasting } : {}),
       ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
     };
@@ -494,10 +548,21 @@ export async function syncSpotlightToWebsites(
               closingRedirectUrl: siteClosingRedirectUrl(workspace, cleaned.closingRedirectUrl),
             });
 
+      const savedAt = new Date().toISOString();
+      const spotlightPresets =
+        mode === "full"
+          ? withUpdatedSpotlightPreset(
+              stored.spotlightPresets,
+              nextSpotlight,
+              savedAt,
+              cleanedSeasonal.mascotChristmasHat,
+            )
+          : stored.spotlightPresets;
       const next: SiteContents = {
         pages: stored.pages,
-        updatedAt: new Date().toISOString(),
+        updatedAt: savedAt,
         spotlight: nextSpotlight,
+        ...(spotlightPresets ? { spotlightPresets } : {}),
         ...(stored.fasting ? { fasting: stored.fasting } : {}),
         ...(mode === "full"
           ? { seasonal: cleanedSeasonal }
@@ -552,6 +617,7 @@ export async function saveFastingSettings(
       pages: stored.pages,
       updatedAt: new Date().toISOString(),
       ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      ...(stored.spotlightPresets ? { spotlightPresets: stored.spotlightPresets } : {}),
       fasting: cleaned,
       ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
     };
@@ -611,6 +677,7 @@ export async function syncFastingToWebsites(
         pages: stored.pages,
         updatedAt: new Date().toISOString(),
         ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+        ...(stored.spotlightPresets ? { spotlightPresets: stored.spotlightPresets } : {}),
         fasting: nextFasting,
         ...(stored.seasonal ? { seasonal: stored.seasonal } : {}),
       };
@@ -661,6 +728,7 @@ export async function saveSeasonalFeatures(
       pages: stored.pages,
       updatedAt: new Date().toISOString(),
       ...(stored.spotlight ? { spotlight: stored.spotlight } : {}),
+      ...(stored.spotlightPresets ? { spotlightPresets: stored.spotlightPresets } : {}),
       ...(stored.fasting ? { fasting: stored.fasting } : {}),
       seasonal: cleaned,
     };
@@ -683,7 +751,11 @@ export async function saveSpotlightAndSeasonal(
   workspace: SiteContentsWorkspace,
   campaign: SpotlightCampaign,
   features: SeasonalFeatures,
-): Promise<{ spotlight: SpotlightCampaign; seasonal: SeasonalFeatures }> {
+): Promise<{
+  spotlight: SpotlightCampaign;
+  seasonal: SeasonalFeatures;
+  spotlightPresets?: SpotlightSavedPresets;
+}> {
   const cleanedSpotlight = cleanSpotlightCampaign(campaign);
   if (!cleanedSpotlight.title) throw new Error("A spotlight campaign needs a title.");
   if (!cleanedSpotlight.startDate || !cleanedSpotlight.endDate) {
@@ -703,16 +775,28 @@ export async function saveSpotlightAndSeasonal(
       limit: 1,
     });
     const stored = parseSiteContents(workspace, row?.value);
+    const savedAt = new Date().toISOString();
+    const spotlightPresets = withUpdatedSpotlightPreset(
+      stored.spotlightPresets,
+      cleanedSpotlight,
+      savedAt,
+      cleanedSeasonal.mascotChristmasHat,
+    );
     const next: SiteContents = {
       pages: stored.pages,
-      updatedAt: new Date().toISOString(),
+      updatedAt: savedAt,
       spotlight: cleanedSpotlight,
+      ...(spotlightPresets ? { spotlightPresets } : {}),
       ...(stored.fasting ? { fasting: stored.fasting } : {}),
       seasonal: cleanedSeasonal,
     };
 
     if (await writeSiteContentsRow(key, Boolean(row), stored.updatedAt, next)) {
-      return { spotlight: cleanedSpotlight, seasonal: cleanedSeasonal };
+      return {
+        spotlight: cleanedSpotlight,
+        seasonal: cleanedSeasonal,
+        ...(spotlightPresets ? { spotlightPresets } : {}),
+      };
     }
   }
 

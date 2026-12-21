@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   SPOTLIGHT_PRESETS,
+  applyDefaultSpotlightPreset,
+  applySpotlightPreset,
   classifyRedirectUrl,
   cleanSpotlightCampaign,
   detectVideoSource,
+  extractSpotlightPreset,
   formatLocalDateKey,
   isSpotlightActive,
   isSpotlightDateActive,
   parseDateKey,
   parseSpotlightCampaign,
+  parseSpotlightSavedPresets,
   resolveSpotlightMedia,
   spotlightDismissKey,
 } from "./spotlight";
@@ -256,5 +260,114 @@ describe("detectVideoSource", () => {
     expect(detectVideoSource("/\\evil.example/video.mp4")).toEqual({ kind: "none", src: "" });
     expect(detectVideoSource("javascript:alert(1)")).toEqual({ kind: "none", src: "" });
     expect(detectVideoSource("")).toEqual({ kind: "none", src: "" });
+  });
+});
+
+describe("spotlight saved presets", () => {
+  it("extracts only the reusable theme fields (title, media, message, closing note)", () => {
+    const snapshot = extractSpotlightPreset(
+      {
+        ...SPOTLIGHT_PRESETS.christmas,
+        title: "My Custom Christmas",
+        media: [{ kind: "video", url: "https://images.kharis.org/xmas.mp4", label: "Carol" }],
+        bodyHeading: "From Pastor",
+        body: "Merry Christmas family!",
+        closingHeading: "Fellowship with us",
+        closingNote: "See you Sunday.",
+      },
+      "2026-12-20T12:00:00.000Z",
+      true,
+    );
+
+    expect(snapshot).toEqual({
+      theme: "christmas",
+      title: "My Custom Christmas",
+      media: [{ kind: "video", url: "https://images.kharis.org/xmas.mp4", label: "Carol" }],
+      bodyHeading: "From Pastor",
+      body: "Merry Christmas family!",
+      closingHeading: "Fellowship with us",
+      closingNote: "See you Sunday.",
+      mascotChristmasHat: true,
+      savedAt: "2026-12-20T12:00:00.000Z",
+    });
+
+    // Custom theme is not stored as a preset slot.
+    expect(extractSpotlightPreset({ ...SPOTLIGHT_PRESETS.christmas, theme: "custom" })).toBeNull();
+  });
+
+  it("applies a saved theme while keeping dates, toggle, links, and extra blocks untouched", () => {
+    const parsed = parseSpotlightSavedPresets({
+      christmas: {
+        title: "Saved Christmas",
+        media: [{ kind: "poster", url: "https://images.kharis.org/xmas.jpg" }],
+        bodyHeading: "From Pastor",
+        body: "Welcome home.",
+        closingHeading: "Fellowship with us",
+        closingNote: "Join us at 6 PM.",
+        savedAt: "2026-12-20T12:00:00.000Z",
+      },
+    });
+
+    const applied = applySpotlightPreset(
+      {
+        ...SPOTLIGHT_PRESETS.nye,
+        id: "nye-2027",
+        isEnabled: true,
+        startDate: "2026-12-27",
+        endDate: "2027-01-02",
+        dateBadge: "31 Dec",
+        redirectUrl: "https://youtube.com/live/nye",
+        closingRedirectUrl: "/branches",
+        details: [{ label: "Doors", value: "9 PM" }],
+        highlights: [],
+      },
+      parsed.christmas!,
+    );
+
+    expect(applied.theme).toBe("christmas");
+    expect(applied.title).toBe("Saved Christmas");
+    expect(applied.id).toBe("saved-christmas");
+    expect(applied.mediaUrl).toBe("https://images.kharis.org/xmas.jpg");
+    expect(applied.bodyHeading).toBe("From Pastor");
+    expect(applied.body).toBe("Welcome home.");
+    expect(applied.closingHeading).toBe("Fellowship with us");
+    expect(applied.closingNote).toBe("Join us at 6 PM.");
+    // Untouched fields:
+    expect(applied.isEnabled).toBe(true);
+    expect(applied.startDate).toBe("2026-12-27");
+    expect(applied.endDate).toBe("2027-01-02");
+    expect(applied.dateBadge).toBe("31 Dec");
+    expect(applied.redirectUrl).toBe("https://youtube.com/live/nye");
+    expect(applied.closingRedirectUrl).toBe("/branches");
+    expect(applied.details).toEqual([{ label: "Doors", value: "9 PM" }]);
+  });
+
+  it("resets to clean default preset without clearing dates, toggle, or links", () => {
+    const reset = applyDefaultSpotlightPreset(
+      {
+        ...SPOTLIGHT_PRESETS.nye,
+        isEnabled: true,
+        startDate: "2026-12-27",
+        endDate: "2027-01-02",
+        mediaUrl: "https://images.kharis.org/old-xmas.mp4",
+        media: [{ kind: "video", url: "https://images.kharis.org/old-xmas.mp4" }],
+        redirectUrl: "https://youtube.com/custom",
+        details: [{ label: "Old", value: "Row" }],
+        highlights: [{ time: "6 PM", title: "Old", detail: "Item" }],
+      },
+      SPOTLIGHT_PRESETS.christmas,
+    );
+
+    expect(reset.theme).toBe("christmas");
+    expect(reset.title).toBe(SPOTLIGHT_PRESETS.christmas.title);
+    expect(reset.media).toEqual([]);
+    expect(reset.mediaUrl).toBe("");
+    expect(reset.details).toEqual([]);
+    expect(reset.highlights).toEqual([]);
+    // Untouched fields:
+    expect(reset.isEnabled).toBe(true);
+    expect(reset.startDate).toBe("2026-12-27");
+    expect(reset.endDate).toBe("2027-01-02");
+    expect(reset.redirectUrl).toBe("https://youtube.com/custom");
   });
 });
