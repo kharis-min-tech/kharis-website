@@ -60,7 +60,7 @@
     text-align: center;
   }
 
-  .site-footer__col--build .site-footer__heading {
+  .site-footer__col--giving .site-footer__heading {
     grid-column: 3;
     text-align: right;
   }
@@ -124,7 +124,7 @@
     text-align: center;
   }
 
-  .site-footer__col--build .site-footer__links {
+  .site-footer__col--giving .site-footer__links {
     grid-column: 3;
     padding-left: 0.5rem;
     text-align: right;
@@ -134,7 +134,7 @@
     justify-content: center;
   }
 
-  .site-footer__col--build .site-footer__links a {
+  .site-footer__col--giving .site-footer__links a {
     justify-content: flex-end;
   }
 
