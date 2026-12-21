@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import "./site-footer.css";
 import { FooterWorld } from "@/components/FooterWorld";
 import { TikTokIcon } from "@/components/TikTokIcon";
 import { TIKTOK_URL } from "@/lib/social";
@@ -9,6 +11,7 @@ import { useSiteMedia } from "@/components/SiteMedia";
 const KHARIS_MAIN_URL = "https://kharis-main.itadmin-a94.workers.dev/";
 
 type FooterColumn = {
+  id: "about" | "involved" | "giving";
   title: string;
   titleColor: string;
   links: { label: string; to: string; external?: boolean }[];
@@ -16,6 +19,7 @@ type FooterColumn = {
 
 const COLUMNS: FooterColumn[] = [
   {
+    id: "about",
     title: "About",
     titleColor: "text-primary",
     links: [
@@ -25,6 +29,7 @@ const COLUMNS: FooterColumn[] = [
     ],
   },
   {
+    id: "involved",
     title: "Get Involved",
     titleColor: "text-on-background",
     links: [
@@ -34,7 +39,8 @@ const COLUMNS: FooterColumn[] = [
     ],
   },
   {
-    title: "Finance",
+    id: "giving",
+    title: "Giving",
     titleColor: "text-on-background",
     links: [
       { label: "Giving", to: "/giving" },
@@ -47,6 +53,13 @@ const footerLinkClass = "hover:text-primary transition-colors";
 
 export function SiteFooter() {
   const { footerLogo } = useSiteMedia();
+  /* On phones and tablets each heading is a toggle for its own links, so any
+     or all of the groups can be open at once. Wider screens show every link. */
+  const [openGroups, setOpenGroups] = useState<FooterColumn["id"][]>([]);
+  const toggleGroup = (id: FooterColumn["id"]) =>
+    setOpenGroups((current) =>
+      current.includes(id) ? current.filter((group) => group !== id) : [...current, id],
+    );
   return (
     <footer className="w-full relative border-t-4 border-primary bg-surface-container-highest overflow-hidden">
       <div
@@ -54,9 +67,9 @@ export function SiteFooter() {
         aria-hidden="true"
       ></div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-gutter gap-y-10 px-margin-mobile md:px-margin-desktop py-14 max-w-7xl mx-auto relative z-10">
+      <div className="kp-footer__grid grid grid-cols-3 xl:grid-cols-5 gap-gutter gap-y-10 px-margin-mobile md:px-margin-desktop py-14 max-w-7xl mx-auto relative z-10">
         {/* Brand */}
-        <div className="col-span-2 md:col-span-3 lg:col-span-2 space-y-4">
+        <div className="col-span-3 xl:col-span-2 space-y-4">
           <div className="font-display-xl text-4xl md:text-5xl text-primary tracking-tighter leading-none">
             KHARIS
             <span className="text-on-background"> PHASE 2</span>
@@ -94,11 +107,32 @@ export function SiteFooter() {
 
         {/* Link columns */}
         {COLUMNS.map((col) => (
-          <div className="space-y-3" key={col.title}>
-            <h4 className={`font-headline-md text-lg uppercase mb-3 ${col.titleColor}`}>
-              {col.title}
+          <div
+            className={`kp-footer__col kp-footer__col--${col.id} space-y-3`}
+            data-open={openGroups.includes(col.id) || undefined}
+            key={col.id}
+          >
+            <h4
+              className={`kp-footer__heading font-headline-md text-lg uppercase mb-3 ${col.titleColor}`}
+            >
+              <span className="kp-footer__heading-text">{col.title}</span>
+              <button
+                type="button"
+                className="kp-footer__toggle"
+                aria-expanded={openGroups.includes(col.id)}
+                aria-controls={`footer-${col.id}`}
+                onClick={() => toggleGroup(col.id)}
+              >
+                {col.title}
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  expand_more
+                </span>
+              </button>
             </h4>
-            <ul className="space-y-2 font-body-md text-on-surface-variant">
+            <ul
+              id={`footer-${col.id}`}
+              className="kp-footer__links space-y-2 font-body-md text-on-surface-variant"
+            >
               {col.links.map((link) => (
                 <li key={link.label}>
                   {link.external ? (

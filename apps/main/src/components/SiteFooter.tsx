@@ -15,7 +15,7 @@ type Props = {
   tone?: "onLight" | "onDark";
 };
 
-type FooterGroup = "about" | "belong" | "build";
+type FooterGroup = "about" | "belong" | "giving";
 
 /**
  * A column heading. Below the desktop layout the three headings sit in one
@@ -153,11 +153,11 @@ export function SiteFooter({ tone }: Props) {
               </ul>
             </div>
             <div
-              className="site-footer__col site-footer__col--build"
-              data-open={openGroups.includes("build") || undefined}
+              className="site-footer__col site-footer__col--giving"
+              data-open={openGroups.includes("giving") || undefined}
             >
-              <GroupHeading {...group("build")}>Build</GroupHeading>
-              <ul id="footer-build" className={`site-footer__links ${muted}`}>
+              <GroupHeading {...group("giving")}>Giving</GroupHeading>
+              <ul id="footer-giving" className={`site-footer__links ${muted}`}>
                 <li>
                   <Link href="/give" className={linkHover}>
                     Giving
