@@ -54,14 +54,25 @@ export function BookCover({ cover, welcome }: { cover: BookPhoto; welcome: BookP
 
   useSectionSnap(sectionRef, [0, READ, 1], !reduce);
 
+  // Chapter navigation (TOC or nav buttons) must not trigger the auto-scroll below.
+  const suppressAutoScrollRef = useRef(false);
+  useEffect(() => {
+    const onGoto = () => {
+      suppressAutoScrollRef.current = true;
+      window.setTimeout(() => { suppressAutoScrollRef.current = false; }, 1500);
+    };
+    window.addEventListener("lifebook:goto", onGoto);
+    return () => window.removeEventListener("lifebook:goto", onGoto);
+  }, []);
+
   // Once the paper overlay has fully faded in (smooth ≥ 0.99), glide forward so the next
-  // section's first content lands at ~50 vh — giving the transition a deliberate landing point.
+  // section's first content lands at ~20 vh — giving the transition a deliberate landing point.
   useEffect(() => {
     if (reduce) return;
     let fired = false;
     return smooth.on("change", (latest) => {
       if (latest < 0.9) { fired = false; return; }
-      if (latest < 0.99 || fired) return;
+      if (latest < 0.99 || fired || suppressAutoScrollRef.current) return;
       fired = true;
       const section = sectionRef.current;
       if (!section) return;
