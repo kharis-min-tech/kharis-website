@@ -589,14 +589,14 @@
   gap: 0.12em;
   margin: 0;
   font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
-  font-size: clamp(0.7rem, 1.3vw, 0.95rem);
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
   line-height: 1.15;
   color: #fff;
   text-shadow: 1px 2px 4px #151218;
 }
 .lb-cover__byline strong {
   font-family: var(--font-anton), "Anton", sans-serif;
-  font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--lb-gold);
@@ -2237,9 +2237,13 @@
   .lb-nav {
     left: 12px;
   }
-  /* Clear of the site-wide bottom row (dark-mode toggle and Spotlight tab), which covered it. */
+  /* Clear of the site-wide bottom row (dark-mode toggle and Spotlight tab), which covered it.
+     Right-aligned so it doesn't sit over the bottom-left byline. */
   .lb-cover__hint {
     bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    left: auto;
+    right: 1.5rem;
+    translate: none;
   }
   .lb-nav__button {
     gap: 0.45rem;
@@ -2367,9 +2371,11 @@
   .lb .lb-cover__note {
     font-size: 0.8rem;
   }
-  .lb .lb-caption,
-  .lb .lb-cover__byline {
+  .lb .lb-caption {
     font-size: 0.75rem;
+  }
+  .lb .lb-cover__byline {
+    font-size: 0.9rem;
   }
   /* Labels */
   .lb .lb-cover__issue,
