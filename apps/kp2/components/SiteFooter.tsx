@@ -11,7 +11,7 @@ import { useSiteMedia } from "@/components/SiteMedia";
 const KHARIS_MAIN_URL = "https://kharis-main.itadmin-a94.workers.dev/";
 
 type FooterColumn = {
-  id: "about" | "involved" | "finance";
+  id: "about" | "involved" | "giving";
   title: string;
   titleColor: string;
   links: { label: string; to: string; external?: boolean }[];
@@ -39,8 +39,8 @@ const COLUMNS: FooterColumn[] = [
     ],
   },
   {
-    id: "finance",
-    title: "Finance",
+    id: "giving",
+    title: "Giving",
     titleColor: "text-on-background",
     links: [
       { label: "Giving", to: "/giving" },

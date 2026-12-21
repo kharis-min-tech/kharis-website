@@ -60,7 +60,7 @@
     text-align: center;
   }
 
-  .kp-footer__col--finance {
+  .kp-footer__col--giving {
     text-align: right;
   }
 
@@ -81,7 +81,7 @@
     justify-content: center;
   }
 
-  .kp-footer__col--finance .kp-footer__links a {
+  .kp-footer__col--giving .kp-footer__links a {
     justify-content: flex-end;
   }
 
