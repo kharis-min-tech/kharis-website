@@ -13,8 +13,8 @@
  * ---------------------------------
  * The picture you chose is slide zero of the activity's own set, not a
  * different kind of thing with a row of extras below it. Choosing any
- * thumbnail brings it up large; the large one can be swiped, stepped with
- * the arrows, or stepped with the arrow keys. That is what "look into the
+ * thumbnail brings it up large; the large one follows a swipe, or steps with
+ * the arrows or the arrow keys. That is what "look into the
  * other pictures" means here, and it is why nobody has to go to another page
  * to do it.
  */
@@ -27,6 +27,7 @@ import type { LifeActivity } from "@/lib/life-activities";
 import { LIFE_CATEGORIES } from "@/lib/life-content";
 import { nearbyWorks, type GalleryAction, type GalleryWork } from "@/lib/life-gallery";
 import { useDialog } from "@/lib/use-dialog";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /** The lead picture is about half the sheet on a desktop and all of it on a phone. */
 const LEAD_WIDTHS = [640, 960, 1400, 1920] as const;
@@ -63,36 +64,74 @@ function Pictures({ activity }: { activity: LifeActivity }) {
   const [index, setIndex] = useState(0);
   const dragStart = useRef<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  /* Where it has been sent, which is ahead of `index` while it slides. */
+  const target = useRef(0);
+  const rest = useRef(0);
+  useEffect(() => () => window.clearTimeout(rest.current), []);
+  const reduced = usePrefersReducedMotion();
+
+  /* The pictures sit side by side in a strip the browser scrolls and snaps,
+     so on a phone the picture is under the finger the whole way. It used to
+     be one image whose address was swapped: the blurred ground behind it
+     changed at once, the photograph only when it had downloaded, and in
+     between the old one hung over the new one's colours.
+
+     One step slides. A jump further along cuts, rather than running every
+     picture in between past you, and so does a key press. */
+  const show = useCallback(
+    (to: number, slide: boolean) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const near = Math.abs(to - target.current) === 1;
+      target.current = to;
+      track.scrollTo({
+        left: to * track.clientWidth,
+        behavior: slide && near && !reduced ? "smooth" : "instant",
+      });
+    },
+    [reduced],
+  );
 
   const go = useCallback(
-    (delta: number) => setIndex((i) => (i + delta + slides.length) % slides.length),
-    [slides.length],
+    (delta: number, slide = true) =>
+      show((target.current + delta + slides.length) % slides.length, slide),
+    [show, slides.length],
   );
 
   useEffect(() => {
     if (slides.length < 2) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") go(1);
-      else if (event.key === "ArrowLeft") go(-1);
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      go(event.key === "ArrowRight" ? 1 : -1, false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [go, slides.length]);
 
   /* Whichever thumbnail is now current has to bring itself into view: on a
-     long set it will usually be off the side of the rail, not visible. */
+     long set it will usually be off the side of the rail, not visible. The
+     rail is scrolled by itself, because scrollIntoView moved the whole sheet
+     when the rail was below the fold. */
   useEffect(() => {
-    const thumb = railRef.current?.children[index];
-    thumb?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [index]);
-
-  const current = slides[index];
+    const rail = railRef.current;
+    const thumb = rail?.children[index] as HTMLElement | undefined;
+    if (!rail || !thumb) return;
+    const by =
+      thumb.getBoundingClientRect().left +
+      thumb.offsetWidth / 2 -
+      (rail.getBoundingClientRect().left + rail.clientWidth / 2);
+    rail.scrollTo({ left: rail.scrollLeft + by, behavior: reduced ? "instant" : "smooth" });
+  }, [index, reduced]);
 
   return (
     <div className="life-detail__visual">
       <figure
         className="life-detail__lead"
+        /* A finger scrolls the strip itself; this is a mouse doing the same. */
         onPointerDown={(event) => {
+          if (event.pointerType !== "mouse") return;
           dragStart.current = event.clientX;
         }}
         onPointerUp={(event) => {
@@ -111,23 +150,55 @@ function Pictures({ activity }: { activity: LifeActivity }) {
             The wash is blurred past recognition and scaled up, so it has no
             use for detail: 48px of picture is indistinguishable from 2000px
             once `filter: blur()` has had it, and costs about 1KB. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="life-detail__wash"
-          src={cdnImage(current.src, { width: 48, quality: 60 })}
-          alt=""
-          aria-hidden
-          draggable={false}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="life-detail__shot"
-          src={cdnImage(current.src, { width: 1400 })}
-          srcSet={cdnSrcSet(current.src, LEAD_WIDTHS)}
-          sizes="(max-width: 900px) 100vw, 46vw"
-          alt={current.alt}
-          draggable={false}
-        />
+        <div
+          className="life-detail__track"
+          ref={trackRef}
+          tabIndex={-1}
+          onScroll={(event) => {
+            const track = event.currentTarget;
+            const at = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+            if (at !== index && slides[at]) setIndex(at);
+            /* Once it has come to rest, however it got there, the next step
+               is counted from here. A timer, as Safari only lately learned
+               to say when a scroll has ended. */
+            window.clearTimeout(rest.current);
+            rest.current = window.setTimeout(() => {
+              target.current = at;
+            }, 140);
+          }}
+        >
+          {slides.map((slide, i) => (
+            <div key={slide.src} className="life-detail__slide" aria-hidden={i !== index}>
+              {/* Only the picture showing and the ones either side, so the
+                  next is already here when it is asked for and a set of
+                  twenty is not twenty downloads. */}
+              {Math.abs(i - index) <= 1 ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="life-detail__wash"
+                    src={cdnImage(slide.src, { width: 48, quality: 60 })}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="life-detail__shot"
+                    src={cdnImage(slide.src, { width: 1400 })}
+                    srcSet={cdnSrcSet(slide.src, LEAD_WIDTHS)}
+                    sizes="(max-width: 900px) 100vw, 46vw"
+                    alt={slide.alt}
+                    draggable={false}
+                    onLoad={(event) => {
+                      event.currentTarget.dataset.ready = "true";
+                    }}
+                  />
+                </>
+              ) : null}
+            </div>
+          ))}
+        </div>
 
         {slides.length > 1 ? (
           <>
@@ -164,7 +235,7 @@ function Pictures({ activity }: { activity: LifeActivity }) {
               className={`life-detail__thumb${i === index ? " is-current" : ""}`}
               aria-current={i === index}
               aria-label={`Show picture ${i + 1} of ${slides.length}: ${shot.alt}`}
-              onClick={() => setIndex(i)}
+              onClick={() => show(i, true)}
             >
               {/* A 76px square, so 160 covers a 2x screen. A browser decodes
                   to uncompressed RGBA whatever size it draws at, so a full
@@ -223,7 +294,8 @@ export function ActivityDetail({ work, works, onClose, onSelect, downloads }: Ac
         </button>
 
         <div className="life-detail__body">
-          <Pictures activity={activity} />
+          {/* Keyed, so another activity opens on its own first picture. */}
+          <Pictures key={activity.slug} activity={activity} />
 
           <div className="life-detail__text">
             <p className="life-detail__kicker">Life at Kharis</p>
