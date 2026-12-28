@@ -103,6 +103,65 @@
   user-select: none;
 }
 
+/* THE ARRIVAL. The photographs come up one after another, and because the
+   letters are holes, each letter fills as its photograph appears behind it.
+   The picture settles inside its strip and always covers it, so no edge is
+   ever on show, and the strip itself holds still, so a flight can be
+   measured at any moment. */
+@media (prefers-reduced-motion: no-preference) {
+  .word-wall__rail:not([data-arrived]) [data-riser] img {
+    opacity: 0;
+  }
+
+  .word-wall__rail[data-arrived] [data-riser] img {
+    animation: word-wall-arrive 1000ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rise, 0) * 90ms)
+      backwards;
+  }
+
+  /* THE CAMERA MOVE. Every photograph on screen is slowly pushed in on or
+     drawn back from, neighbours in opposite directions, so the letters are
+     never still even when the wall is. It always overfills its strip. Each
+     starts partway through, or a new arrival would visibly set off. */
+  .word-wall__strip[data-live] img {
+    animation: word-wall-camera 9s ease-in-out -3s infinite alternate;
+  }
+
+  .word-wall__rail[data-arrived] [data-riser][data-live] img {
+    animation:
+      word-wall-arrive 1000ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rise, 0) * 90ms) backwards,
+      word-wall-camera 9s ease-in-out -3s infinite alternate;
+  }
+
+  .word-wall__rail .word-wall__strip[data-live]:nth-child(even) img {
+    animation-direction: normal, alternate-reverse;
+  }
+
+  .word-wall__rail .word-wall__strip[data-live]:not([data-riser]):nth-child(even) img {
+    animation-direction: alternate-reverse;
+  }
+
+  /* Held while a photograph is forward, so it goes back where it left. */
+  .word-wall[data-open] .word-wall__rail .word-wall__strip[data-live] img {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes word-wall-camera {
+  from {
+    transform: translateY(4%) scale(1.09);
+  }
+  to {
+    transform: translateY(-5%) scale(1.22);
+  }
+}
+
+@keyframes word-wall-arrive {
+  from {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+
 /* THE TARGET IS WHAT YOU CAN SEE.
 
    The paper covers the top of every strip, so most of a photograph is

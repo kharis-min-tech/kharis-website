@@ -19,8 +19,9 @@
  * four letters, which is the argument the page is making: it is all one
  * life, and the word is the only fixed thing in it.
  *
- * Drag it, swipe it sideways, or arrow it. It drifts on its own when nobody is
- * touching it, because a still picture does not tell you it can be moved.
+ * Drag it, swipe it sideways, or arrow it. It drifts on its own until you
+ * point at a photograph, because a still picture does not tell you it can be
+ * moved.
  * On a touch screen a sideways swipe carries it and it glides on a little
  * after the finger lifts; an up or down swipe is left to the page, which
  * has the list underneath.
@@ -145,12 +146,23 @@ const ACCEL = "cubic-bezier(0.4, 0, 0.85, 0.4)";
 /* The photograph leaving. It is the thing you touched, so it answers at
    once and gathers speed after, rather than waiting for the room. */
 const DEPART = "cubic-bezier(0.22, 0.61, 0.36, 1)";
-const DRIFT_PX_PER_S = 10;
+const DRIFT_PX_PER_S = 20;
+/* How long the drift takes to ease away under a pointer and to pick up
+   again after it, as a time constant. */
+const DRIFT_SETTLE_MS = 420;
+/* THE ARRIVAL. How many strips from the left fade up into place, which is
+   more than any screen shows, and the longest the wall waits for their
+   photographs before starting anyway. */
+const RISERS = 12;
+const ARRIVE_WAIT_MS = 1400;
+/* The order they come up in, in steps. Not left to right: a wipe reads as
+   a loading bar, and this reads as people coming in. */
+const RISE_ORDER = [1, 4, 0, 3, 6, 2, 5, 8, 4, 7, 9, 6];
 /* Share of the height the paper covers on a laptop. Written to the wall as
    --sheet by `fit`, which brings it down on a tall screen. */
 const SHEET = 0.58;
-/* How far a touch swipe keeps gliding: the share of its speed kept per
-   frame once the finger has lifted. */
+/* How far a touch swipe keeps gliding: the share of its speed kept every
+   sixteen milliseconds once the finger has lifted. */
 const GLIDE = 0.94;
 /* How far into the flight the activity's sheet is asked for: late enough
    that the photograph has nearly landed, early enough that the sheet's own
@@ -165,6 +177,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
   const touch = useMediaQuery("(pointer: coarse)");
   const railRef = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
+  const [arrived, setArrived] = useState(false);
   const [peek, setPeek] = useState<Strip | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [shut, setShut] = useState(false);
@@ -269,35 +282,117 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     rail.style.transform = `translate3d(${-offset.current}px, 0, 0)`;
   }, []);
 
+  /* The photographs come up once the ones on screen are ready to be seen,
+     so it is pictures that appear and not empty strips. */
+  useEffect(() => {
+    if (arrived) return;
+    const rail = railRef.current;
+    if (!rail || reducedMotion) {
+      setArrived(true);
+      return;
+    }
+    let live = true;
+    const arrive = () => {
+      if (live) setArrived(true);
+    };
+    const inView = [...rail.querySelectorAll<HTMLImageElement>("[data-riser] img")].filter(
+      (img) => {
+        const column = img.parentElement?.getBoundingClientRect();
+        return column && column.left < window.innerWidth && column.right > 0;
+      },
+    );
+    void Promise.allSettled(inView.map((img) => img.decode())).then(arrive);
+    const wait = window.setTimeout(arrive, ARRIVE_WAIT_MS);
+    return () => {
+      live = false;
+      window.clearTimeout(wait);
+    };
+  }, [arrived, reducedMotion]);
+
+  /* THE PHOTOGRAPHS MOVE TOO. Each has a slow camera move of its own, in
+     word-wall.css. Only the ones on screen are given it: every moving
+     picture is a layer the phone has to hold, and there are hundreds. */
+  useEffect(() => {
+    const wall = wallRef.current;
+    if (!wall || reducedMotion) return;
+    const near = new IntersectionObserver(
+      (entries) => {
+        /* A flight pushes the room about; nobody has come or gone. */
+        if (openRef.current) return;
+        entries.forEach((entry) => {
+          entry.target.toggleAttribute("data-live", entry.isIntersecting);
+        });
+      },
+      { root: wall, rootMargin: "0px 60px" },
+    );
+    wall.querySelectorAll(".word-wall__strip").forEach((strip) => near.observe(strip));
+    return () => near.disconnect();
+  }, [reducedMotion, strips]);
+
   useEffect(() => {
     if (reducedMotion || !span) return;
     const host = hostRef.current;
     if (!host) return;
     let raf = 0;
     let last = 0;
-    let holding = false;
-    const hold = () => {
-      holding = true;
+    let drift = 0;
+    let onScreen = true;
+    /* It stops for somebody looking at a photograph, not for a pointer
+       resting anywhere on the page: the wall is the whole screen, so on a
+       laptop that was all the time and the wall never moved at all. A
+       finger or a keyboard on it holds it too. */
+    let touching = false;
+    /* A touch screen leaves :hover behind on the last thing tapped. */
+    const pointing = window.matchMedia("(hover: hover)").matches
+      ? ".word-wall__grab:hover, .word-wall__grab:focus-visible, .word-wall__strip[data-over]"
+      : ".word-wall__grab:focus-visible";
+    /* Asked again only when a pointer or the focus has moved, not on every
+       frame: the answer costs a style pass. */
+    let looking = false;
+    let stale = true;
+    const look = () => {
+      stale = true;
     };
-    const release = () => {
-      holding = false;
+    const lookEvents = ["pointermove", "pointerleave", "focusin", "focusout"] as const;
+    lookEvents.forEach((name) => host.addEventListener(name, look));
+    const press = () => {
+      touching = true;
     };
-    host.addEventListener("pointerenter", hold);
-    host.addEventListener("pointerleave", release);
+    const lift = () => {
+      touching = false;
+    };
+    host.addEventListener("pointerdown", press);
+    window.addEventListener("pointerup", lift);
+    window.addEventListener("pointercancel", lift);
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+    });
+    seen.observe(host);
     const step = (now: number) => {
+      raf = requestAnimationFrame(step);
       const dt = last ? Math.min(now - last, 100) : 0;
       last = now;
-      if (dt && !holding && !opened && !document.hidden) {
-        offset.current = (offset.current + (DRIFT_PX_PER_S * dt) / 1000) % span;
-        place();
+      if (!dt || opened || !onScreen || document.hidden) return;
+      if (stale) {
+        looking = host.querySelector(pointing) !== null;
+        stale = false;
       }
-      raf = requestAnimationFrame(step);
+      /* Under a finger it lets go at once, or the two pull against each other. */
+      if (touching) drift = 0;
+      const pace = touching || looking ? 0 : DRIFT_PX_PER_S;
+      drift += (pace - drift) * (1 - Math.exp(-dt / DRIFT_SETTLE_MS));
+      if (drift < 0.2) return;
+      offset.current = (offset.current + (drift * dt) / 1000) % span;
+      place();
     };
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
-      host.removeEventListener("pointerenter", hold);
-      host.removeEventListener("pointerleave", release);
+      seen.disconnect();
+      lookEvents.forEach((name) => host.removeEventListener(name, look));
+      host.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", lift);
+      window.removeEventListener("pointercancel", lift);
     };
   }, [opened, place, reducedMotion, span]);
 
@@ -411,11 +506,16 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
          before lifting is a stop, not a throw. */
       if (!swiped || reducedMotion || e.type === "pointercancel") return;
       if (e.timeStamp - at > 80) return;
-      let v = speed * 16;
-      const coast = () => {
-        v *= GLIDE;
-        if (Math.abs(v) < 0.3 || openRef.current) return;
-        travel(v);
+      /* By the clock rather than by the frame, so a screen that draws twice
+         as often does not glide twice as fast. */
+      let v = speed;
+      let then = performance.now();
+      const coast = (now: number) => {
+        const dt = Math.min(Math.max(now - then, 0), 50);
+        then = now;
+        v *= Math.pow(GLIDE, dt / 16);
+        if (Math.abs(v) < 0.02 || openRef.current) return;
+        travel(v * dt);
         glide = requestAnimationFrame(coast);
       };
       glide = requestAnimationFrame(coast);
@@ -469,7 +569,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
      passes, because everything near a camera is. The way back is this
      same path reversed, re-measured, because the wall has drifted. */
   const fly = useCallback(
-    (from: DOMRect, at: { x: number; y: number }, back: boolean) => {
+    (column: HTMLElement, at: { x: number; y: number }, back: boolean) => {
       /* Nothing travels under reduced motion: the photograph is simply
          there, and the wall stays where it is. */
       if (reducedMotion) return;
@@ -478,6 +578,11 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
       const paper = paperRef.current;
       const room = roomRef.current;
       if (!frame) return;
+      const from = column.getBoundingClientRect();
+      /* Where the photograph's own camera move had got to. It is held there
+         while the photograph is forward, and the flight leaves from it. */
+      const shot = column.querySelector("img");
+      const pose = new DOMMatrix(shot ? getComputedStyle(shot).transform : "none");
       const to = frame.getBoundingClientRect();
       if (!to.width || !to.height) return;
 
@@ -574,10 +679,17 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
           img.getAnimations().forEach((a) => a.cancel());
           img.animate(
             [
-              { transform: `scale(${grow})`, easing: DEPART },
-              { transform: `scale(${1 + (grow - 1) * 0.86})`, offset: 0.12, easing: ACCEL },
-              { transform: "scale(1)", offset: 0.56, easing: EASE },
-              { transform: "scale(1)" },
+              {
+                transform: `translateY(${pose.f / m}px) scale(${grow * pose.d})`,
+                easing: DEPART,
+              },
+              {
+                transform: `translateY(${(pose.f / m) * 0.86}px) scale(${1 + (grow * pose.d - 1) * 0.86})`,
+                offset: 0.12,
+                easing: ACCEL,
+              },
+              { transform: "translateY(0px) scale(1)", offset: 0.56, easing: EASE },
+              { transform: "translateY(0px) scale(1)" },
             ],
             timing,
           );
@@ -670,7 +782,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     /* The second half of the instruction has now been acted on. */
     setTaught(true);
     const strip = opened.from;
-    fly(strip.getBoundingClientRect(), opened.at, false);
+    fly(strip, opened.at, false);
     window.clearTimeout(cover.current);
     cover.current = window.setTimeout(
       () => {
@@ -702,7 +814,7 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
     if (!opened || shut) return;
     setShut(true);
     /* Measured now, not at open: the strip is where it is today. */
-    fly(opened.from.getBoundingClientRect(), opened.at, true);
+    fly(opened.from, opened.at, true);
     /* Give the wall its photograph back while the flight is still over
        the column, so the letters never stand empty. */
     window.clearTimeout(cover.current);
@@ -782,13 +894,25 @@ export function WordWall({ works, onOpen, paused, reducedMotion }: WordWallProps
       <div className="word-wall__room" ref={roomRef}>
         {/* The wall, full height and always there. */}
         <div className="word-wall__viewport" ref={wallRef}>
-          <div className="word-wall__rail" ref={railRef} style={{ width: span * 2 }}>
+          <div
+            className="word-wall__rail"
+            ref={railRef}
+            data-arrived={arrived ? "true" : undefined}
+            style={{ width: span * 2 }}
+          >
             {[0, 1].map((copy) =>
               strips.map((strip, i) => (
                 <div
                   key={`${copy}-${i}`}
                   className="word-wall__strip"
-                  style={{ width: stripW, marginRight: SEAM }}
+                  data-riser={i < RISERS ? "true" : undefined}
+                  style={
+                    {
+                      width: stripW,
+                      marginRight: SEAM,
+                      "--rise": RISE_ORDER[i],
+                    } as React.CSSProperties
+                  }
                   /* The part of the photograph showing through a letter
                      answers like its foot. The foot is a real button for
                      the keyboard; this is the same press for a pointer. */

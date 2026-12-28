@@ -246,6 +246,36 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
     if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }, [open]);
 
+  /* Prints still below the screen wait, and come up once as they are
+     reached. The mark goes on here rather than in the markup, so the list a
+     crawler reads, or a browser without this script, is never hidden. */
+  const collections = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = collections.current;
+    if (!root || reduced) return;
+    const waiting = [...root.querySelectorAll<HTMLElement>(".life-gallery__panes > li")].filter(
+      (print) => print.getBoundingClientRect().top > window.innerHeight,
+    );
+    const seen = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          (entry.target as HTMLElement).dataset.print = "up";
+          seen.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px" },
+    );
+    waiting.forEach((print) => {
+      print.dataset.print = "waiting";
+      seen.observe(print);
+    });
+    return () => {
+      seen.disconnect();
+      waiting.forEach((print) => delete print.dataset.print);
+    };
+  }, [reduced]);
+
   const showList = useCallback(() => {
     setChosen(true);
     if (listBelow) {
@@ -361,7 +391,7 @@ export function LifeGallery({ activities, fastingDownloads }: LifeGalleryProps) 
               the photographs themselves. All of them open at once and read
               top to bottom: a collection you have to click to see the
               contents of is a collection you cannot see is a collection. */}
-          <div className="life-gallery__collections">
+          <div className="life-gallery__collections" ref={collections}>
             {programme.map(({ title, preview, activities: slugs }, index) => (
               <section key={title} className="life-gallery__collection">
                 {/* "The Christ Centered Collection", not a COLLECTION
