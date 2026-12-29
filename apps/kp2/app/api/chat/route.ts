@@ -25,9 +25,13 @@ export async function POST(request: Request) {
     const origin =
       process.env.KHARIS_MAIN_CHAT_ORIGIN ||
       (process.env.NODE_ENV === "development" ? "http://127.0.0.1:3000" : undefined);
+    const stream = request.headers.get("accept")?.includes("text/event-stream");
     const upstream = new Request(new URL("/api/chat", origin || "https://kharis-main.internal"), {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: stream ? "text/event-stream" : "application/json",
+      },
       body: JSON.stringify({ site: "kp2", page: body?.page, messages }),
       redirect: "error",
       signal: request.signal,
@@ -41,6 +45,15 @@ export async function POST(request: Request) {
       response = await main.fetch(upstream);
     }
 
+    if (stream && response.headers.get("content-type")?.startsWith("text/event-stream")) {
+      return new Response(response.body, {
+        status: response.status,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-store, no-transform",
+        },
+      });
+    }
     if (!response.headers.get("content-type")?.includes("application/json")) {
       await response.body?.cancel();
       throw new Error("Unexpected Grace response format");

@@ -48,3 +48,14 @@ describe.each([
     ).toEqual([]);
   });
 });
+
+it("distinguishes a pending question from the full current message", () => {
+  const [turn] = graceModelContents([
+    { role: "user", content: "Where can I give?" },
+    { role: "user", content: "Where is Romford? When does it meet?" },
+  ]);
+  expect(turn.parts[0].text).toContain("context only");
+  expect(turn.parts[1].text).toContain(
+    "Current message to answer: Where is Romford? When does it meet?",
+  );
+});
