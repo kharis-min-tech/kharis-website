@@ -133,7 +133,7 @@ export default async function Home() {
                 aria-label="Loading latest messages"
               >
                 <div className="section__inner text-center">
-                  <h2 className="section-title">Watch & grow in faith.</h2>
+                  <h2 className="section-title">Watch & Grow in Faith.</h2>
                 </div>
               </section>
             }

@@ -10,9 +10,9 @@ const BRAND = "Kharis";
 const FULL_LENGTH = WELCOME.length + BRAND.length;
 const LEAD = "We are";
 
-const START_DELAY_MS = 500;
-const TYPE_MS = 105;
-const WELCOME_HOLD_MS = 3400;
+const START_DELAY_MS = 300;
+const TYPE_MS = 75;
+const WELCOME_HOLD_MS = 1800;
 
 /** Layout is inline so the headline stays centred even if the stylesheet is stale. */
 const LEAD_STYLE: CSSProperties = {

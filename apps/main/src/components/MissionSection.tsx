@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import { getSiteTheme, subscribeSiteTheme } from "@/lib/theme";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
-const WORDS = ["Changing", "our", "world", "with", "a", "touch", "of", "His", "Grace"] as const;
+const WORDS = ["Changing", "our", "world", "with", "a", "touch", "of", "His", "Grace."] as const;
 
 export function MissionSection() {
   const ref = useRef<HTMLElement>(null);

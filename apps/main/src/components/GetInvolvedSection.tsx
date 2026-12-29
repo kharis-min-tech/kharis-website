@@ -63,8 +63,8 @@ export function GetInvolvedSection() {
     <section id="get-involved" className="get-involved section band band--1">
       <div className="section__inner">
         <Reveal variant="up" distance={28} className="get-involved__head">
-          <p className="eyebrow">Get involved</p>
-          <h2 className="section-title">How to get involved</h2>
+          <p className="eyebrow">Get Involved</p>
+          <h2 className="section-title">How to get involved.</h2>
           <p className="get-involved__lede">
             100 churches worldwide by 2033, and there&rsquo;s a part for you to play.
           </p>

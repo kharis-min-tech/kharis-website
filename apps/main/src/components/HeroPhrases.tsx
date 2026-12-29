@@ -72,8 +72,8 @@ export function HeroPhrases({ animate }: { animate: boolean }) {
              on has to be passed explicitly for that reason. */
             loop
             // Time per letter when the effect is typewriter.
-            stagger={0.1}
-            hold={3}
+            stagger={0.07}
+            hold={1.8}
             exitDuration={0.45}
           />
         ) : (
