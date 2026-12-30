@@ -1,21 +1,11 @@
+import { recentGraceTurns } from "../../../shared/grace-history";
+
 type Turn = { role: "user" | "assistant"; content: string };
 
-const MODELS = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-3.5-flash"] as const;
+const MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash"] as const;
 
 export function chatTurns(input: unknown): Turn[] {
-  if (!Array.isArray(input)) return [];
-  const turns: Turn[] = [];
-  for (const raw of input) {
-    if (!raw || typeof raw !== "object") continue;
-    const role = (raw as { role?: string }).role;
-    const content = String((raw as { content?: unknown }).content ?? "").trim();
-    if ((role === "user" || role === "assistant") && content && content.length <= 1500) {
-      turns.push({ role, content });
-    }
-    if (turns.length >= 12) break;
-  }
-  while (turns.length && turns[0].role === "assistant") turns.shift();
-  return turns;
+  return recentGraceTurns(input, 12, 1500);
 }
 
 export async function askGemini(apiKey: string, system: string, turns: Turn[]) {
@@ -31,6 +21,7 @@ export async function askGemini(apiKey: string, system: string, turns: Turn[]) {
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(8000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },

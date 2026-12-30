@@ -44,3 +44,22 @@ it("rejects empty conversations before contacting main", async () => {
   expect((await send([])).status).toBe(400);
   expect(mainFetch).not.toHaveBeenCalled();
 });
+
+it("forwards streaming requests and preserves the stream from Main", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("KHARIS_MAIN_CHAT_ORIGIN", "");
+  const data = 'data: {"type":"chunk","text":"Hi"}\n\ndata: {"type":"done","reply":"Hi"}\n\n';
+  mainFetch.mockImplementation(async (request) => {
+    expect(request.headers.get("accept")).toBe("text/event-stream");
+    return new Response(data, { headers: { "Content-Type": "text/event-stream" } });
+  });
+  const response = await POST(
+    new Request("https://kp2.example/kp2/api/chat", {
+      method: "POST",
+      headers: { Accept: "text/event-stream" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "Hello" }] }),
+    }),
+  );
+  expect(response.headers.get("content-type")).toContain("text/event-stream");
+  expect(await response.text()).toBe(data);
+});

@@ -147,9 +147,6 @@ function SplashPage({
         {event.sfx}
       </span>
       <h3 className="lb-splash__title">{event.title}</h3>
-      {event.placeholder ? (
-        <span className="lb-splash__placeholder">Photos coming soon</span>
-      ) : null}
     </div>
   );
 }
