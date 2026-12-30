@@ -39,7 +39,7 @@ const cards: Card[] = [
     title: "How We Serve God",
     href: "/life/departments",
     image: "https://images.kharis.org/site-images/main/de005ef42ce5304e/get-involved-sax.jpg",
-    cta: "Join a team",
+    cta: "Explore our teams",
     position: "object-[center_12%]",
     reveal: "right",
   },

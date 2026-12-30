@@ -78,7 +78,7 @@ const PortraitRail = dynamic(() => import("@/vendor/framer/PortraitRail.js"), {
  * At its default of 0.7 a move is over before the eye has followed it. At
  * this the cards are visibly travelling the whole time.
  */
-const GLIDE_S = 2.2;
+const GLIDE_S = 1.5;
 
 /**
  * How often the next photograph is called for.
@@ -95,10 +95,10 @@ const GLIDE_S = 2.2;
  * card IS and where its index says it should be, and the component paints
  * the middle card brighter the moment the index changes, over 0.35s,
  * regardless of this. Too much overlap and the bright card is visibly not
- * the one in the middle. 300ms of overlap keeps the outstanding travel at
+ * the one in the middle. 200ms of overlap keeps the outstanding travel at
  * a few percent of a card, which is nothing to look at.
  */
-const HOLD_MS = 1900;
+const HOLD_MS = 1300;
 
 /**
  * The photograph the hero opens on.

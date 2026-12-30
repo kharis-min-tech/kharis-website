@@ -37,7 +37,7 @@ export function BuildHouseSection({ imageUrl = BUILD_HOUSE_FALLBACK }: { imageUr
       <div className="section__inner">
         <Reveal variant="up" distance={28}>
           <p className="eyebrow">{SPURGEONS_CENTRE.publicName}</p>
-          <h2 className="section-title build-house__title">We&rsquo;ve purchased our new home.</h2>
+          <h2 className="section-title build-house__title">We&rsquo;ve Purchased our New Home.</h2>
         </Reveal>
 
         <Reveal variant="blur" delay={0.08} duration={1.1} className="build-house__plate">

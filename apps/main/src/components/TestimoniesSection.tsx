@@ -188,7 +188,7 @@ export function TestimoniesSection({
       <div className="section__inner">
         <Reveal variant="blur" className="mx-auto mb-5 max-w-2xl text-center md:mb-6">
           <p className="eyebrow">Changed Lives</p>
-          <h2 className="section-title mt-2">Testimonies</h2>
+          <h2 className="section-title mt-2">Testimonies.</h2>
         </Reveal>
 
         {/* Three tall photos stacked on a phone pushed the stories two screens
