@@ -171,7 +171,10 @@ function ChatMark({ size = 54 }: { size?: number }) {
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-type Answer = { state: "pending" } | { state: "received" | "failed"; text: string };
+type Answer =
+  | { state: "pending" }
+  | { state: "streaming"; text: string }
+  | { state: "received" | "failed"; text: string };
 
 type Exchange = { id: number; question: string; answer: Answer };
 
@@ -271,10 +274,41 @@ export function GraceChat() {
     try {
       const response = await fetch(withBasePath("/api/chat"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
         body: JSON.stringify({ page: pathname || "/", messages: messages.slice(-12) }),
         signal: AbortSignal.timeout(60_000),
       });
+      if (
+        response.ok &&
+        response.body &&
+        response.headers.get("content-type")?.startsWith("text/event-stream")
+      ) {
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        let text = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const event = JSON.parse(line.slice(5));
+            if (event.type === "chunk" && typeof event.text === "string") {
+              text += event.text;
+              setAnswer({ state: "streaming", text });
+            } else if (event.type === "done" && (event.reply || text)) {
+              setAnswer({ state: "received", text: event.reply || text });
+              return;
+            } else if (event.type === "error") {
+              setAnswer({ state: "failed", text: event.error || "Please try again." });
+              return;
+            }
+          }
+        }
+        throw new Error("Incomplete reply");
+      }
       const data = (await response.json()) as { ok?: boolean; reply?: string; error?: string };
       if (!response.ok || !data.ok || !data.reply?.trim()) {
         setAnswer({
@@ -335,7 +369,7 @@ export function GraceChat() {
                 <div className="kp-grace__bubble kp-grace__bubble--user">
                   <Reply text={question} />
                 </div>
-                {answer.state === "received" ? (
+                {answer.state === "received" || answer.state === "streaming" ? (
                   <div className="kp-grace__bubble kp-grace__bubble--assistant">
                     <Reply text={answer.text} />
                   </div>

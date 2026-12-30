@@ -1491,19 +1491,6 @@
   background: var(--accent);
   border: 2px solid var(--lb-ink);
 }
-.lb-splash__placeholder {
-  position: absolute;
-  z-index: 2;
-  top: 5cqw;
-  right: 5cqw;
-  padding: 0.25em 0.5em;
-  background: #fff;
-  border: 2px dashed var(--lb-ink);
-  font-family: var(--font-space), "Space Mono", monospace;
-  font-size: max(0.55rem, 2.2cqw);
-  font-weight: 700;
-  text-transform: uppercase;
-}
 .lb-ph {
   display: block;
   background: repeating-linear-gradient(45deg, #ece5d3 0 8px, #f6f0e0 8px 16px);

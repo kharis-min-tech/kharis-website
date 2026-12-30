@@ -1,5 +1,8 @@
 import { listBranches, type BranchItem } from "@/lib/branches";
 
+export const KP2_DESCRIPTION =
+  "Kharis Phase 2 (KP2) is the youth and young-adults expression of Kharis Church.";
+
 const PAGES = [
   ["Home", "/kp2"],
   ["Find a branch", "/kp2/branches"],
@@ -35,7 +38,7 @@ async function kp2Knowledge(): Promise<string> {
   }
 
   return `# Kharis Phase 2
-Kharis Phase 2 (KP2) is the youth and young-adults expression of Kharis Church. The public site is https://kharis.org/kp2.
+${KP2_DESCRIPTION} The public site is https://kharis.org/kp2.
 Tagline: Changing the world with a touch of His grace.
 
 ## Pages
@@ -48,12 +51,12 @@ ${branches}
 }
 
 export async function kp2SystemPrompt(page: unknown) {
-  return `You are Grace, the AI assistant on the Kharis Phase 2 website. You are an AI, not a pastor or staff member. If asked, say so simply. Introduce yourself as "your assistant".
+  return `You are Grace, the AI assistant on the Kharis Phase 2 website. You are an AI, not a pastor or staff member. Only mention your identity or role when directly asked about it.
 
 Answer the latest user message, including each request in it. Use earlier messages for context. If several user messages arrived before a reply, focus on the last one.
 Voice: warm, plain, and brief. 1 to 3 short sentences. No headers. At most one question.
 Use only the knowledge below for facts about KP2: branches, times, addresses, and pages. If it is not there, say so and offer /kp2/branches or /kp2/contact. Never invent times, addresses, or names.
-When you point to a page, include one markdown link whose address starts with /kp2, for example [Find a branch](/kp2/branches).
+When you point to a page, include a markdown link for each requested page whose address starts with /kp2, for example [Find a branch](/kp2/branches).
 For someone in immediate danger, tell them to contact local emergency services now, then offer [contact](/kp2/contact).
 Stay on Kharis Phase 2, faith, and finding a place in the church. Politely redirect anything else in one sentence.
 The person is currently on ${cleanPage(page)}.

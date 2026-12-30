@@ -20,9 +20,7 @@ export type ChatMessageCard = {
 const MAX_MESSAGES = 16;
 const MAX_CONTENT = 2000;
 /** Prefer current Flash; fall back if a model is overloaded or missing. */
-const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-3.5-flash"] as const;
-const MAX_RETRIES = 2;
-const RETRY_BASE_MS = 450;
+const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash"] as const;
 
 const GENERATION_CONFIG = {
   // Friendly helper: short answers, not essay dumps.
@@ -31,10 +29,6 @@ const GENERATION_CONFIG = {
   // Keep replies snappy; thinking models can burn the output budget.
   thinkingConfig: { thinkingBudget: 0 },
 };
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function extractYoutubeIds(text: string): string[] {
   const ids: string[] = [];
@@ -140,6 +134,7 @@ async function callGemini(opts: {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(8000),
     body: geminiBody(opts.systemText, opts.contents),
   });
 
@@ -180,26 +175,12 @@ async function generateWithFallback(opts: {
 
   for (const model of GEMINI_MODELS) {
     if (opts.skipModels?.has(model)) continue;
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      if (attempt > 0) {
-        await sleep(RETRY_BASE_MS * attempt);
-      }
-      try {
-        const result = await callGemini({ ...opts, model });
-        if (result.ok) return result;
-        last = result;
-        // 404 / permanent errors → try next model immediately.
-        if (!result.retryable) break;
-        // 429/503 → retry same model, then fall through to next.
-      } catch (err) {
-        console.error("[api/chat] fetch failed", model, err);
-        last = {
-          ok: false,
-          status: 502,
-          error: "Something went wrong. Please try again in a moment.",
-          retryable: true,
-        };
-      }
+    try {
+      const result = await callGemini({ ...opts, model });
+      if (result.ok) return result;
+      last = result;
+    } catch {
+      // A stalled model must not block the fallback.
     }
   }
 
@@ -226,6 +207,7 @@ async function streamGemini(opts: {
     res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
       body: geminiBody(opts.systemText, opts.contents),
     });
   } catch (err) {
@@ -439,6 +421,8 @@ export async function POST(request: Request) {
     return jsonError("Please send a message.", 400);
   }
 
+  let systemText: string;
+  let catalog: MessageVideo[] = [];
   if (kp2) {
     if (!apiKey) {
       return Response.json({
@@ -447,38 +431,39 @@ export async function POST(request: Request) {
           "Full AI replies are unavailable right now. You can [find a KP2 branch](/kp2/branches), [browse messages](/kp2/messages), or [contact the team](/kp2/contact).",
       });
     }
-    const systemText = await kp2SystemPrompt(payload?.page);
-    const result = await generateWithFallback({ apiKey, systemText, contents });
-    return result.ok
-      ? Response.json({ ok: true, reply: result.reply })
-      : jsonError(result.error, result.status);
+    systemText = await kp2SystemPrompt(payload?.page);
+    if (!request.headers.get("accept")?.includes("text/event-stream")) {
+      const result = await generateWithFallback({ apiKey, systemText, contents });
+      return result.ok
+        ? Response.json({ ok: true, reply: result.reply })
+        : jsonError(result.error, result.status);
+    }
+  } else {
+    if (!apiKey) {
+      const result = await offlineGraceReply(messages[messages.length - 1].content);
+      return new Response(JSON.stringify(result), {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
+
+    let siteContext: string;
+
+    try {
+      const catalogSource = fetchPastorMessages(GRACE_MESSAGE_LIMIT).catch(
+        () => [] as MessageVideo[],
+      );
+      [siteContext, catalog] = await Promise.all([
+        buildKharisChatContext(catalogSource),
+        catalogSource,
+      ]);
+    } catch (err) {
+      console.error("[api/chat] context", err);
+      return jsonError("Something went wrong. Please try again in a moment.", 502);
+    }
+
+    systemText = buildGraceSystemPrompt(siteContext);
   }
-
-  if (!apiKey) {
-    const result = await offlineGraceReply(messages[messages.length - 1].content);
-    return new Response(JSON.stringify(result), {
-      status: 200,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
-  }
-
-  let siteContext: string;
-  let catalog: MessageVideo[];
-  try {
-    const catalogSource = fetchPastorMessages(GRACE_MESSAGE_LIMIT).catch(
-      () => [] as MessageVideo[],
-    );
-    [siteContext, catalog] = await Promise.all([
-      buildKharisChatContext(catalogSource),
-      catalogSource,
-    ]);
-  } catch (err) {
-    console.error("[api/chat] context", err);
-    return jsonError("Something went wrong. Please try again in a moment.", 502);
-  }
-
-  const systemText = buildGraceSystemPrompt(siteContext);
-
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (obj: unknown) => {
@@ -493,29 +478,16 @@ export async function POST(request: Request) {
       let streamedText = "";
       let streamResult: StreamChunkResult | null = null;
 
-      // Stream on primary model with brief retries for transient overload.
-      for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-        if (attempt > 0) {
-          await sleep(RETRY_BASE_MS * attempt);
-        }
-        // If a previous attempt already pushed tokens, do not retry streaming
-        // (would duplicate text); fall through to non-stream only if empty.
-        if (streamedText) break;
-
-        streamResult = await streamGemini({
-          apiKey,
-          model: primary,
-          systemText,
-          contents,
-          onChunk: (text) => {
-            streamedText += text;
-            send({ type: "chunk", text });
-          },
-        });
-
-        if (streamResult.ok) break;
-        if (!streamResult.retryable) break;
-      }
+      streamResult = await streamGemini({
+        apiKey,
+        model: primary,
+        systemText,
+        contents,
+        onChunk: (text) => {
+          streamedText += text;
+          send({ type: "chunk", text });
+        },
+      });
 
       if (streamResult?.ok) {
         const cards = cardsFromReply(streamResult.reply, catalog);
@@ -546,8 +518,7 @@ export async function POST(request: Request) {
         apiKey,
         systemText,
         contents,
-        // Skip primary only when it is permanently unavailable (e.g. 404).
-        skipModels: streamResult && !streamResult.retryable ? new Set([primary]) : undefined,
+        skipModels: new Set([primary]),
       });
 
       if (!fallback.ok) {

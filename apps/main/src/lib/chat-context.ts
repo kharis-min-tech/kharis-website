@@ -2,6 +2,7 @@
  * Builds a compact Kharis knowledge pack for the Grace chatbot.
  * Used only on the server (never ship API keys).
  */
+import { KP2_DESCRIPTION } from "@/lib/kp2-grace";
 import { ABOUT } from "@/lib/about-content";
 import { listBranches } from "@/lib/branches";
 import {
@@ -25,6 +26,7 @@ export async function buildKharisChatContext(
   const parts: string[] = [];
 
   parts.push(`# Kharis Church (site knowledge)
+${KP2_DESCRIPTION} Visit /kp2 or find a KP2 branch at /kp2/branches.
 Tagline: ${ABOUT.tagline}
 About: ${ABOUT.aboutBlurb}
 Mission: ${ABOUT.mission.lead}
