@@ -1,6 +1,7 @@
 import { listBranches, type BranchItem } from "@/lib/branches";
 
-export const KP2_DESCRIPTION = "Kharis Phase 2 (KP2) is the youth and young-adults expression of Kharis Church.";
+export const KP2_DESCRIPTION =
+  "Kharis Phase 2 (KP2) is the youth and young-adults expression of Kharis Church.";
 
 const PAGES = [
   ["Home", "/kp2"],
