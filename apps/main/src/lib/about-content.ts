@@ -18,38 +18,42 @@ export const ABOUT = {
    * from the About page deliberately; the bot still needs it. */
   aboutBlurb:
     "While ministering to the total person, we seek to deepen people’s commitment to God and to spiritual values such as holiness, prayer, evangelism, Christ-centred living, Bible study and fellowship.",
+  /* Scriptures are given as references only, so they carry no version. */
   faith: [
     {
       title: "God the Father",
       body: "God is the Father, Creator and Ruler of the universe.",
+      verse: "Genesis 1:1",
     },
     {
       title: "Jesus Christ",
       body: "Jesus Christ is the Son of God. He lived a sinless human life, conceived of the Holy Spirit, born of the virgin Mary, and offered Himself as the perfect sacrifice for the sins of all people by dying on a cross. He rose from the dead after three days to demonstrate His power over sin and death. He ascended to Heaven’s glory and will return again someday to earth to reign as King of Kings and Lord of Lords.",
+      verse: "Romans 1:1-5; Luke 1:35; John 3:16",
     },
     {
       title: "The Holy Spirit",
       body: "The Holy Spirit is present in the world to make people aware of their need for Jesus Christ. He also lives in every Christian from the moment of salvation. He provides the Christian with power for living.",
+      verse: "Acts 1:8",
     },
     {
       title: "The Bible",
       body: "The Bible is God’s Word to us.",
+      verse: "2 Timothy 3:16-17",
     },
     {
       title: "Humanity",
       body: "Man is made in the spiritual image of God, to be like Him in character. People are the supreme object of God’s creation. Man sinned, and only the blood of Jesus can redeem man from the hold of sin.",
+      verse: "Genesis 1:26; Ephesians 1:7",
     },
     {
-      title: "Salvation",
-      body: "Salvation is God’s free gift to us, but we must accept it. Eternal life begins the moment one receives Jesus Christ into his life by faith.",
-    },
-    {
-      title: "Eternal security",
-      body: "Because God gives us eternal life through Jesus Christ, the true believer is secure in that salvation for eternity. Salvation is maintained by the grace and power of God, not by the self-effort of the Christian. It is the grace and keeping power of God that gives us this security.",
+      title: "Salvation and eternal security",
+      body: "Salvation is God’s free gift to us, but we must accept it. Eternal life begins the moment one receives Jesus Christ into his life by faith. Because God gives us eternal life through Jesus Christ, the true believer is secure in that salvation for eternity. Salvation is maintained by the grace and power of God, not by the self-effort of the Christian.",
+      verse: "Ephesians 2:8",
     },
     {
       title: "Life after death",
       body: "There is life after death, people were created to exist forever. We believe in the resurrection of the body, the final judgement.",
+      verse: "Hebrews 9:27",
     },
   ],
   mission: {
@@ -61,7 +65,7 @@ export const ABOUT = {
       {
         title: "Discipleship",
         body: "The heart of Christianity is the making of disciples.",
-        verse: "Matthew 28:19 (KJV)",
+        verse: "Matthew 28:19",
         quote:
           "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.",
         icon: "book-open",
@@ -69,7 +73,7 @@ export const ABOUT = {
       {
         title: "Care",
         body: "Everyone is important and everyone deserves to be loved, cared for and supported as they pursue the right course in life.",
-        verse: "Romans 12:9 (KJV)",
+        verse: "Romans 12:9",
         quote:
           "Let love be without dissimulation. Abhor that which is evil; cleave to that which is good.",
         icon: "heart-handshake",
@@ -77,7 +81,7 @@ export const ABOUT = {
       {
         title: "Outreach",
         body: "Jesus reached out to us and gave us the responsibility for reaching out to others with His love.",
-        verse: "Mark 16:15 (KJV)",
+        verse: "Mark 16:15",
         quote:
           "And he said unto them, Go ye into all the world, and preach the gospel to every creature.",
         icon: "globe",
@@ -85,7 +89,7 @@ export const ABOUT = {
       {
         title: "Leadership Development",
         body: "Everybody has the potential to lead. We have the responsibility to raise Godly leaders who will rise up to influence their society with the principles of The Kingdom of God.",
-        verse: "Proverbs 29:2 (KJV)",
+        verse: "Proverbs 29:2",
         quote:
           "When the righteous are in authority, the people rejoice: but when the wicked beareth rule, the people mourn.",
         icon: "users",
@@ -112,9 +116,9 @@ export const ABOUT = {
     intro: "The Kharis we see:",
     points: [
       "Is Christ Centred, Purpose Driven, People Developing and Disciple Making",
-      "Is exciting and full of life. It is a church that is both numerically large and spiritually deep",
-      "Is non-religious, naturally supernatural, and incredibly fun to be in. It’s a church of renowned character and integrity. A church whose number one priority is to glorify God and share the Good News of Jesus Christ with a lost world",
-      "Is attractive, confident, victorious and overcoming. We see a church whose powerful proclamation and awesome worship are broadcast to the nations by every modern means possible",
+      "Is exciting, full of life and incredibly fun to be in, both numerically large and spiritually deep",
+      "Is non-religious and naturally supernatural, of renowned character and integrity. Its number one priority is to glorify God and share the Good News of Jesus Christ with a lost world",
+      "Is confident, victorious and overcoming. Its powerful proclamation and awesome worship are broadcast to the nations by every modern means possible",
       "Equips, enables, empowers and releases ordinary people to live extraordinary lives. Helping them discover the gifts and talents God gave them",
       "Is a deeply committed, loving, caring family amongst whom the lonely and the broken find refuge, new hope and belonging",
       "Is a church of strong and effective small groups",

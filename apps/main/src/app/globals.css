@@ -7330,6 +7330,18 @@ html[data-theme="dark"] .btn-secondary:hover {
   gap: 0.45rem;
 }
 
+/* The narrowest phones have no room for the logo, this and the menu at full
+   size: the button ran over the name. The words stay, the arrow goes. */
+@media (max-width: 359px) {
+  .btn-header {
+    padding-inline: 0.75rem;
+  }
+
+  .btn-header svg {
+    display: none;
+  }
+}
+
 .btn-header--on-light {
   --edge: var(--purple-edge);
   background: var(--purple);

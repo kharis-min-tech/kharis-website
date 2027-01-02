@@ -33,7 +33,7 @@ Mission: ${ABOUT.mission.lead}
 ${ABOUT.mission.deepen}
 
 ## What we believe (summary)
-${ABOUT.faith.map((f) => `- ${f.title}: ${f.body}`).join("\n")}
+${ABOUT.faith.map((f) => `- ${f.title}: ${f.body} (${f.verse})`).join("\n")}
 
 ## Kharis Life
 ${LIFE_HERO.body}

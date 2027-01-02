@@ -262,6 +262,7 @@ export function ActivityDetail({ work, works, onClose, onSelect, downloads }: Ac
   const sheetRef = useDialog(true, onClose);
   const { activity, action } = work;
   const deeper = deeperRoute(activity);
+  const quotes = [activity.quote, deeper?.quote].filter((quote) => quote !== undefined);
   const exploring = nearbyWorks(activity.slug, works);
 
   /* At most one onward link, and only where there is a real page at the end
@@ -305,12 +306,12 @@ export function ActivityDetail({ work, works, onClose, onSelect, downloads }: Ac
             <p className="life-detail__blurb">{activity.blurb}</p>
             <p className="life-detail__copy">{activity.body}</p>
 
-            {deeper?.quote ? (
-              <blockquote className="life-detail__quote">
-                <p>{deeper.quote.text}</p>
-                <cite>{deeper.quote.source}</cite>
+            {quotes.map((quote) => (
+              <blockquote key={quote.source} className="life-detail__quote">
+                <p>{quote.text}</p>
+                <cite>{quote.source}</cite>
               </blockquote>
-            ) : null}
+            ))}
 
             {/* There was a How often / Who it is for table here. Both are
                 already in the writing above it, and a specification panel

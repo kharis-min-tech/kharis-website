@@ -80,7 +80,7 @@ export function LatestMessages({ featured, others }: Props) {
                   href={`https://www.youtube.com/watch?v=${msg.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="message-thumb group block overflow-hidden border border-line bg-bg-soft"
+                  className="message-thumb group block h-full overflow-hidden border border-line bg-bg-soft"
                 >
                   <div className="relative aspect-video overflow-hidden">
                     <MessageThumb

@@ -760,6 +760,10 @@ html[data-theme="dark"] .about-book {
   color: var(--accent) !important;
 }
 
+.about-book__faith .about-book__verse {
+  display: block;
+}
+
 /* The eight marks of the vision, numbered straight across the spread. */
 .about-book__points {
   margin: 0;

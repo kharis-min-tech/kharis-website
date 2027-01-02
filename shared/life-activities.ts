@@ -88,6 +88,8 @@ export type LifeActivity = {
   blurb: string;
   /** Two or three sentences in the panel. Written as the church, not as copy. */
   body: string;
+  /** A scripture set on its own under the body, with its version. */
+  quote?: { text: string; source: string };
   /** The rhythm, in words rather than dates: "Every spring", "Twice a year". */
   cadence: string;
   /** Who it is for, in the visitor's words. */
@@ -264,7 +266,7 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "innovation-project",
     title: "Innovation Project",
     blurb: "Empowering leaders of tomorrow to build the future through faith.",
-    body: 'Our next generation tackling real-world challenges with a real brief, real stakes, and real deadline. A first chance to experience the impact of faith in everyday life - the kind of faith that shows up in the work, not only on a Sunday. "... so faith without works is dead." James 2:26',
+    body: 'Our next generation tackling real-world challenges with a real brief, real stakes, and real deadline. A first chance to experience the impact of faith in everyday life - the kind of faith that shows up in the work, not only on a Sunday. "... so faith without works is dead also." James 2:26 (NKJV)',
     cadence: "Annually",
     audience: "Ages 11 - 17",
     image:
@@ -456,7 +458,7 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "family-fun-day",
     title: "Family Fun Day",
     blurb: "Fun for all, tug-of-war, sack races, musical chairs and more.",
-    body: "An afternoon with no agenda beyond having a blast and enjoying the Sun. Competitive games, face painting, and food. We all get to be kids together for a few hours, no worries, stresses, or pressures.",
+    body: "An afternoon with no agenda beyond having a blast and enjoying the sun. Competitive games, face painting, and food. We all get to be kids together for a few hours, no worries, stresses, or pressures.",
     cadence: "Every summer",
     audience: "Every age, every family",
     image:
@@ -553,7 +555,7 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "let-the-bible-speak-conference",
     title: "Let the Bible Speak Conference",
     blurb: "Open the book. Hear His voice.",
-    body: 'A conference built around the Bible taking center stage in the Church and in our lives. Multiple days of worship, teaching, and panels with each session leaving attendees with a deeper understanding of Scripture. "All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness, that the man of God may be complete, thoroughly equipped for every good work." 2 Timothy 3:16-17',
+    body: 'A conference built around the Bible taking centre stage in the Church and in our lives. Multiple days of worship, teaching, and panels with each session leaving attendees with a deeper understanding of Scripture. "All Scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness, that the man of God may be complete, thoroughly equipped for every good work." 2 Timothy 3:16-17 (NKJV)',
     cadence: "Yearly",
     audience: "Anyone, pastors, leaders, and believers across the world",
     image:
@@ -758,7 +760,7 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "jesus-campaign",
     title: "Jesus Campaign",
     blurb: "The Great Commission in action: we preach Christ crucified.",
-    body: 'Our annual outreach campaign, we take Christ to people on the streets, in the parks, at bus stops. It\'s not just an activity but an integral part of our way of life. "Go into all the world and preach the gospel to every creature" Mark 16:15',
+    body: 'Our annual outreach campaign, we take Christ to people on the streets, in the parks, at bus stops. It\'s not just an activity but an integral part of our way of life. "Go into all the world and preach the gospel to every creature." Mark 16:15 (NKJV)',
     cadence: "Every year",
     audience: "Anyone willing to come along",
     image:
@@ -846,8 +848,8 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
   {
     slug: "k-group",
     title: "K-Group",
-    blurb: "Home cell fellowships, growing larger and smaller at once.",
-    body: 'Home cell fellowships where we discuss the Word, pray, and catch up over small bites and drinks. "And they continued steadfastly in the apostles\' doctrine and fellowship, in the breaking of bread, and in prayers." Acts 2:42',
+    blurb: "Home fellowships, growing larger and smaller at once.",
+    body: 'Home fellowships where we discuss the Word, pray, and catch up over small bites and drinks. "And they continued steadfastly in the apostles\' doctrine and fellowship, in the breaking of bread, and in prayers." Acts 2:42 (NKJV)',
     cadence: "Weekly",
     audience: "Everyone, wherever you live",
     image:
@@ -916,7 +918,11 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "fasting",
     title: "Fasting",
     blurb: "Fasting together, seeking God’s agenda on earth.",
-    body: 'We abstain from food to signal dependence on God. Done together rather than alone. "If My people who are called by My name will humble themselves, and pray and seek My face, and turn from their wicked ways, then I will hear from heaven, and will forgive their sin and heal their land." 2 Chronicles 7:14',
+    body: "We abstain from food to signal dependence on God. Done together rather than alone.",
+    quote: {
+      text: "If My people who are called by My name will humble themselves, and pray and seek My face, and turn from their wicked ways, then I will hear from heaven, and will forgive their sin and heal their land.",
+      source: "2 Chronicles 7:14 (NKJV)",
+    },
     cadence: "Twice a year. January and June",
     audience: "The whole church",
     image:
@@ -989,7 +995,7 @@ export const LIFE_ACTIVITIES: LifeActivity[] = [
     slug: "departments",
     title: "Departments",
     blurb: "Serving is part of our worship.",
-    body: 'From ushers to music to hospitality, discover your talents and gifts to build God’s house. "just as the Son of Man did not come to be served, but to serve, and to give His life a ransom for many." Matthew 20:28',
+    body: 'From ushers to music to hospitality, discover your talents and gifts to build God’s house. "just as the Son of Man did not come to be served, but to serve, and to give His life a ransom for many." Matthew 20:28 (NKJV)',
     cadence: "Every week",
     audience: "Anyone willing to serve",
     image:
