@@ -913,8 +913,6 @@ html[data-theme="dark"] .life-detail__kicker {
 
 .life-detail__quote {
   margin: 0 0 1.4rem;
-  padding-left: 1rem;
-  border-left: 3px solid var(--purple);
 }
 
 .life-detail__quote p {

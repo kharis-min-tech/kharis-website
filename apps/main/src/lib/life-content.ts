@@ -93,8 +93,8 @@ export const LIFE_CATEGORIES: readonly LifeCategory[] = [
     intro:
       "When believers fast, they abstain from food to signal dependence on God. Instead of relying on food to sustain us, we turn our focus to God and rely on Him for strength and also to entreat Him for spiritual matters. It adds power to our prayers. Fasting is always joined with prayer. Otherwise it’s just starvation.",
     quote: {
-      text: "Moreover when ye fast, be not, as the hypocrites, of a sad countenance… But thou, when thou fastest, anoint thine head, and wash thy face.",
-      source: "Matthew 6:16-17",
+      text: "Moreover, when you fast, do not be like the hypocrites, with a sad countenance… But you, when you fast, anoint your head and wash your face.",
+      source: "Matthew 6:16-17 (NKJV)",
     },
     sections: [
       {

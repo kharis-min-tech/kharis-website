@@ -196,7 +196,10 @@ function Statement({
             </span>
             {item.title}
           </dt>
-          <dd>{item.body}</dd>
+          <dd>
+            {item.body}
+            <span className="about-book__verse">{item.verse}</span>
+          </dd>
         </div>
       ))}
     </dl>
